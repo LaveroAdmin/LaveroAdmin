@@ -1328,8 +1328,12 @@ class Field implements Renderable
     {
         if (!$this->elementClass) {
             $name = $this->elementName ?: $this->formatName($this->column);
+            $class = str_replace(['[', ']'], '_', $name);
+            if ($class === 'placeholder') {
+                $class = 'field_placeholder';
+            }
 
-            $this->elementClass = (array) str_replace(['[', ']'], '_', $name);
+            $this->elementClass = (array) $class;
         }
 
         return $this->elementClass;
