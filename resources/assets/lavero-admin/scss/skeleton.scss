@@ -1083,6 +1083,13 @@ main#main footer.fixed-bottom {
         z-index: 2070 !important;
     }
 
+    // Hide the tilted .peg blur tip because top: 56px sits below the fixed navbar instead of the viewport edge
+    .peg {
+        display: none !important;
+        box-shadow: none !important;
+        transform: none !important;
+    }
+
     .spinner {
         position: fixed !important;
         top: 68px !important;
@@ -1118,6 +1125,17 @@ main#main footer .pagination {
     .content-header,
     footer.main-footer {
         display: none !important;
+    }
+
+    #nprogress,
+    .nprogress-custom-parent #nprogress {
+        .bar {
+            top: 0 !important;
+        }
+
+        .spinner {
+            top: 16px !important;
+        }
     }
 
     main#main {
