@@ -184,4 +184,10 @@ return [
     'available_extensions'   => 'Available extensions',
     'view_all_extensions'    => 'View All Extensions',
     'rule'                   => 'Rule',
+    'id'                     => 'ID',
+    'status'                 => 'Status',
+    'error'                  => 'Error',
+    'info'                   => 'Info',
+    'none'                   => 'None',
+    'invalid_code'           => 'Invalid confirmation code.',
 ];

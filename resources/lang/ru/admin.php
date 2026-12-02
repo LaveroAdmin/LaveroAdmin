@@ -98,6 +98,8 @@ return [
     'time'                  => 'Время',
     'size'                  => 'Размер',
     'listbox'               => [
+        'title_available'    => 'Доступные',
+        'title_selected'     => 'Выбранные',
         'text_total'         => 'Все: {0}',
         'text_empty'         => 'Пустой список',
         'filtered'           => '{0} / {1}',
@@ -182,4 +184,10 @@ return [
     'available_extensions'   => 'Доступные расширения',
     'view_all_extensions'    => 'Все расширения',
     'rule'                   => 'Правило',
+    'id'                     => 'ID',
+    'status'                 => 'Статус',
+    'error'                  => 'Ошибка',
+    'info'                   => 'Информация',
+    'none'                   => 'Нет',
+    'invalid_code'           => 'Неверный код подтверждения.',
 ];
