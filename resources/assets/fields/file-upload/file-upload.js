@@ -1,4 +1,5 @@
-class FileUpload {
+if (typeof window.FileUpload === 'undefined') {
+window.FileUpload = class FileUpload {
 
     constructor(element,options) {
 
@@ -452,4 +453,5 @@ class FileUpload {
     //var td = htmlToElement('<td>foo</td>'),
     //var div = htmlToElement('<div><span>nested</span> <span>stuff</span></div>');
     //var rows = htmlToElements('<tr><td>foo</td></tr><tr><td>bar</td></tr>');
+};
 }

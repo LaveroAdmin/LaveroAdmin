@@ -1,4 +1,5 @@
-class NumberInput {
+if (typeof window.NumberInput === 'undefined') {
+window.NumberInput = class NumberInput {
 
     constructor(element) {
 
@@ -43,4 +44,5 @@ class NumberInput {
         }
         this.input.value = n;
     }
+};
 }

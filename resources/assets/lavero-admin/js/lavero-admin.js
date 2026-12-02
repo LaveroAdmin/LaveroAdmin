@@ -40,9 +40,28 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 admin.init = function () {
+    admin._collectLoadedScripts();
     admin.menu.init();
     admin.ajax.init();
     admin.pages.init();
+};
+
+admin._loadedScripts = admin._loadedScripts || new Set();
+admin._normalizeScriptUrl = function (src) {
+    try {
+        let u = new URL(src, window.location.href);
+        return u.pathname + u.search;
+    } catch (e) {
+        return String(src || '');
+    }
+};
+admin._collectLoadedScripts = function () {
+    document.querySelectorAll('script[src]').forEach(function (el) {
+        let s = el.getAttribute('src');
+        if (s) {
+            admin._loadedScripts.add(admin._normalizeScriptUrl(s));
+        }
+    });
 };
 
 /*-------------------------------------------------*/
@@ -50,7 +69,12 @@ admin.init = function () {
 /*-------------------------------------------------*/
 
 admin.menu = {
+    _initialized: false,
     init: function () {
+        if (this._initialized) {
+            return;
+        }
+        this._initialized = true;
         let menuToggle = document.getElementById('menu-toggle');
 
         menuToggle.addEventListener('click', function () {
@@ -292,6 +316,7 @@ admin.menu = {
 var preventPopState;
 
 admin.ajax = {
+    _initialized: false,
     currenTarget: false,
     defaults: {
         headers: { 'X-PJAX': true, 'X-PJAX-CONTAINER': '#pjax-container', 'X-Requested-With': 'XMLHttpRequest', Accept: 'text/html, application/json, text/plain, */*' },
@@ -299,6 +324,10 @@ admin.ajax = {
     },
 
     init: function () {
+        if (this._initialized) {
+            return;
+        }
+        this._initialized = true;
         // history back
         window.onpopstate = function (event) {
             preventPopState = true;
@@ -463,28 +492,64 @@ admin.ajax = {
             main = admin.ajax.currenTarget;
         }
         if (!main) {
-            main = document.getElementById('main');
+            main = document.getElementById('pjax-container') || document.getElementById('main');
         }
 
         let data = response.data;
         if (typeof data != 'string') {
             data = JSON.stringify(data);
         }
+
+        let extractedTitle = null;
+        if (!admin.ajax.currenTarget) {
+            const pjaxStart = '<!--start-pjax-container-->';
+            const pjaxEnd = '<!--end-pjax-container-->';
+            const startIdx = data.indexOf(pjaxStart);
+            const endIdx = startIdx !== -1 ? data.indexOf(pjaxEnd, startIdx + pjaxStart.length) : -1;
+
+            const titleMatch = data.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
+            if (titleMatch && titleMatch[1]) {
+                extractedTitle = titleMatch[1].trim();
+            }
+
+            if (startIdx !== -1 && endIdx !== -1) {
+                data = data.slice(startIdx + pjaxStart.length, endIdx);
+            } else if (/<html[\s>]/i.test(data) || /<head[\s>]/i.test(data)) {
+                window.location.href = (response.request && response.request.responseURL) ? response.request.responseURL : window.location.href;
+                return;
+            }
+
+            if (titleMatch) {
+                data = data.replace(/<title\b[^>]*>[\s\S]*?<\/title>/i, '');
+            }
+        }
+
+        admin._collectLoadedScripts();
         main.innerHTML = data;
 
+        const scriptHost = document.getElementById('app') || document.body || main;
         main.querySelectorAll('script').forEach((script) => {
             var src = script.getAttribute('src');
             if (src) {
-                script = document.createElement('script');
-                script.type = 'text/javascript';
-                script.src = src;
-                document.getElementById('app').appendChild(script);
-            } else {
-                eval(script.innerText);
+                var normalizedSrc = admin._normalizeScriptUrl(src);
+                if (admin._loadedScripts.has(normalizedSrc)) {
+                    script.remove();
+                    return;
+                }
+                admin._loadedScripts.add(normalizedSrc);
+                var nextScript = document.createElement('script');
+                nextScript.type = 'text/javascript';
+                nextScript.src = src;
+                scriptHost.appendChild(nextScript);
+            } else if (script.textContent.trim() !== '') {
+                eval(script.textContent);
             }
         });
 
         if (!admin.ajax.currenTarget) {
+            if (extractedTitle) {
+                document.title = extractedTitle;
+            }
             admin.pages.setTitle();
         }
     },

@@ -1,4 +1,6 @@
 // modified from https://github.com/dogukanakkaya/iconpicker
+(function () {
+if (typeof window.Iconpicker !== 'undefined') return;
 class Iconpicker
 {
     constructor(el, options) {
@@ -110,3 +112,4 @@ document.addEventListener('click', e => {
         }
     })
 });
+})();

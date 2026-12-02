@@ -4,6 +4,8 @@
  * @module
  */
 
+(function () {
+if (typeof window.DualListbox !== 'undefined') return;
 const MAIN_BLOCK = 'dual-listbox';
 const CONTAINER_ELEMENT = 'dual-list';
 const AVAILABLE_ELEMENT = 'list-group';
@@ -573,5 +575,5 @@ class DualListbox {
     }
 }
 
-//export default DualListbox;
-//export { DualListbox };
+window.DualListbox = DualListbox;
+})();

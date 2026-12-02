@@ -140,20 +140,28 @@ class Pjax
     }
 
     /**
-     * Prepare an HTML title tag.
+     * Extract substring between the first occurrence of $start and the first subsequent occurrence of $end.
      *
      * @param string $input
+     * @param string $start
+     * @param string $end
      *
      * @return string
      */
     protected function makeFromBetween($input, $start, $end)
     {
-        $str = '';
-        if (Str::contains($input, $start)) {
-            $str = Str::between($input, $start, $end);
+        $startPos = strpos($input, $start);
+        if ($startPos === false) {
+            return '';
         }
 
-        return $str;
+        $contentStart = $startPos + strlen($start);
+        $endPos = strpos($input, $end, $contentStart);
+        if ($endPos === false) {
+            return '';
+        }
+
+        return substr($input, $contentStart, $endPos - $contentStart);
     }
 
     /**
