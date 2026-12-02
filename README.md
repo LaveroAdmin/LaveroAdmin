@@ -48,7 +48,7 @@ LaveroAdmin supports official extensions:
 - [laveroadmin/ckeditor](https://github.com/LaveroAdmin/ckeditor) - Rich text CKEditor 5 integration
 - [laveroadmin/grid-sortable](https://github.com/LaveroAdmin/grid-sortable) - Drag & drop sortable grid rows
 - [laveroadmin/wafu](https://github.com/LaveroAdmin/wafu) - Web application firewall & IP access rules manager
-- [laveroadmin/seo](https://github.com/LaveroAdmin/seo) - 301/302/410 redirects manager, `robots.txt` editor & global SEO meta tags
+- [laveroadmin/seo](https://github.com/LaveroAdmin/seo) - Full SEO suite: meta tags (OG/Twitter/JSON-LD), `sitemap.xml` builder, wildcard/regex redirects, 404 monitor & `robots.txt` analyzer
 - [laveroadmin/menus](https://github.com/LaveroAdmin/menus) - Public site navigation menus builder with drag-and-drop hierarchy
 - [laveroadmin/notifications](https://github.com/LaveroAdmin/notifications) - Multi-channel alerts (Telegram, Webhook, Email) for admin & system events
 - [laveroadmin/cache-manager](https://github.com/LaveroAdmin/cache-manager) - Laravel cache, OPcache & `storage:link` manager without SSH
