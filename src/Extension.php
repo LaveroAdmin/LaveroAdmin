@@ -367,7 +367,9 @@ abstract class Extension
     {
         $menuModel = config('admin.database.menu_model');
 
-        $menu = $menuModel::where('uri', $uri)->where('parent_id', $parentId)->first();
+        $menu = $uri !== ''
+            ? $menuModel::where('uri', $uri)->where('parent_id', $parentId)->first()
+            : $menuModel::where('title', $title)->where('uri', '')->where('parent_id', $parentId)->first();
         if ($menu) {
             return $menu;
         }
