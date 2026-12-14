@@ -39,7 +39,8 @@ class Pjax
         try {
             $this->filterResponse($response, $request->header('X-PJAX-CONTAINER'))
                 ->setUriHeader($response, $request);
-        } catch (\Exception $exception) {
+        }
+        catch (\Exception $exception) {
         }
 
         return $response;
@@ -99,7 +100,7 @@ class Pjax
         $input = $response->getContent();
 
         $title = $this->makeFromBetween($input, '<title>', '</title>');
-        $title = !empty($title) ? '<title>'.$title.'</title>' : '';
+        $title = !empty($title) ? '<title>' . $title . '</title>' : '';
 
         $content = $this->makeFromBetween($input, '<!--start-pjax-container-->', '<!--end-pjax-container-->');
         $content = $this->decodeUtf8HtmlEntities($content);
@@ -119,7 +120,7 @@ class Pjax
         }
 
         $response->setContent(
-            $title.$content
+            $title . $content
         );
 
         return $this;
@@ -184,7 +185,11 @@ class Pjax
     }
 
     /**
-     * Decode utf-8 characters to html entities.
+     * Decode numeric HTML entities to UTF-8 characters.
+     *
+     * Script and style blocks are left untouched. Their source is executed or
+     * parsed literally, and decoding an entity such as &#39; inside a script
+     * turns valid JavaScript into a syntax error after a pjax navigation.
      *
      * @param string $html
      *
@@ -192,9 +197,19 @@ class Pjax
      */
     protected function decodeUtf8HtmlEntities($html)
     {
-        return preg_replace_callback('/(&#[0-9]+;)/', function ($html) {
-            return mb_convert_encoding($html[1], 'UTF-8', 'HTML-ENTITIES');
-        }, $html);
+        $decoded = preg_replace_callback(
+            '/(<(script|style)\b[^>]*>.*?<\/\2\s*>)|(&#[0-9]+;)/is',
+            function (array $match) {
+                if ($match[1] !== '') {
+                    return $match[1];
+                }
+
+                return mb_convert_encoding($match[3], 'UTF-8', 'HTML-ENTITIES');
+            },
+            $html
+        );
+
+        return is_string($decoded) ? $decoded : $html;
     }
 
     /**
