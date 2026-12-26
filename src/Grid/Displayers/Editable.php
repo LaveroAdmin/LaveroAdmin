@@ -59,7 +59,9 @@ class Editable extends AbstractDisplayer
     {
         $this->type = Arr::get($arguments, 0, 'text');
 
-        call_user_func_array([$this, $this->type], array_slice($arguments, 1));
+        if (method_exists($this, $this->type)) {
+            call_user_func_array([$this, $this->type], array_slice($arguments, 1));
+        }
     }
 
     /**
@@ -67,17 +69,17 @@ class Editable extends AbstractDisplayer
      */
     public function display()
     {
-        $this->options['name'] = $column = $this->getName();
-
-        $class = 'grid-editable-'.str_replace(['.', '#', '[', ']'], '-', $column);
+        $this->options['name'] = $this->getName();
 
         $this->buildEditableOptions(func_get_args());
 
-        $options = json_encode($this->options);
-
         $class = '\LaveroAdmin\Admin\Grid\Displayers\\'.ucfirst($this->type);
+        if (!class_exists($class) || !is_subclass_of($class, AbstractDisplayer::class)) {
+            $class = Text::class;
+        }
+
+        /** @var AbstractDisplayer $displayer */
         $displayer = new $class($this->value, $this->grid, $this->column, $this->row);
-        $displayer->options = $this->options;
 
         return $displayer->display();
     }
