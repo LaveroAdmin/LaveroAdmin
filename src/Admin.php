@@ -25,7 +25,7 @@ class Admin
      *
      * @var string
      */
-    public const VERSION = '1.1.0';
+    public const VERSION = '1.2.0';
 
     /**
      * The navbar object.
@@ -228,6 +228,14 @@ class Admin
         foreach (static::$extensions as $name => $class) {
             if (class_exists($class) && method_exists($class, 'disabled') && $class::disabled()) {
                 $disabledUris[] = strtolower($name);
+                if (method_exists($class, 'menuUris')) {
+                    foreach ((array) $class::menuUris() as $extUri) {
+                        $trimmed = trim((string) $extUri, '/');
+                        if ($trimmed !== '') {
+                            $disabledUris[] = $trimmed;
+                        }
+                    }
+                }
             }
         }
 
@@ -465,7 +473,7 @@ class Admin
             /* @var \Illuminate\Routing\Router $router */
             $router->get('auth/login', $authController . '@getLogin')->name('admin.login');
             $router->post('auth/login', $authController . '@postLogin');
-            $router->get('auth/logout', $authController . '@getLogout')->name('admin.logout');
+            $router->post('auth/logout', $authController . '@postLogout')->name('admin.logout');
             $router->get('auth/setting', $authController . '@getSetting')->name('admin.setting');
             $router->put('auth/setting', $authController . '@putSetting');
 
@@ -497,17 +505,51 @@ class Admin
      */
     public static function booting(callable $callback)
     {
-        static::$bootingCallbacks[] = $callback;
+        if (!in_array($callback, static::$bootingCallbacks, true)) {
+            static::$bootingCallbacks[] = $callback;
+        }
     }
 
     /**
      * Register a booted callback.
-     * 
+     *
      * @param callable $callback The callback to register
      */
     public static function booted(callable $callback)
     {
-        static::$bootedCallbacks[] = $callback;
+        if (!in_array($callback, static::$bootedCallbacks, true)) {
+            static::$bootedCallbacks[] = $callback;
+        }
+    }
+
+    /**
+     * Reset mutable static and instance state between long-lived worker requests.
+     *
+     * @return void
+     */
+    public static function resetState(): void
+    {
+        static::resetAssets();
+        static::$metaTitle = null;
+        static::$favicon = null;
+        static::$bootingCallbacks = [];
+        static::$bootedCallbacks = [];
+
+        if (class_exists(Grid\Column::class) && method_exists(Grid\Column::class, 'resetState')) {
+            Grid\Column::resetState();
+        }
+
+        if (class_exists(Actions\Action::class) && method_exists(Actions\Action::class, 'resetSelectors')) {
+            Actions\Action::resetSelectors();
+        }
+
+        if (function_exists('app') && app()->resolved(self::class)) {
+            $instance = app(self::class);
+            if ($instance instanceof self) {
+                $instance->menu = [];
+                $instance->navbar = null;
+            }
+        }
     }
 
     /**
@@ -574,8 +616,11 @@ class Admin
      */
     public static function js_trans()
     {
-        $lang_array = json_encode(__('admin'));
+        $lang_array = json_encode(
+            __('admin'),
+            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE
+        );
 
-        return '<script>var admin_lang_arr = ' . $lang_array . '</script>';
+        return '<script>var admin_lang_arr = ' . $lang_array . ';</script>';
     }
 }

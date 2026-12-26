@@ -1,5 +1,5 @@
 <div class="btn-group me-1">
-    <a href="{{$grid->getExportUrl('all')}}" target="_blank" class="btn btn-sm btn-outline-secondary" title="{{trans('admin.export')}}"><i class="icon-download"></i><span class="hidden-xs"> {{trans('admin.export')}}</span></a>
+    <a href="{{$grid->getExportUrl('all')}}" target="_blank" class="btn btn-sm btn-outline-secondary" title="{{trans('admin.export')}}"><i class="icon-download"></i><span class="d-none d-sm-inline"> {{trans('admin.export')}}</span></a>
     <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
         <span class="caret"></span>
         <span class="visually-hidden">{{ trans('admin.toggle_dropdown') }}</span>

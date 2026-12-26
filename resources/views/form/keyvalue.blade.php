@@ -53,7 +53,7 @@
 
                     <td class="form-group">
                         <div>
-                            <div class="{{$column}}-remove btn btn-danger btn-sm pull-right">
+                            <div class="{{$column}}-remove btn btn-danger btn-sm float-end">
                                 <i class="icon-trash">&nbsp;</i>{{ __('admin.remove') }}
                             </div>
                         </div>
@@ -63,7 +63,7 @@
             </tbody>
 
         </table>
-        <div class="{{ $column }}-add btn btn-success btn-sm pull-right">
+        <div class="{{ $column }}-add btn btn-success btn-sm float-end">
             <i class="icon-plus"></i>&nbsp;{{ __('admin.new') }}
         </div>
 
@@ -90,7 +90,7 @@
 
             <td class="form-group">
                 <div>
-                    <div class="{{$column}}-remove btn btn-danger btn-sm pull-right">
+                    <div class="{{$column}}-remove btn btn-danger btn-sm float-end">
                         <i class="icon-trash">&nbsp;</i>{{ __('admin.remove') }}
                     </div>
                 </div>

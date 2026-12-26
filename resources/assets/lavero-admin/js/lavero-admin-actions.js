@@ -28,9 +28,8 @@ admin.actions = {
 
             el.addEventListener(action.event,function(){
 
-                var data = el.dataset;
+                var data = Object.assign({}, el.dataset, action.parameters);
                 var target = el;
-                Object.assign(data, action.parameters);
 
                 const myPromise = new Promise((resolve, reject) => {
                     action.pre(resolve,reject);
@@ -65,7 +64,7 @@ admin.actions = {
             target.innerHTML = response;
         }else if (typeof response !== 'object') {
 
-            Swal.fire({type: 'error', title: 'Oops!'});
+            Swal.fire({icon: 'error', title: 'Oops!'});
             console.log(response);
         }
 
@@ -110,7 +109,7 @@ admin.actions = {
 
     actionCatcher : function (request) {
         if (request && typeof request.responseJSON === 'object') {
-            admin.toastr.error(request.responseJSON.message, {positionClass:"toast-bottom-center", timeOut: 10000}).css("width","500px")
+            admin.toastr.error(request.responseJSON.message, {positionClass:"toast-bottom-center", timeOut: 10000});
         }
     }
 }

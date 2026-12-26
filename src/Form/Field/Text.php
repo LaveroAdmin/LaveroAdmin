@@ -73,7 +73,6 @@ class Text extends Field
     {
         $options = json_encode_options($options);
 
-        //$this->script = "$('{$this->getElementClassSelector()}').inputmask($options);";
         $this->script = "Inputmask({$options}).mask(document.querySelector(\"{$this->getElementClassSelector()}\"));";
 
         return $this;
@@ -90,9 +89,9 @@ class Text extends Field
     {
         $this->defaultAttribute('list', "list-{$this->id}");
 
-        $datalist = "<datalist id=\"list-{$this->id}\">";
+        $datalist = "<datalist id=\"list-".e($this->id)."\">";
         foreach ($entries as $k => $v) {
-            $datalist .= "<option value=\"{$k}\">{$v}</option>";
+            $datalist .= "<option value=\"".e($k)."\">".e($v)."</option>";
         }
         $datalist .= '</datalist>';
 

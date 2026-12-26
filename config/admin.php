@@ -143,6 +143,7 @@ return [
         'excepts' => [
             'auth/login',
             'auth/logout',
+            'auth/2fa',
         ],
     ],
 
@@ -169,6 +170,9 @@ return [
         // Image driver for Intervention Image v4.
         // null for auto-detect (GD or Imagick), or class name e.g. \Intervention\Image\Drivers\Gd\Driver::class
         'image_driver' => null,
+
+        // Extensions denied on file uploads. Set to null to use core defaults.
+        'denied_extensions' => null,
     ],
 
     /*
@@ -239,9 +243,35 @@ return [
          * Replace input fields that should not be logged
          */
         'filter_input' => [
-            'token'             => '*****-filtered-out-*****',
-            'password'          => '*****-filtered-out-*****',
-            'password_remember' => '*****-filtered-out-*****',
+            'token'                 => '*****-filtered-out-*****',
+            'password'              => '*****-filtered-out-*****',
+            'password_confirmation' => '*****-filtered-out-*****',
+            'current_password'      => '*****-filtered-out-*****',
+            'password_remember'     => '*****-filtered-out-*****',
+            'secret'                => '*****-filtered-out-*****',
+            'two_factor_secret'     => '*****-filtered-out-*****',
+            'recovery_codes'        => '*****-filtered-out-*****',
+            'code'                  => '*****-filtered-out-*****',
+            'api_key'               => '*****-filtered-out-*****',
+            'private_key'           => '*****-filtered-out-*****',
+        ],
+
+        /*
+         * Additional key names or substrings redacted recursively via SensitiveDataRedactor
+         */
+        'secret_fields' => [
+            'password',
+            'password_confirmation',
+            'current_password',
+            'token',
+            '_token',
+            'password_remember',
+            'secret',
+            'two_factor_secret',
+            'recovery_codes',
+            'code',
+            'api_key',
+            'private_key',
         ],
     ],
 

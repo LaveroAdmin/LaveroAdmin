@@ -4,7 +4,7 @@
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=edge">
 		<title>{{ config('admin.title') }} | {{ __('admin.login') }}</title>
-		<meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
 
 		@if(!is_null($favicon = Admin::favicon()))
 		<link rel="shortcut icon" href="{{ $favicon }}">

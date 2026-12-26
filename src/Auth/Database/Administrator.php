@@ -4,9 +4,12 @@ namespace LaveroAdmin\Admin\Auth\Database;
 
 use Illuminate\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
+use LaveroAdmin\Admin\Auth\TwoFactor\RecoveryCodes;
 use LaveroAdmin\Admin\Traits\DefaultDatetimeFormat;
 
 /**
@@ -20,7 +23,7 @@ class Administrator extends Model implements AuthenticatableContract
     use HasPermissions;
     use DefaultDatetimeFormat;
 
-    protected $fillable = ['username', 'password', 'name', 'avatar', 'two_factor_secret', 'two_factor_recovery_codes', 'two_factor_confirmed_at'];
+    protected $fillable = ['username', 'password', 'name', 'avatar'];
 
     protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
 
@@ -28,6 +31,43 @@ class Administrator extends Model implements AuthenticatableContract
         'two_factor_recovery_codes' => 'array',
         'two_factor_confirmed_at'   => 'datetime',
     ];
+
+    /**
+     * Encrypt the two-factor secret when storing it.
+     *
+     * @param string|null $value Plaintext secret or null.
+     *
+     * @return void
+     */
+    public function setTwoFactorSecretAttribute($value): void
+    {
+        if (empty($value)) {
+            $this->attributes['two_factor_secret'] = null;
+            return;
+        }
+
+        $this->attributes['two_factor_secret'] = Crypt::encryptString((string) $value);
+    }
+
+    /**
+     * Decrypt the two-factor secret when reading it (falling back for legacy plaintext values).
+     *
+     * @param string|null $value Stored attribute value.
+     *
+     * @return string|null
+     */
+    public function getTwoFactorSecretAttribute($value): ?string
+    {
+        if (empty($value)) {
+            return null;
+        }
+
+        try {
+            return Crypt::decryptString((string) $value);
+        } catch (DecryptException $e) {
+            return (string) $value;
+        }
+    }
 
     /**
      * Determine if the user has two-factor authentication enabled.
@@ -49,7 +89,7 @@ class Administrator extends Model implements AuthenticatableContract
     public function confirmTwoFactor(string $secret, array $recoveryCodes): bool
     {
         $this->two_factor_secret = $secret;
-        $this->two_factor_recovery_codes = $recoveryCodes;
+        $this->two_factor_recovery_codes = RecoveryCodes::hashAll($recoveryCodes);
         $this->two_factor_confirmed_at = now();
 
         return $this->save();

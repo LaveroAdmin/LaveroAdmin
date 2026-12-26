@@ -15,7 +15,7 @@ class FilterButton extends AbstractTool
         $filter = $this->grid->getFilter();
 
         if ($scope = $filter->getCurrentScope()) {
-            $label = "&nbsp;{$scope->getLabel()}&nbsp;";
+            $label = $scope->getLabel();
         }
 
         $activeFilters = $filter->getActiveFilters();

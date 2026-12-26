@@ -23,7 +23,7 @@
                 </ul>
             </li>
         @endif
-        <li class="pull-right header">{{ $title }}</li>
+        <li class="float-end header">{{ $title }}</li>
     </ul>
 
     <div class="tab-content">

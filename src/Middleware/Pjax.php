@@ -57,9 +57,9 @@ class Pjax
             return $response;
         };
 
-        (new static())->handle(Request::capture(), $next)->send();
+        $handled = (new static())->handle(Request::capture(), $next);
 
-        exit;
+        throw new \Illuminate\Http\Exceptions\HttpResponseException($handled);
     }
 
     /**
@@ -198,13 +198,21 @@ class Pjax
     protected function decodeUtf8HtmlEntities($html)
     {
         $decoded = preg_replace_callback(
-            '/(<(script|style)\b[^>]*>.*?<\/\2\s*>)|(&#[0-9]+;)/is',
+            '/(<(script|style)\b[^>]*>.*?<\/\2\s*>)|(&#([0-9]+);)/is',
             function (array $match) {
                 if ($match[1] !== '') {
                     return $match[1];
                 }
 
-                return mb_convert_encoding($match[3], 'UTF-8', 'HTML-ENTITIES');
+                $codePoint = (int) ($match[4] ?? 0);
+                // Preserve ASCII entities (e.g. &#039;, &#34;, &#60;, &#62;) to avoid attribute breakout XSS.
+                if ($codePoint < 128 || $codePoint > 0x10FFFF) {
+                    return $match[3];
+                }
+
+                $char = mb_chr($codePoint, 'UTF-8');
+
+                return $char !== false ? $char : $match[3];
             },
             $html
         );

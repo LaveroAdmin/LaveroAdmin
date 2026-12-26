@@ -28,15 +28,15 @@
 
 @if($error = session()->get('error'))
     @php $alert = $renderAlert($error); @endphp
-    <div class="alert alert-danger alert-dismissable">
-        <button type="button" class="close" data-bs-dismiss="alert" aria-hidden="true">×</button>
+    <div class="alert alert-danger alert-dismissible">
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ trans('admin.close') }}"></button>
         @if(!empty($alert['title']))<h4><i class="icon icon-ban"></i> {{ $alert['title'] }}</h4>@endif
         <p>{!! $alert['message'] !!}</p>
     </div>
 @elseif ($errors = session()->get('errors'))
     @if ($errors instanceof \Illuminate\Support\ViewErrorBag && $errors->hasBag('error'))
-        <div class="alert alert-danger alert-dismissable">
-            <button type="button" class="close" data-bs-dismiss="alert" aria-hidden="true">×</button>
+        <div class="alert alert-danger alert-dismissible">
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ trans('admin.close') }}"></button>
             @foreach($errors->getBag("error")->toArray() as $message)
                 <p>{!! is_array($message) ? \Illuminate\Support\Arr::get($message, 0) : $message !!}</p>
             @endforeach
@@ -46,8 +46,8 @@
 
 @if($success = session()->get('success'))
     @php $alert = $renderAlert($success); @endphp
-    <div class="alert alert-success alert-dismissable">
-        <button type="button" class="close" data-bs-dismiss="alert" aria-hidden="true">×</button>
+    <div class="alert alert-success alert-dismissible">
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ trans('admin.close') }}"></button>
         @if(!empty($alert['title']))<h4><i class="icon icon-check"></i> {{ $alert['title'] }}</h4>@endif
         <p>{!! $alert['message'] !!}</p>
     </div>
@@ -55,8 +55,8 @@
 
 @if($info = session()->get('info'))
     @php $alert = $renderAlert($info); @endphp
-    <div class="alert alert-info alert-dismissable">
-        <button type="button" class="close" data-bs-dismiss="alert" aria-hidden="true">×</button>
+    <div class="alert alert-info alert-dismissible">
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ trans('admin.close') }}"></button>
         @if(!empty($alert['title']))<h4><i class="icon icon-info"></i> {{ $alert['title'] }}</h4>@endif
         <p>{!! $alert['message'] !!}</p>
     </div>
@@ -64,8 +64,8 @@
 
 @if($warning = session()->get('warning'))
     @php $alert = $renderAlert($warning); @endphp
-    <div class="alert alert-warning alert-dismissable">
-        <button type="button" class="close" data-bs-dismiss="alert" aria-hidden="true">×</button>
+    <div class="alert alert-warning alert-dismissible">
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ trans('admin.close') }}"></button>
         @if(!empty($alert['title']))<h4><i class="icon icon-exclamation-triangle"></i> {{ $alert['title'] }}</h4>@endif
         <p>{!! $alert['message'] !!}</p>
     </div>

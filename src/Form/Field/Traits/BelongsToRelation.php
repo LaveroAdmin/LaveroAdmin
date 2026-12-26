@@ -4,6 +4,7 @@ namespace LaveroAdmin\Admin\Form\Field\Traits;
 
 use LaveroAdmin\Admin\Admin;
 use LaveroAdmin\Admin\Grid\Selectable;
+use LaveroAdmin\Admin\Support\HandleSignature;
 
 trait BelongsToRelation
 {
@@ -62,8 +63,9 @@ trait BelongsToRelation
         $selectable = str_replace('\\', '_', $this->selectable);
         $multiple = !empty($this->multiple) ? 1 : 0;
         $args = [$multiple];
+        $_sig = HandleSignature::sign('selectable', ['class' => $selectable, 'args' => array_values($args)]);
 
-        return route('admin.handle-selectable', compact('selectable', 'args'));
+        return route('admin.handle-selectable', compact('selectable', 'args', '_sig'));
     }
 
     /**

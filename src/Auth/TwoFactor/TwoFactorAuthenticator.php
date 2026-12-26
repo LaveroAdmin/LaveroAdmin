@@ -50,6 +50,35 @@ class TwoFactorAuthenticator
     }
 
     /**
+     * Verify an OTP code against a secret key and return the matching time slice.
+     *
+     * @param string $secret      Base32 TOTP secret.
+     * @param string $code        6-digit OTP code.
+     * @param int    $discrepancy Allowed time-step drift in either direction.
+     *
+     * @return int|null Matching 30-second time slice on success, null otherwise.
+     */
+    public function verifyKeyWithTimeSlice(string $secret, string $code, int $discrepancy = 1): ?int
+    {
+        $code = trim($code);
+        if (strlen($code) !== 6 || !ctype_digit($code)) {
+            return null;
+        }
+
+        $currentTimeSlice = (int) floor(time() / 30);
+
+        for ($i = -$discrepancy; $i <= $discrepancy; $i++) {
+            $slice = $currentTimeSlice + $i;
+            $calculatedOtp = $this->getCurrentOtp($secret, $slice);
+            if (hash_equals($calculatedOtp, $code)) {
+                return $slice;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Verify an OTP code against a secret key with time drift tolerance.
      *
      * @param string $secret
@@ -59,21 +88,7 @@ class TwoFactorAuthenticator
      */
     public function verifyKey(string $secret, string $code, int $discrepancy = 1): bool
     {
-        $code = trim($code);
-        if (strlen($code) !== 6 || !ctype_digit($code)) {
-            return false;
-        }
-
-        $currentTimeSlice = (int) floor(time() / 30);
-
-        for ($i = -$discrepancy; $i <= $discrepancy; $i++) {
-            $calculatedOtp = $this->getCurrentOtp($secret, $currentTimeSlice + $i);
-            if (hash_equals($calculatedOtp, $code)) {
-                return true;
-            }
-        }
-
-        return false;
+        return $this->verifyKeyWithTimeSlice($secret, $code, $discrepancy) !== null;
     }
 
     /**
@@ -93,7 +108,7 @@ class TwoFactorAuthenticator
     }
 
     /**
-     * Get QR Code image URL for easy scanning.
+     * Get an inline SVG data URI QR code for local scanning without external requests.
      *
      * @param string $company
      * @param string $holder
@@ -105,7 +120,7 @@ class TwoFactorAuthenticator
     {
         $otpauth = $this->getOtpAuthUrl($company, $holder, $secret);
 
-        return 'https://api.qrserver.com/v1/create-qr-code/?size=' . $size . 'x' . $size . '&data=' . urlencode($otpauth);
+        return QrCodeSvg::dataUri($otpauth, $size);
     }
 
     /**

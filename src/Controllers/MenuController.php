@@ -76,7 +76,9 @@ class MenuController extends Controller
         $tree->disableCreate();
 
         $tree->branch(function ($branch) {
-            $payload = "<i class='{$branch['icon']}'></i>&nbsp;<strong>{$branch['title']}</strong>";
+            $icon = e($branch['icon']);
+            $title = e($branch['title']);
+            $payload = "<i class='{$icon}'></i>&nbsp;<strong>{$title}</strong>";
 
             if (!isset($branch['children'])) {
                 if (url()->isValidUrl($branch['uri'])) {
@@ -85,7 +87,8 @@ class MenuController extends Controller
                     $uri = admin_url($branch['uri']);
                 }
 
-                $payload .= "&nbsp;&nbsp;&nbsp;<a href=\"$uri\" class=\"dd-nodrag\">$uri</a>";
+                $escapedUri = e($uri);
+                $payload .= "&nbsp;&nbsp;&nbsp;<a href=\"{$escapedUri}\" class=\"dd-nodrag\">{$escapedUri}</a>";
             }
 
             return $payload;

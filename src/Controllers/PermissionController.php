@@ -44,14 +44,14 @@ class PermissionController extends AdminController
                 $method = collect($method)->map(function ($name) {
                     return strtoupper($name);
                 })->map(function ($name) {
-                    return "<span class='badge bg-primary'>{$name}</span>";
+                    return "<span class='badge bg-primary'>".e($name)."</span>";
                 })->implode('&nbsp;');
 
                 if (!empty(config('admin.route.prefix'))) {
                     $path = '/'.trim(config('admin.route.prefix'), '/').$path;
                 }
 
-                return "<div style='margin-bottom: 5px;'>$method<code>$path</code></div>";
+                return "<div style='margin-bottom: 5px;'>$method<code>".e($path)."</code></div>";
             })->implode('');
         });
 
@@ -96,14 +96,14 @@ class PermissionController extends AdminController
                 $method = collect($method)->map(function ($name) {
                     return strtoupper($name);
                 })->map(function ($name) {
-                    return "<span class='badge bg-primary'>{$name}</span>";
+                    return "<span class='badge bg-primary'>".e($name)."</span>";
                 })->implode('&nbsp;');
 
                 if (!empty(config('admin.route.prefix'))) {
                     $path = '/'.trim(config('admin.route.prefix'), '/').$path;
                 }
 
-                return "<div style='margin-bottom: 5px;'>$method<code>$path</code></div>";
+                return "<div style='margin-bottom: 5px;'>$method<code>".e($path)."</code></div>";
             })->implode('');
         });
 

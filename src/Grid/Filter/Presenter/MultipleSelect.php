@@ -19,28 +19,57 @@ class MultipleSelect extends Select
     public function loadMore($target, $resourceUrl, $idField = 'id', $textField = 'text'): self
     {
         $column = $this->filter->getColumn();
+        $sourceClass = json_encode('.'.$this->getClass($column));
+        $targetClass = json_encode('.'.$this->getClass($target));
+        $urlJson = json_encode($resourceUrl);
+        $idKeyJson = json_encode($idField);
+        $textKeyJson = json_encode($textField);
+        $guardKey = json_encode('loadMore_'.md5($column.'|'.$target));
 
         $script = <<<JS
-console.log("LoadMore not ported yet");
-/*
-$(document).on('change', ".{$this->getClass($column)}", function () {
-    var target = $(this).closest('form').find(".{$this->getClass($target)}");
-     var ids = $(this).find("option:selected").map(function(index,elem) {
-            return $(elem).val();
-        }).get().join(',');
-    $.get("$resourceUrl?q="+ids, function (data) {
-        target.find("option").remove();
-        $.each(data, function (i, item) {
-            $(target).append($('<option>', {
-                value: item.$idField,
-                text : item.$textField
-            }));
+;(function () {
+    var guardKey = {$guardKey};
+    if (document.documentElement.dataset[guardKey]) {
+        return;
+    }
+    document.documentElement.dataset[guardKey] = '1';
+
+    document.addEventListener('change', function (event) {
+        var source = event.target.closest({$sourceClass});
+        if (!source) {
+            return;
+        }
+        var form = source.closest('form');
+        var target = form ? form.querySelector({$targetClass}) : null;
+        if (!target) {
+            return;
+        }
+
+        var ids = Array.prototype.map.call(source.selectedOptions || [], function (opt) {
+            return opt.value;
         });
 
-        $(target).trigger('change');
+        var baseUrl = {$urlJson};
+        var sep = baseUrl.indexOf('?') === -1 ? '?' : '&';
+        fetch(baseUrl + sep + 'q=' + encodeURIComponent(ids.join(',')), {
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+        })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+            target.innerHTML = '';
+            if (Array.isArray(data)) {
+                data.forEach(function (item) {
+                    var opt = document.createElement('option');
+                    opt.value = item[{$idKeyJson}] != null ? item[{$idKeyJson}] : '';
+                    opt.textContent = item[{$textKeyJson}] != null ? item[{$textKeyJson}] : '';
+                    target.appendChild(opt);
+                });
+            }
+            target.dispatchEvent(new Event('change', { bubbles: true }));
+        })
+        .catch(function () {});
     });
-});
-*/
+})();
 JS;
 
         Admin::script($script);

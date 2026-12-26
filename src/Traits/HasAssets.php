@@ -108,6 +108,24 @@ trait HasAssets
     public static $minifyIgnoresJs = [];
 
     /**
+     * Reset per-request collected asset buffers for long-lived worker compatibility.
+     *
+     * @return void
+     */
+    public static function resetAssets(): void
+    {
+        static::$script = [];
+        static::$deferredScript = [];
+        static::$style = [];
+        static::$css = [];
+        static::$js = [];
+        static::$html = [];
+        static::$headerJs = [];
+        static::$minifyIgnoresCss = [];
+        static::$minifyIgnoresJs = [];
+    }
+
+    /**
      * Add css or get all css.
      *
      * @param null $css

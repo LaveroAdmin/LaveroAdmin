@@ -5,9 +5,7 @@
             <div class="modal-content" style="border-radius: 5px;">
                 <div class="modal-header">
                     <h4 class="modal-title">{{ admin_trans('admin.choose') }}</h4>
-                    <button type="button" class="btn btn-light close" data-bs-dismiss="modal" aria-label="{{ admin_trans('admin.close') }}">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ admin_trans('admin.close') }}"></button>
                 </div>
                 <div class="modal-body">
                     <div class="loading text-center">
@@ -48,11 +46,15 @@ var refresh = function () {};
 @else
 
     var getValue = function () {
-        value = pickInput.value;
+        value = pickInput ? pickInput.value : '';
+        return value;
     };
     var setValue = function (values,rows) {
-        console.log(values);
-        pickInput.value = values[0];
+        if (pickInput) {
+            pickInput.value = values[0] || '';
+        }
+        value = pickInput ? pickInput.value : '';
+        refresh();
     };
 
 @endif
@@ -68,59 +70,87 @@ admin.selectable.init(config);
 
 getValue();
 
-/*
-$('.picker-file-preview').on('click', 'a.remove', function () {
-    var preview = $(this).parents('.file-preview-frame');
-    var current = preview.data('val');
-
-    preview.addClass('hide');
-
-    var input = pickInput.val().split(separator);
-
-    var index = input.indexOf(current);value
-    if (index !== -1) {
-        input.splice(index, 1);
-    }
-
-    pickInput.val(input.join(separator));
-
-    updateValue();
-
-    if (input.length === 0) {
-        $(this).parents('.picker-file-preview').addClass('hide');
-    }
-});
-*/
-
 @if($is_file)
-refresh = function () {
+(function () {
+    var escapeAttr = function (str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    };
 
-    var values = (typeof value == 'string') ? [value] : value;
-    var preview = pickInput.parent().siblings('.picker-file-preview');
-    var url_tpl = '{{ $url_tpl }}';
+    var container = pickInput && pickInput.parentElement && pickInput.parentElement.parentElement
+        ? pickInput.parentElement.parentElement.querySelector('.picker-file-preview')
+        : null;
 
-    @if($is_image)
-    var template = $('template#image-preview')
-    @else
-    var template = $('template#file-preview')
-    @endif
+    if (container && !container.dataset.vpRemoveInitialized) {
+        container.dataset.vpRemoveInitialized = '1';
+        container.addEventListener('click', function (event) {
+            var removeBtn = event.target.closest('a.remove');
+            if (!removeBtn) {
+                return;
+            }
+            var frame = removeBtn.closest('.file-preview-frame');
+            if (!frame) {
+                return;
+            }
+            var current = frame.getAttribute('data-val');
+            frame.classList.add('d-none');
 
-    preview.empty();
+            var items = (pickInput.value || '').split(separator).filter(function (v) { return v !== ''; });
+            var idx = items.indexOf(current);
+            if (idx !== -1) {
+                items.splice(idx, 1);
+            }
+            pickInput.value = items.join(separator);
+            value = items;
 
-    values.forEach(function (item) {
-        var url = url_tpl.replace('__URL__', item);
-        preview.append(
-            template.html()
-                .replace(/_url_/g, url)
-                .replace(/_val_/g, item)
-                .replace(/_name_/g, url.split('/').pop())
-        );
-    });
-
-    if (values.length > 0) {
-        preview.removeClass('hide');
+            if (items.length === 0) {
+                container.classList.add('d-none');
+            }
+        });
     }
-};
+
+    refresh = function () {
+        var currentVal = getValue();
+        var values = Array.isArray(currentVal) ? currentVal : (currentVal ? [currentVal] : []);
+        if (!container) {
+            return;
+        }
+        var urlTpl = @json($url_tpl);
+        @if($is_image)
+        var templateEl = document.querySelector('template#image-preview');
+        @else
+        var templateEl = document.querySelector('template#file-preview');
+        @endif
+        var templateHtml = templateEl ? templateEl.innerHTML : '';
+
+        container.innerHTML = '';
+
+        values.forEach(function (item) {
+            if (!item) {
+                return;
+            }
+            var url = urlTpl.replace('__URL__', item);
+            var safeUrl = escapeAttr(url);
+            var safeVal = escapeAttr(item);
+            var safeName = escapeAttr(url.split('/').pop() || '');
+            var rendered = templateHtml
+                .replace(/_url_/g, safeUrl)
+                .replace(/_val_/g, safeVal)
+                .replace(/_name_/g, safeName);
+            container.insertAdjacentHTML('beforeend', rendered);
+        });
+
+        if (values.length > 0) {
+            container.classList.remove('d-none', 'hide');
+        } else {
+            container.classList.add('d-none');
+        }
+    };
+})();
 @endif
 
 </script>

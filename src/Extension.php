@@ -202,6 +202,36 @@ abstract class Extension
     }
 
     /**
+     * Collect all menu URIs declared by this extension (including children).
+     *
+     * @return array<int, string>
+     */
+    public static function menuUris(): array
+    {
+        $menu = static::getInstance()->menu();
+        if (!is_array($menu) || empty($menu)) {
+            return [];
+        }
+
+        $collect = function (array $node) use (&$collect): array {
+            $uris = [];
+            $path = $node['path'] ?? $node['uri'] ?? '';
+            if (is_string($path) && trim($path, '/') !== '') {
+                $uris[] = trim($path, '/');
+            }
+            foreach ((array) ($node['children'] ?? []) as $child) {
+                if (is_array($child)) {
+                    $uris = array_merge($uris, $collect($child));
+                }
+            }
+
+            return $uris;
+        };
+
+        return array_values(array_unique($collect($menu)));
+    }
+
+    /**
      * Get the permission of the extension.
      * 
      * @return array

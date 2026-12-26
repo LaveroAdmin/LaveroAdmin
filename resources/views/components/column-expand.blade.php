@@ -23,41 +23,63 @@
 </div>
 
 <script>
-    var expand = document.querySelectorAll('.{{ $elementClass }}');
+    (function () {
+        var expand = document.querySelectorAll('.{{ $elementClass }}');
 
-    expand.forEach(el=>{
-        el.addEventListener('click', function (e) {
-            var name = el.dataset.name;
-
-            if (el.dataset.inserted == '0') {
-                var row = e.target.closest('tr');
-                var key = el.dataset.key;
-                var new_row = document.querySelector('template.grid-expand-'+name).content.cloneNode(true);
-                row.after(new_row);
-                var target = document.querySelector("#grid-collapse-"+name);
-                bootstrap.Collapse.getOrCreateInstance(target).show();
-
-                @if($async)
-                    let url = '{{ $url }}'+'&key='+key;
-                    axios.get(url)
-                    .then(function (response) {
-                        target.querySelector('.html').innerHTML = response.data;
-                    }).catch(function (error) {
-                        console.log(error);
-                    });
-                @endif
-
-                el.dataset.inserted = 1;
+        expand.forEach(function (el) {
+            if (el.dataset.expandInitialized === '1') {
+                return;
             }
+            el.dataset.expandInitialized = '1';
 
-            var i = el.querySelector("i");
-            i.classList.toggle("icon-angle-double-down");
-            i.classList.toggle("icon-angle-double-up");
+            el.addEventListener('click', function (e) {
+                var name = el.dataset.name;
+
+                if (el.dataset.inserted == '0') {
+                    var row = e.target.closest('tr');
+                    var key = el.dataset.key;
+                    var tpl = document.querySelector('template.grid-expand-' + name);
+                    if (!row || !tpl) {
+                        return;
+                    }
+                    var new_row = tpl.content.cloneNode(true);
+                    row.after(new_row);
+                    var target = document.querySelector('#grid-collapse-' + name);
+                    if (target) {
+                        bootstrap.Collapse.getOrCreateInstance(target).show();
+
+                        @if($async)
+                            let url = @json($url) + '&key=' + encodeURIComponent(key);
+                            axios.get(url)
+                            .then(function (response) {
+                                var container = target.querySelector('.html');
+                                if (container) {
+                                    container.innerHTML = response.data;
+                                }
+                            }).catch(function (error) {
+                                console.log(error);
+                            });
+                        @endif
+                    }
+
+                    el.dataset.inserted = 1;
+                }
+
+                var i = el.querySelector('i');
+                if (i) {
+                    i.classList.toggle('icon-angle-double-down');
+                    i.classList.toggle('icon-angle-double-up');
+                }
+            });
         });
-    });
-    @if ($expand)
-        expand.click();
-    @endif
+        @if ($expand)
+            expand.forEach(function (el) {
+                if (el.dataset.inserted === '0') {
+                    el.click();
+                }
+            });
+        @endif
+    })();
 </script>
 
 @if($loadGrid)

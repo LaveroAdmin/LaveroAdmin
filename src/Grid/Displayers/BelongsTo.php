@@ -5,6 +5,7 @@ namespace LaveroAdmin\Admin\Grid\Displayers;
 use LaveroAdmin\Admin\Admin;
 use LaveroAdmin\Admin\Form\Field\Traits\BelongsToRelation;
 use LaveroAdmin\Admin\Grid\Selectable;
+use LaveroAdmin\Admin\Support\HandleSignature;
 
 class BelongsTo extends AbstractDisplayer
 {
@@ -30,8 +31,9 @@ class BelongsTo extends AbstractDisplayer
     {
         $selectable = str_replace('\\', '_', $selectable);
         $args = [$multiple];
+        $_sig = HandleSignature::sign('selectable', ['class' => $selectable, 'args' => array_values($args)]);
 
-        return route('admin.handle-selectable', compact('selectable', 'args'));
+        return route('admin.handle-selectable', compact('selectable', 'args', '_sig'));
     }
 
     /**

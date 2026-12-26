@@ -309,7 +309,7 @@ if (!function_exists('json_encode_options')) {
     {
         $data = prepare_options($options);
 
-        $json = json_encode($data['options']);
+        $json = json_encode($data['options'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 
         return str_replace($data['toReplace'], $data['original'], $json);
     }

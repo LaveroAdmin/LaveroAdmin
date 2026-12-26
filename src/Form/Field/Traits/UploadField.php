@@ -435,6 +435,78 @@ trait UploadField
     }
 
     /**
+     * Default list of denied executable or active-content file extensions.
+     *
+     * @var array<int, string>
+     */
+    protected static array $defaultDeniedExtensions = [
+        'php', 'php3', 'php4', 'php5', 'php7', 'php8', 'phtml', 'phar',
+        'htaccess', 'htpasswd', 'shtml', 'cgi', 'pl', 'py', 'sh', 'bash',
+        'exe', 'bat', 'cmd', 'com', 'js', 'mjs', 'html', 'htm', 'xhtml',
+        'svgz', 'jsp', 'asp', 'aspx',
+    ];
+
+    /**
+     * Return denied upload extensions from config or defaults.
+     *
+     * @return array<int, string>
+     */
+    public static function getDeniedExtensions(): array
+    {
+        $configured = function_exists('config') ? config('admin.upload.denied_extensions') : null;
+        $list = is_array($configured) ? $configured : static::$defaultDeniedExtensions;
+
+        return array_values(array_unique(array_map(function ($ext) {
+            return strtolower(ltrim(trim((string) $ext), '.'));
+        }, $list)));
+    }
+
+    /**
+     * Check whether an uploaded file has a safe extension and MIME type.
+     *
+     * @param UploadedFile $file Uploaded file instance.
+     *
+     * @return bool
+     */
+    public function isSafeUploadedFile(UploadedFile $file): bool
+    {
+        $denied = static::getDeniedExtensions();
+        $clientName = strtolower(basename((string) $file->getClientOriginalName()));
+        $clientExt = strtolower((string) $file->getClientOriginalExtension());
+        $guessedExt = strtolower((string) ($file->guessExtension() ?: ''));
+
+        if ($clientName === '.htaccess' || $clientName === '.htpasswd') {
+            return false;
+        }
+
+        if ($clientExt !== '' && in_array($clientExt, $denied, true)) {
+            return false;
+        }
+
+        if ($guessedExt !== '' && in_array($guessedExt, $denied, true)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Reject unsafe uploaded files before storing them to disk.
+     *
+     * @param UploadedFile $file Uploaded file instance.
+     *
+     * @return void
+     *
+     * @throws \InvalidArgumentException When the uploaded file type is disallowed.
+     */
+    protected function assertSafeUploadedFile(UploadedFile $file): void
+    {
+        if (!$this->isSafeUploadedFile($file)) {
+            throw new \InvalidArgumentException('The uploaded file type is not allowed.');
+        }
+    }
+
+    /**
      * Upload file and delete original file.
      *
      * @param UploadedFile $file
@@ -443,7 +515,9 @@ trait UploadField
      */
     protected function upload(UploadedFile $file)
     {
+        $this->assertSafeUploadedFile($file);
         $this->sanitizeSvg($file);
+        $this->name = $this->sanitizeStoredFilename($this->name ?: $file->getClientOriginalName(), $file);
         $this->renameIfExists($file);
 
         if (!is_null($this->storagePermission)) {
@@ -454,7 +528,29 @@ trait UploadField
     }
 
     /**
-     * Sanitize SVG files to prevent stored XSS attacks.
+     * Sanitize a stored filename to prevent path traversal and control characters.
+     *
+     * @param string       $filename Candidate stored filename.
+     * @param UploadedFile $file     Uploaded file instance.
+     *
+     * @return string
+     */
+    protected function sanitizeStoredFilename(string $filename, UploadedFile $file): string
+    {
+        $clean = str_replace(["\0", '\\', '/'], '', $filename);
+        $clean = basename($clean);
+        $clean = preg_replace('/[\x00-\x1F\x7F]+/', '', $clean) ?? '';
+        $clean = ltrim($clean, '.');
+
+        if ($clean === '') {
+            return $this->generateUniqueName($file);
+        }
+
+        return $clean;
+    }
+
+    /**
+     * Sanitize SVG files using a DOMDocument allowlist to prevent stored XSS attacks.
      *
      * @param UploadedFile $file
      * @return void
@@ -464,7 +560,7 @@ trait UploadField
         $extension = strtolower($file->getClientOriginalExtension());
         $mime = $file->getMimeType() ?: '';
 
-        if ($extension !== 'svg' && !str_contains($mime, 'svg')) {
+        if ($extension !== 'svg' && strpos($mime, 'svg') === false) {
             return;
         }
 
@@ -478,25 +574,116 @@ trait UploadField
             return;
         }
 
-        // Strip XML external entities and DOCTYPE entities to prevent XXE
-        $content = preg_replace('/<!ENTITY\s+[\s\S]*?>/i', '', $content);
+        $sanitized = static::sanitizeSvgContent($content);
+        file_put_contents($realPath, $sanitized);
+    }
 
-        // Strip script tags and contents
-        $content = preg_replace('/<script\b[^>]*>([\s\S]*?)<\/script>/i', '', $content);
-        $content = preg_replace('/<script\b[^>]*\/>/i', '', $content);
+    /**
+     * Sanitize raw SVG markup using a strict DOMDocument tag and attribute allowlist.
+     *
+     * @param string $content Raw SVG XML content.
+     *
+     * @return string
+     */
+    public static function sanitizeSvgContent(string $content): string
+    {
+        // Strip DOCTYPE (including optional internal subset) and ENTITY declarations to prevent XXE / entity expansion.
+        $content = preg_replace('/<!DOCTYPE\b[^>]*\[[\s\S]*?\]\s*>/i', '', $content) ?? $content;
+        $content = preg_replace('/<!DOCTYPE\b[^>]*>/i', '', $content) ?? $content;
+        $content = preg_replace('/<!ENTITY\b[^>]*>/i', '', $content) ?? $content;
 
-        // Strip inline event attributes (e.g. onload, onerror, onclick)
-        $content = preg_replace('/\s*on[a-z]+\s*=\s*(["\'])(.*?)\1/i', '', $content);
-        $content = preg_replace('/\s*on[a-z]+\s*=\s*[^\s>]+/i', '', $content);
+        if (!class_exists(\DOMDocument::class)) {
+            return '';
+        }
 
-        // Strip javascript: and data: pseudo-protocols in href and xlink:href
-        $content = preg_replace('/(href|xlink:href)\s*=\s*(["\'])\s*(javascript|data):.*?\2/i', '', $content);
+        $allowedTags = [
+            'svg', 'g', 'defs', 'symbol', 'use', 'title', 'desc',
+            'path', 'circle', 'ellipse', 'rect', 'line', 'polyline', 'polygon',
+            'text', 'tspan', 'textPath', 'linearGradient', 'radialGradient', 'stop',
+            'clipPath', 'mask', 'pattern', 'filter', 'feGaussianBlur', 'feOffset',
+            'feBlend', 'feColorMatrix', 'feMerge', 'feMergeNode', 'feFlood',
+            'feComposite', 'marker', 'metadata', 'switch',
+        ];
+        $allowedTagsLower = array_map('strtolower', $allowedTags);
 
-        // Strip executable/dangerous embed elements
-        $content = preg_replace('/<(applet|embed|object|iframe|foreignObject)\b[^>]*>([\s\S]*?)<\/\1>/i', '', $content);
-        $content = preg_replace('/<(applet|embed|object|iframe|foreignObject)\b[^>]*\/>/i', '', $content);
+        $doc = new \DOMDocument('1.0', 'UTF-8');
+        $prevErrors = libxml_use_internal_errors(true);
+        $loaded = $doc->loadXML($content, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_COMPACT);
+        libxml_clear_errors();
+        libxml_use_internal_errors($prevErrors);
 
-        file_put_contents($realPath, $content);
+        if (!$loaded || !$doc->documentElement || strtolower($doc->documentElement->localName) !== 'svg') {
+            return '';
+        }
+
+        $toRemove = [];
+        $xpath = new \DOMXPath($doc);
+        $nodes = $xpath->query('//*');
+
+        if ($nodes !== false) {
+            foreach ($nodes as $node) {
+                if (!($node instanceof \DOMElement)) {
+                    continue;
+                }
+
+                $tag = strtolower($node->localName);
+                if (!in_array($tag, $allowedTagsLower, true)) {
+                    $toRemove[] = $node;
+                    continue;
+                }
+
+                if ($node->hasAttributes()) {
+                    $attrsToRemove = [];
+                    foreach ($node->attributes as $attr) {
+                        $attrName = strtolower($attr->name);
+                        $localAttr = strtolower($attr->localName);
+                        $attrValue = trim($attr->value);
+                        $decodedValue = strtolower(html_entity_decode(preg_replace('/\s+/', '', $attrValue) ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+
+                        if (strpos($localAttr, 'on') === 0) {
+                            $attrsToRemove[] = $attr->name;
+                            continue;
+                        }
+
+                        if ($localAttr === 'href' || $attrName === 'xlink:href') {
+                            if (preg_match('/\A(?:javascript|vbscript|data):/i', $decodedValue)) {
+                                $attrsToRemove[] = $attr->name;
+                                continue;
+                            }
+                            if ($tag === 'use' && preg_match('/\A(?:https?:)?\/\//i', $decodedValue)) {
+                                $attrsToRemove[] = $attr->name;
+                                continue;
+                            }
+                        }
+
+                        if ($localAttr === 'style') {
+                            if (preg_match('/(?:expression\s*\(|javascript:|vbscript:|@import|url\s*\(\s*["\']?\s*(?:https?:|data:|javascript:))/i', $decodedValue)) {
+                                $attrsToRemove[] = $attr->name;
+                                continue;
+                            }
+                        }
+
+                        if (preg_match('/(?:javascript|vbscript):/i', $decodedValue)) {
+                            $attrsToRemove[] = $attr->name;
+                        }
+                    }
+
+                    foreach ($attrsToRemove as $attrName) {
+                        $node->removeAttribute($attrName);
+                    }
+                }
+            }
+        }
+
+        foreach ($toRemove as $node) {
+            if ($node->parentNode) {
+                $node->parentNode->removeChild($node);
+            }
+        }
+
+        $saved = $doc->saveXML($doc->documentElement);
+
+        return is_string($saved) ? $saved : '';
     }
 
     /**
@@ -574,7 +761,9 @@ trait UploadField
      */
     protected function generateUniqueName(UploadedFile $file)
     {
-        return md5(uniqid('', true)) . '.' . $file->getClientOriginalExtension();
+        $ext = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', (string) $file->getClientOriginalExtension()) ?? '');
+
+        return md5(uniqid('', true)) . ($ext !== '' ? '.' . $ext : '');
     }
 
     /**
@@ -587,18 +776,21 @@ trait UploadField
     protected function generateSequenceName(UploadedFile $file)
     {
         $index = 1;
-        $extension = $file->getClientOriginalExtension();
-        $original = str_replace('.' . $extension, '', $file->getClientOriginalName());
+        $extension = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', (string) $file->getClientOriginalExtension()) ?? '');
+        $originalName = $this->sanitizeStoredFilename((string) $file->getClientOriginalName(), $file);
+        $original = $extension !== ''
+            ? preg_replace('/\.' . preg_quote($extension, '/') . '$/i', '', $originalName)
+            : $originalName;
 
-        if (!$this->storage->exists($this->getDirectory() . '/' . $file->getClientOriginalName())) {
-            return $file->getClientOriginalName();
+        if (!$this->storage->exists($this->getDirectory() . '/' . $originalName)) {
+            return $originalName;
         }
 
-        $new = sprintf('%s_%s.%s', $original, $index, $extension);
+        $new = $extension !== '' ? sprintf('%s_%s.%s', $original, $index, $extension) : sprintf('%s_%s', $original, $index);
 
         while ($this->storage->exists("{$this->getDirectory()}/$new")) {
             $index++;
-            $new = sprintf('%s_%s.%s', $original, $index, $extension);
+            $new = $extension !== '' ? sprintf('%s_%s.%s', $original, $index, $extension) : sprintf('%s_%s', $original, $index);
         }
 
         return $new;

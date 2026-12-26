@@ -19,10 +19,8 @@
         <!-- search form (Optional) -->
         <form class="sidebar-form" style="overflow: initial;" onsubmit="return false;">
             <div class="input-group">
-                <input type="text" autocomplete="off" class="form-control autocomplete" placeholder="{{ trans('admin.search') }}...">
-                <span class="input-group-btn">
-                <button type="submit" name="search" id="search-btn" class="btn btn-flat"><i class="icon-search"></i></button>
-            </span>
+                <input type="text" autocomplete="off" class="form-control autocomplete" placeholder="{{ trans('admin.search') }}..." aria-label="{{ trans('admin.search') }}">
+                <button type="submit" name="search" id="search-btn" class="btn" aria-label="{{ trans('admin.search') }}"><i class="icon-search"></i></button>
                 <ul class="dropdown-menu" role="menu" style="min-width: 210px;max-height: 300px;overflow: auto;">
                     @foreach(Admin::menuLinks() as $link)
                         <li>

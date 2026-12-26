@@ -13,9 +13,7 @@
             @endif
 
             @isset($btn)
-                <span class="input-group-btn">
-                  {!! $btn !!}
-                </span>
+                {!! $btn !!}
             @endisset
 
         </div>

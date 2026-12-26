@@ -101,11 +101,12 @@ class UserController extends AdminController
 
         $form->text('name', trans('admin.name'))->rules('required');
         $form->image('avatar', trans('admin.avatar'));
-        $form->password('password', trans('admin.password'))->rules('required|confirmed');
-        $form->password('password_confirmation', trans('admin.password_confirmation'))->rules('required')
-            ->default(function ($form) {
-                return $form->model()->password;
-            });
+        $form->password('password', trans('admin.password'))
+            ->creationRules('required|confirmed')
+            ->updateRules('nullable|confirmed');
+        $form->password('password_confirmation', trans('admin.password_confirmation'))
+            ->creationRules('required')
+            ->updateRules('nullable');
 
         $form->ignore(['password_confirmation']);
 
@@ -116,8 +117,10 @@ class UserController extends AdminController
         $form->display('updated_at', trans('admin.updated_at'));
 
         $form->saving(function (Form $form) {
-            if ($form->password && $form->model()->password != $form->password) {
+            if (!empty($form->password) && $form->model()->password !== $form->password) {
                 $form->password = Hash::make($form->password);
+            } else {
+                $form->password = $form->model()->password;
             }
         });
 

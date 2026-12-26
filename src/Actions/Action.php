@@ -6,6 +6,7 @@ use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use LaveroAdmin\Admin\Admin;
 use LaveroAdmin\Admin\Form\Field;
+use LaveroAdmin\Admin\Support\HandleSignature;
 
 /**
  * Action class for the admin panel.
@@ -274,6 +275,33 @@ abstract class Action implements Renderable
     }
 
     /**
+     * Compute the HMAC signature binding this action class and model class.
+     *
+     * @param string|null $model Optional explicit model identifier.
+     *
+     * @return string
+     */
+    public function getActionSignature(?string $model = null): string
+    {
+        $resolvedModel = $model ?? (string) ($this->parameters()['_model'] ?? '');
+
+        return HandleSignature::sign('action', [
+            'action' => $this->getCalledClass(),
+            'model'  => $resolvedModel,
+        ]);
+    }
+
+    /**
+     * Reset cached selector counters between long-lived worker requests.
+     *
+     * @return void
+     */
+    public static function resetSelectors(): void
+    {
+        static::$selectors = [];
+    }
+
+    /**
      * @return string
      */
     public function getHandleRoute()
@@ -360,7 +388,9 @@ abstract class Action implements Renderable
             }
         }
 
-        $parameters = json_encode($this->parameters());
+        $params = $this->parameters();
+        $params['_action_sig'] = $this->getActionSignature();
+        $parameters = json_encode($params, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
         $ajaxMethod = strtolower($this->method);
 
         $script = <<<SCRIPT

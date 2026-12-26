@@ -290,6 +290,7 @@ class Form extends Interactor
             $field_scripts .= $field->getScript();
         }
 
+        $modelParam = (string) ($this->action->parameters()['_model'] ?? '');
         $data = [
             'field_html'    => $field_html,
             'field_scripts' => $field_scripts,
@@ -301,7 +302,8 @@ class Form extends Interactor
             'url'           => $this->action->getHandleRoute(),
             '_key'          => $this->getKey(),
             '_action'       => $this->action->getCalledClass(),
-            '_model'        => $this->action->parameters()['_model'],
+            '_model'        => $modelParam,
+            '_action_sig'   => $this->action->getActionSignature($modelParam),
         ];
 
         $modal = view('admin::actions.form.modal', $data)->render();

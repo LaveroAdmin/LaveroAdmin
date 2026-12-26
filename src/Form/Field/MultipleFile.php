@@ -56,7 +56,7 @@ class MultipleFile extends Field
      */
     public function getValidator(array $input)
     {
-        if (request()->has(static::FILE_DELETE_FLAG)) {
+        if (request()->has($this->column.static::FILE_DELETE_FLAG)) {
             return false;
         }
 
@@ -65,11 +65,6 @@ class MultipleFile extends Field
         }
 
         $attributes = [];
-
-        if (!$fieldRules = $this->getRules()) {
-            return false;
-        }
-
         $attributes[$this->column] = $this->label;
 
         list($rules, $input) = $this->hydrateFiles(Arr::get($input, $this->column, []));
@@ -86,14 +81,30 @@ class MultipleFile extends Field
      */
     protected function hydrateFiles(array $value)
     {
+        $baseRules = $this->getRules();
+        if (!is_array($baseRules)) {
+            $baseRules = $baseRules ? explode('|', (string) $baseRules) : [];
+        }
+
+        $safeFileRule = function ($attribute, $file, $fail) {
+            if ($file instanceof UploadedFile && !$this->isSafeUploadedFile($file)) {
+                $fail(trans('admin.upload_type_not_allowed', [], 'en') !== 'admin.upload_type_not_allowed'
+                    ? trans('admin.upload_type_not_allowed')
+                    : 'The uploaded file type is not allowed.');
+            }
+        };
+
+        $rulesWithSafety = $baseRules;
+        $rulesWithSafety[] = $safeFileRule;
+
         if (empty($value)) {
-            return [[$this->column => $this->getRules()], []];
+            return [[$this->column => $baseRules], []];
         }
 
         $rules = $input = [];
 
         foreach ($value as $key => $file) {
-            $rules[$this->column.$key] = $this->getRules();
+            $rules[$this->column.$key] = $rulesWithSafety;
             $input[$this->column.$key] = $file;
         }
 
@@ -368,6 +379,10 @@ class MultipleFile extends Field
         $files = $this->original() ?: [];
 
         foreach ($remove_me as $file) {
+            if (!is_string($file) || !in_array($file, $files, true)) {
+                continue;
+            }
+
             $this->destroyFile($file);
 
             $files = array_diff($files, [$file]);

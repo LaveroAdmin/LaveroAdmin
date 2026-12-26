@@ -12,6 +12,7 @@ trait HasMediaPicker
 {
     public $picker = false;
     public $picker_path = '';
+    protected $modal;
 
     /**
      * @param string $picker

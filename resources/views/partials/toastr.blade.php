@@ -28,8 +28,11 @@
             $message = $toastr;
         }
 
-        $optionsJson = json_encode($options ?: []);
-        $messageJson = json_encode((string) $message);
+        $allowedTypes = ['success', 'error', 'warning', 'info', 'alert'];
+        $type = in_array(strtolower((string) $type), $allowedTypes, true) ? strtolower((string) $type) : 'info';
+        $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE;
+        $optionsJson = json_encode($options ?: [], $jsonFlags);
+        $messageJson = json_encode((string) $message, $jsonFlags);
     @endphp
     @if(!empty($message))
     <script>

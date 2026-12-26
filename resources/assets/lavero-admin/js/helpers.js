@@ -59,8 +59,21 @@
 /* array / object helpers */
 /*--------------------------------------------------*/
 
-	var merge_default = function(defaults,object, ...rest){
-		return Object.assign({}, defaults, object, ...rest);
+	var merge_default = function(defaults, object, ...rest) {
+		var result = Object.assign({}, defaults, object, ...rest);
+		var sources = [defaults, object].concat(rest);
+		var mergedHeaders = {};
+		var hasHeaders = false;
+		sources.forEach(function (src) {
+			if (src && typeof src.headers === 'object' && src.headers !== null) {
+				hasHeaders = true;
+				Object.assign(mergedHeaders, src.headers);
+			}
+		});
+		if (hasHeaders) {
+			result.headers = mergedHeaders;
+		}
+		return result;
 	}
 
 	var arr_remove = function(arr,elem) {

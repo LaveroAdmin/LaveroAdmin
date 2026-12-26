@@ -334,7 +334,9 @@ class Form implements Renderable
         } catch (\Exception $exception) {
             $response = [
                 'status'  => false,
-                'message' => $exception->getMessage() ?: trans('admin.delete_failed'),
+                'message' => config('app.debug')
+                    ? ($exception->getMessage() ?: trans('admin.delete_failed'))
+                    : trans('admin.delete_failed'),
             ];
         }
 
@@ -471,6 +473,7 @@ class Form implements Renderable
     protected function applayFieldDisplay()
     {
         $editable = [];
+        $freshModel = null;
 
         /** @var Field $field */
         foreach ($this->fields() as $field) {
@@ -478,7 +481,11 @@ class Form implements Renderable
                 continue;
             }
 
-            $newValue = $this->model->fresh()->getAttribute($field->column());
+            if ($freshModel === null) {
+                $freshModel = $this->model->fresh();
+            }
+
+            $newValue = $freshModel ? $freshModel->getAttribute($field->column()) : $this->model->getAttribute($field->column());
 
             if ($newValue instanceof Arrayable) {
                 $newValue = $newValue->toArray();
@@ -546,17 +553,40 @@ class Form implements Renderable
     protected function getRelationInputs($inputs = []): array
     {
         $relations = [];
+        $allowedRelations = [];
+
+        foreach ($this->getRelations() as $relationName) {
+            $allowedRelations[$relationName] = true;
+            $allowedRelations[Str::camel($relationName)] = true;
+        }
 
         foreach ($inputs as $column => $value) {
-            if ((method_exists($this->model, $column)
-                || method_exists($this->model, $column = Str::camel($column)))
-                && !method_exists(Model::class, $column)
-            ) {
-                $relation = call_user_func([$this->model, $column]);
+            if (!is_string($column) || $column === '') {
+                continue;
+            }
 
-                if ($relation instanceof Relations\Relation) {
-                    $relations[$column] = $value;
-                }
+            $camelColumn = Str::camel($column);
+            if (!isset($allowedRelations[$column]) && !isset($allowedRelations[$camelColumn])) {
+                continue;
+            }
+
+            $method = method_exists($this->model, $column) ? $column : (method_exists($this->model, $camelColumn) ? $camelColumn : null);
+            if ($method === null || method_exists(Model::class, $method)) {
+                continue;
+            }
+
+            $reflection = new \ReflectionMethod($this->model, $method);
+            if (!$reflection->isPublic()
+                || $reflection->isStatic()
+                || $reflection->getNumberOfRequiredParameters() > 0
+                || $reflection->getDeclaringClass()->getName() === Model::class
+            ) {
+                continue;
+            }
+
+            $relation = $this->model->{$method}();
+            if ($relation instanceof Relations\Relation) {
+                $relations[$method] = $value;
             }
         }
 
@@ -682,12 +712,46 @@ class Form implements Renderable
         } elseif (strpos(request('_previous_'), 'ids')) {
             $url = (new BatchEdit(trans('admin.batch_edit')))->buildBatchUrl($resourcesPath);
         } else {
-            $url = request(Builder::PREVIOUS_URL_KEY) ?: $resourcesPath;
+            $previousUrl = request(Builder::PREVIOUS_URL_KEY);
+            $url = (is_string($previousUrl) && $this->isSafeRedirectUrl($previousUrl))
+                ? $previousUrl
+                : $resourcesPath;
         }
 
         admin_toastr(trans('admin.save_succeeded'));
 
         return redirect($url);
+    }
+
+    /**
+     * Validate that a redirect URL points to the same origin or a safe relative path.
+     *
+     * @param string $url Candidate redirect URL.
+     *
+     * @return bool
+     */
+    protected function isSafeRedirectUrl(string $url): bool
+    {
+        $url = trim($url);
+        if ($url === '' || preg_match('/[\r\n]/', $url)) {
+            return false;
+        }
+
+        if (strpos($url, '/') === 0 && strpos($url, '//') !== 0) {
+            return true;
+        }
+
+        $parsed = parse_url($url);
+        if ($parsed === false) {
+            return false;
+        }
+
+        $scheme = strtolower((string) ($parsed['scheme'] ?? ''));
+        $host = strtolower((string) ($parsed['host'] ?? ''));
+
+        return in_array($scheme, ['http', 'https'], true)
+            && $host !== ''
+            && $host === strtolower((string) request()->getHost());
     }
 
     /**

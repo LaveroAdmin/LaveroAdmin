@@ -4,28 +4,29 @@
 @endphp
 
 @section('field')
-    <textarea class="form-control ie-input" rows="{{ $rows }}">{{$value}}</textarea>
+    <textarea class="form-control ie-input" rows="{{ $rows }}">{{ $value }}</textarea>
 @endsection
 
 @section('assert')
     <script>
-       admin.grid.inline_edit.functions['{{ $trigger }}'] = {
-            content : function(trigger,content){
-                //content.querySelector('select').value = trigger.dataset.value;
+        admin.grid.inline_edit.functions['{{ $trigger }}'] = {
+            content: function (trigger, content) {
+                var textarea = content.querySelector('textarea.ie-input');
+                if (textarea && typeof trigger.dataset.value !== 'undefined') {
+                    textarea.value = trigger.dataset.value;
+                }
             },
-            shown : function(trigger,content){
+            shown: function (trigger, content) {
+                var textarea = content.querySelector('textarea.ie-input');
+                if (textarea) {
+                    textarea.focus();
+                }
             },
-            returnValue : function(trigger,content){
+            returnValue: function (trigger, content) {
+                var textarea = content.querySelector('textarea.ie-input');
+                var val = textarea ? textarea.value : '';
+                return { val: val, label: val };
             }
-        }
-    </script>
-
-    {{--after submit--}}
-    <script>
-    @component('admin::grid.inline-edit.partials.submit', compact('resource', 'name'))
-        $popover.data('display').html(val);
-    @endcomponent
+        };
     </script>
 @endsection
-
-

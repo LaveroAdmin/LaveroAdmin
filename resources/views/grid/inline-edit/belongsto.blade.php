@@ -26,9 +26,7 @@
             <div class="modal-content" style="border-radius: 5px;">
                 <div class="modal-header">
                     <h4 class="modal-title">{{ admin_trans('admin.choose') }}</h4>
-                    <button type="button" class="btn btn-light close" data-bs-dismiss="modal" aria-label="{{ admin_trans('admin.close') }}">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ admin_trans('admin.close') }}"></button>
                 </div>
                 <div class="modal-body">
                     <div class="loading text-center">
@@ -85,14 +83,27 @@
         var labels = [];
         var sep = "";
 
-        for(i in values){
-            var value = values[i];
-            if (!text.querySelector('span[data-key="'+value+'"]')){
-                var row = rows[value];
+        for (var i = 0; i < values.length; i++) {
+            var currentVal = values[i];
+            var exists = false;
+            text.querySelectorAll('span[data-key]').forEach(function (existing) {
+                if (String(existing.getAttribute('data-key')) === String(currentVal)) {
+                    exists = true;
+                }
+            });
+            if (!exists && rows[currentVal]) {
+                var row = rows[currentVal];
                 var key = row.dataset.key;
-                var value = row.querySelector(".column-"+related.dataset.display_field).innerText;
-                var label = sep+"<span data-key=\""+key+"\" class=\""+labelClass+"\">"+value+"</span>";
-                text.innerHTML += label;
+                var displayCell = row.querySelector(".column-" + related.dataset.display_field);
+                var rowValue = displayCell ? displayCell.textContent : '';
+                if (sep) {
+                    text.appendChild(document.createTextNode(sep));
+                }
+                var span = document.createElement('span');
+                span.setAttribute('data-key', String(key));
+                span.className = labelClass;
+                span.textContent = rowValue;
+                text.appendChild(span);
             }
             sep = seperator;
         }

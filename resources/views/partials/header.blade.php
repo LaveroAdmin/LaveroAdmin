@@ -1,9 +1,9 @@
 <!-- Main Header -->
 <header class="custom-navbar navbar navbar-light bg-white p-0 align-items-stretch">
     <!-- Menu toggle button -->
-    <a class="flex-shrink valign-header link-secondary menu-toggle-btn" type="button" id='menu-toggle' aria-controls="menu" aria-expanded="false" aria-label="{{ trans('admin.toggle_navigation') }}">
+    <button class="flex-shrink valign-header link-secondary menu-toggle-btn border-0 bg-transparent" type="button" id="menu-toggle" aria-controls="menu" aria-expanded="false" aria-label="{{ trans('admin.toggle_navigation') }}">
         <i class="icon-bars"></i>
-    </a>
+    </button>
 
     <!-- Brand / Logo -->
     <a class="navbar-brand menu-width bg-semi-dark text-center" href="{{ admin_url('/') }}">
@@ -12,7 +12,7 @@
 
     <!-- Header Items -->
     <div class="d-flex flex-fill header-items align-items-stretch">
-        <ul class="nav navbar-nav hidden-sm visible-lg-block">
+        <ul class="nav navbar-nav d-none d-lg-flex">
             {!! Admin::getNavbar()->render('left') !!}
         </ul>
 
@@ -36,7 +36,7 @@
             </li>
 
             <li class="nav-item dropdown">
-                <div class="user-menu user-menu-trigger d-flex align-items-center" href="#" role="button" id="user-menu-link" data-bs-toggle="dropdown" aria-expanded="false">
+                <div class="user-menu user-menu-trigger d-flex align-items-center" tabindex="0" role="button" id="user-menu-link" data-bs-toggle="dropdown" aria-expanded="false">
                     <span class="bg-light inline rounded-circle user-image">
                         <img src="{{ Admin::user()->avatar }}" alt="User Image">
                     </span>
@@ -55,9 +55,12 @@
                         <a href="{{ admin_url('auth/setting') }}" class="btn btn-sm btn-outline-secondary flex-fill">
                             <i class="icon-cog me-1"></i>{{ __('admin.setting') }}
                         </a>
-                        <a href="{{ admin_url('auth/logout') }}" class="btn btn-sm btn-primary flex-fill no-ajax">
-                            <i class="icon-sign-out-alt me-1"></i>{{ __('admin.logout') }}
-                        </a>
+                        <form method="POST" action="{{ admin_url('auth/logout') }}" class="flex-fill no-ajax m-0">
+                            @csrf
+                            <button type="submit" class="btn btn-sm btn-primary w-100">
+                                <i class="icon-sign-out-alt me-1"></i>{{ __('admin.logout') }}
+                            </button>
+                        </form>
                     </li>
                 </ul>
             </li>

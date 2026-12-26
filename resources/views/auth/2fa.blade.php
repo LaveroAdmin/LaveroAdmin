@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>{{ config('admin.title') }} | {{ __('admin.two_factor_auth') }}</title>
-    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
     @if(!is_null($favicon = Admin::favicon()))
         <link rel="shortcut icon" href="{{ $favicon }}">
@@ -60,7 +60,7 @@
                     </div>
 
                     <div class="text-center">
-                        <a href="{{ admin_url('auth/logout') }}" class="text-muted small text-decoration-none">
+                        <a href="{{ admin_url('auth/login') }}" class="text-muted small text-decoration-none">
                             <i class="icon-arrow-left me-1"></i> {{ __('admin.login') }}
                         </a>
                     </div>

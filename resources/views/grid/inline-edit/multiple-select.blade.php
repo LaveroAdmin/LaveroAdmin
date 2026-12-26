@@ -1,41 +1,50 @@
 @extends('admin::grid.inline-edit.comm')
 
 @section('field')
-    <select name='multiple-select-{{ $name }}' class="form-control ie-input" multiple>
+    <select name="multiple-select-{{ $name }}" class="form-select ie-input" multiple>
         @foreach($options as $option => $label)
-            <option name='multiple-select-{{ $name }}' value="{{ $option }}" data-label="{{ $label }}">&nbsp;{{$label}}&nbsp;&nbsp;</option>
+            <option value="{{ $option }}" data-label="{{ $label }}">&nbsp;{{ $label }}&nbsp;&nbsp;</option>
         @endforeach
     </select>
 @endsection
 
 @section('assert')
     <script>
-        @component('admin::grid.inline-edit.partials.popover', compact('trigger'))
-            @slot('content')
-            $template.find('select>option').each(function (index, option) {
-                if($.inArray($(option).attr('value'), $trigger.data('value')) >= 0) {
-                    $(option).attr('selected', true);
+        admin.grid.inline_edit.functions['{{ $trigger }}'] = {
+            content: function (trigger, content) {
+                var select = content.querySelector('select.ie-input');
+                if (!select) {
+                    return;
                 }
-            });
-            @endslot
-        @endcomponent
-    </script>
-
-    <script>
-    @component('admin::grid.inline-edit.partials.submit', compact('resource', 'name'))
-
-        @slot('val')
-            var val = [];
-            var label = [];
-            $popover.find('.ie-input>option:selected').each(function(){
-                val.push($(this).val());
-                label.push($(this).data('label'));
-            });
-        @endslot
-
-        $popover.data('display').html(label.join(';'));
-
-    @endcomponent
+                var raw = trigger.dataset.value || '';
+                var selected = [];
+                if (raw) {
+                    try {
+                        var parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed)) {
+                            selected = parsed.map(String);
+                        }
+                    } catch (e) {
+                        selected = String(raw).split(',').map(function (v) { return v.trim(); }).filter(Boolean);
+                    }
+                }
+                Array.prototype.forEach.call(select.options, function (option) {
+                    option.selected = selected.indexOf(String(option.value)) !== -1;
+                });
+            },
+            shown: function () {},
+            returnValue: function (trigger, content) {
+                var select = content.querySelector('select.ie-input');
+                var val = [];
+                var labels = [];
+                if (select) {
+                    Array.prototype.forEach.call(select.selectedOptions, function (option) {
+                        val.push(option.value);
+                        labels.push(option.getAttribute('data-label') || option.textContent.trim());
+                    });
+                }
+                return { val: val, label: labels.join(';') };
+            }
+        };
     </script>
 @endsection
-

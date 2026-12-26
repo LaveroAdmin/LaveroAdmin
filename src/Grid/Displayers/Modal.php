@@ -5,6 +5,7 @@ namespace LaveroAdmin\Admin\Grid\Displayers;
 use Illuminate\Contracts\Support\Renderable;
 use LaveroAdmin\Admin\Admin;
 use LaveroAdmin\Admin\Grid\Simple;
+use LaveroAdmin\Admin\Support\HandleSignature;
 
 class Modal extends AbstractDisplayer
 {
@@ -21,8 +22,9 @@ class Modal extends AbstractDisplayer
     protected function getLoadUrl()
     {
         $renderable = str_replace('\\', '_', $this->renderable);
+        $_sig = HandleSignature::sign('renderable', ['class' => $renderable]);
 
-        return route('admin.handle-renderable', compact('renderable'));
+        return route('admin.handle-renderable', compact('renderable', '_sig'));
     }
 
     /**

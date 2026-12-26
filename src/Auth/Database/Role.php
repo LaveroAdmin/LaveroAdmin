@@ -103,6 +103,18 @@ class Role extends Model
     {
         parent::boot();
 
+        static::saved(function () {
+            if (class_exists(Menu::class) && method_exists(Menu::class, 'flushCache')) {
+                Menu::flushCache();
+            }
+        });
+
+        static::deleted(function () {
+            if (class_exists(Menu::class) && method_exists(Menu::class, 'flushCache')) {
+                Menu::flushCache();
+            }
+        });
+
         static::deleting(function ($model) {
             $model->administrators()->detach();
 

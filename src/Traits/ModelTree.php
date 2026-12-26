@@ -211,19 +211,37 @@ trait ModelTree
      */
     public static function saveOrder($tree = [], $parentId = 0)
     {
-        if (empty(static::$branchOrder)) {
+        $isRoot = ($parentId === 0);
+        if ($isRoot && empty(static::$branchOrder)) {
             static::setBranchOrder($tree);
         }
 
-        foreach ($tree as $branch) {
-            $node = static::find($branch['id']);
+        $persist = function () use ($tree, $parentId) {
+            foreach ($tree as $branch) {
+                $node = static::find($branch['id']);
+                if (!$node) {
+                    continue;
+                }
 
-            $node->{$node->getParentColumn()} = $parentId;
-            $node->{$node->getOrderColumn()} = static::$branchOrder[$branch['id']];
-            $node->save();
+                $node->{$node->getParentColumn()} = $parentId;
+                $node->{$node->getOrderColumn()} = static::$branchOrder[$branch['id']] ?? 0;
+                $node->save();
 
-            if (isset($branch['children'])) {
-                static::saveOrder($branch['children'], $branch['id']);
+                if (isset($branch['children'])) {
+                    static::saveOrder($branch['children'], $branch['id']);
+                }
+            }
+        };
+
+        try {
+            if ($isRoot) {
+                \Illuminate\Support\Facades\DB::transaction($persist);
+            } else {
+                $persist();
+            }
+        } finally {
+            if ($isRoot) {
+                static::$branchOrder = [];
             }
         }
     }
@@ -253,7 +271,7 @@ trait ModelTree
      *
      * @return array
      */
-    protected function buildSelectOptions(array $nodes = [], $parentId = 0, $prefix = '', $space = '&nbsp;')
+    protected function buildSelectOptions(array $nodes = [], $parentId = 0, $prefix = '', $space = "\u{00A0}")
     {
         $prefix = $prefix ?: '┝'.$space;
 
@@ -269,7 +287,7 @@ trait ModelTree
 
                 $childrenPrefix = str_replace('┝', str_repeat($space, 6), $prefix).'┝'.str_replace(['┝', $space], '', $prefix);
 
-                $children = $this->buildSelectOptions($nodes, $node[$this->getKeyName()], $childrenPrefix);
+                $children = $this->buildSelectOptions($nodes, $node[$this->getKeyName()], $childrenPrefix, $space);
 
                 $options[$node[$this->getKeyName()]] = $node[$this->titleColumn];
 

@@ -304,12 +304,9 @@
 
     @font-face {
         font-family: "Open Sans";
-        src: url("../fonts/Open Sans Bold.eot");
         src: local("OpenSans-Bold"), local(Open Sans Bold),
-            url("../fonts/Open Sans Bold.eot?#iefix") format("embedded-opentype"),
             url("../fonts/Open Sans Bold.woff2") format("woff2"),
-            url("../fonts/Open Sans Bold.woff") format("woff"),
-            url("../fonts/Open Sans Bold.svg#Open Sans Bold") format("svg");
+            url("../fonts/Open Sans Bold.woff") format("woff");
         font-weight: 700;
         font-style: normal;
         font-stretch: normal;
@@ -319,12 +316,9 @@
 
     @font-face {
         font-family: "Open Sans";
-        src: url("../fonts/Open Sans Italic.eot");
         src: local("OpenSans-Italic"), local(Open Sans Italic),
-            url("../fonts/Open Sans Italic.eot?#iefix") format("embedded-opentype"),
             url("../fonts/Open Sans Italic.woff2") format("woff2"),
-            url("../fonts/Open Sans Italic.woff") format("woff"),
-            url("../fonts/Open Sans Italic.svg#Open Sans Italic") format("svg");
+            url("../fonts/Open Sans Italic.woff") format("woff");
         font-weight: 400;
         font-style: italic;
         font-stretch: normal;
@@ -334,12 +328,9 @@
 
     @font-face {
         font-family: "Open Sans";
-        src: url("../fonts/Open Sans Light.eot");
         src: local("OpenSans-Light"), local(Open Sans Light),
-            url("../fonts/Open Sans Light.eot?#iefix") format("embedded-opentype"),
             url("../fonts/Open Sans Light.woff2") format("woff2"),
-            url("../fonts/Open Sans Light.woff") format("woff"),
-            url("../fonts/Open Sans Light.svg#Open Sans Light") format("svg");
+            url("../fonts/Open Sans Light.woff") format("woff");
         font-weight: 200;
         font-style: normal;
         font-stretch: normal;
@@ -349,12 +340,9 @@
 
     @font-face {
         font-family: "Open Sans";
-        src: url("../fonts/Open Sans Regular.eot");
         src: local("OpenSans-Regular"), local(Open Sans Regular),
-            url("../fonts/Open Sans Regular.eot?#iefix") format("embedded-opentype"),
             url("../fonts/Open Sans Regular.woff2") format("woff2"),
-            url("../fonts/Open Sans Regular.woff") format("woff"),
-            url("../fonts/Open Sans Regular.svg#Open Sans Regular") format("svg");
+            url("../fonts/Open Sans Regular.woff") format("woff");
         font-weight: 400;
         font-style: normal;
         font-stretch: normal;

@@ -41,7 +41,7 @@ class Iconpicker
                 this.el.nextElementSibling.classList.remove('show')
             }
             if (this.options?.showSelectedIn){
-                this.options.showSelectedIn.innerHTML = `<i class="${value}"></i>`
+                this.renderSelectedIcon(value)
             }
         }))
 
@@ -57,7 +57,8 @@ class Iconpicker
      */
     search() {
         const items = this.nextElementSibling.getElementsByTagName('li')
-        const pattern = new RegExp(this.value, 'i');
+        const escaped = String(this.value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        const pattern = new RegExp(escaped, 'i');
 
         for (let i=0; i < items.length; i++) {
             const item = items[i];
@@ -70,11 +71,24 @@ class Iconpicker
     }
 
     /**
+     * Safely render an icon class into showSelectedIn without HTML injection
+     */
+    renderSelectedIcon = (rawClass) => {
+        if (!this.options?.showSelectedIn) return
+        const safeClass = String(rawClass || '').replace(/[^a-zA-Z0-9_\-\s]/g, '').trim()
+        const iconEl = document.createElement('i')
+        if (safeClass) {
+            iconEl.className = safeClass
+        }
+        this.options.showSelectedIn.replaceChildren(iconEl)
+    }
+
+    /**
      * if showSelectedIn argument passed show icon in that element
      */
     setIconOnChange = () => {
         if (this.options?.showSelectedIn){
-            this.options.showSelectedIn.innerHTML = `<i class="${this.el.value}"></i>`
+            this.renderSelectedIcon(this.el.value)
         }
     }
 

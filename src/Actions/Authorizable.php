@@ -18,6 +18,13 @@ trait Authorizable
      */
     public function passesAuthorization($model = null)
     {
+        if (property_exists($this, 'permission') && !empty($this->permission)) {
+            $user = Admin::user();
+            if (!$user || !$user->can($this->permission)) {
+                return false;
+            }
+        }
+
         if (method_exists($this, 'authorize')) {
             return $this->authorize(Admin::user(), $model) == true;
         }

@@ -5,6 +5,7 @@ namespace LaveroAdmin\Admin\Form\Field;
 use Illuminate\Support\Arr;
 use LaveroAdmin\Admin\Admin;
 use LaveroAdmin\Admin\Form\Field;
+use LaveroAdmin\Admin\Support\HandleSignature;
 
 class ValuePicker
 {
@@ -64,8 +65,9 @@ class ValuePicker
         $selectable = str_replace('\\', '_', $this->selecteable);
 
         $args = [$this->multiple, $this->column];
+        $_sig = HandleSignature::sign('selectable', ['class' => $selectable, 'args' => array_values($args)]);
 
-        return route('admin.handle-selectable', compact('selectable', 'args'));
+        return route('admin.handle-selectable', compact('selectable', 'args', '_sig'));
     }
 
     /**

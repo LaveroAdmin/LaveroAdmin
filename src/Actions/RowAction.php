@@ -2,6 +2,7 @@
 
 namespace LaveroAdmin\Admin\Actions;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use LaveroAdmin\Admin\Grid\Column;
 
@@ -114,7 +115,15 @@ abstract class RowAction extends GridAction
             return false;
         }
 
-        $modelClass = str_replace('_', '\\', $request->get('_model'));
+        $rawModel = $request->get('_model');
+        if (!is_string($rawModel) || $rawModel === '') {
+            abort(400, 'Invalid model parameter.');
+        }
+
+        $modelClass = str_replace('_', '\\', $rawModel);
+        if (!class_exists($modelClass) || !is_subclass_of($modelClass, Model::class)) {
+            abort(403, 'Invalid model class.');
+        }
 
         if ($this->modelUseSoftDeletes($modelClass)) {
             return $modelClass::withTrashed()->findOrFail($key);

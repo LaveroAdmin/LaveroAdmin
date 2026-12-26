@@ -95,8 +95,6 @@ class Radio extends Field
      */
     public function render()
     {
-        //$this->script = "$('{$this->getElementClassSelector()}').iCheck({radioClass:'iradio_minimal-blue'});";
-
         $this->addCascadeScript();
 
         $this->addVariables(['options' => $this->options, 'checked' => $this->checked, 'stacked' => $this->stacked]);

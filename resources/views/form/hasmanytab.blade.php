@@ -9,7 +9,7 @@
         @foreach($forms as $pk => $form)
             <li id="tab_{{ $relationName . '_' . $pk }}" class="nav-item">
                 <a class="nav-link @if ($form == reset($forms)) active @endif " href="#{{ $relationName . '_' . $pk }}" data-bs-toggle="tab">
-                    {{ $pk }} <i class="icon-exclamation-circle text-red hide"></i>
+                    {{ $pk }} <i class="icon-exclamation-circle text-red d-none"></i>
                 </a>
             </li>
         @endforeach
@@ -31,7 +31,7 @@
                 <div class="form-group form-delete-group">
                     <label class="{{$viewClass['label']}} form-label"></label>
                     <div class="{{$viewClass['field']}}">
-                        <div class="remove btn btn-danger btn-sm pull-right"><i class="icon-trash">&nbsp;</i>{{ trans('admin.remove') }}</div>
+                        <div class="remove btn btn-danger btn-sm float-end"><i class="icon-trash">&nbsp;</i>{{ trans('admin.remove') }}</div>
                     </div>
                 </div>
                 @endif
@@ -42,7 +42,7 @@
     <template class="{{$column}}-tab-tpl">
         <li class="new nav-item" id="tab_{{ $relationName . '_new_' . \LaveroAdmin\Admin\Form\NestedForm::DEFAULT_KEY_NAME }}">
             <a class="nav-link" href="#{{ $relationName . '_new_' . \LaveroAdmin\Admin\Form\NestedForm::DEFAULT_KEY_NAME }}" data-bs-toggle="tab">
-                &nbsp;New {{ \LaveroAdmin\Admin\Form\NestedForm::DEFAULT_KEY_NAME }} <i class="icon-exclamation-circle text-red hide"></i>
+                &nbsp;New {{ \LaveroAdmin\Admin\Form\NestedForm::DEFAULT_KEY_NAME }} <i class="icon-exclamation-circle text-red d-none"></i>
             </a>
         </li>
     </template>
@@ -53,7 +53,7 @@
             <div class="form-group form-delete-group">
                 <label class="{{$viewClass['label']}} form-label"></label>
                 <div class="{{$viewClass['field']}}">
-                    <div class="remove btn btn-danger btn-sm pull-right"><i class="icon-trash">&nbsp;</i>{{ trans('admin.remove') }}</div>
+                    <div class="remove btn btn-danger btn-sm float-end"><i class="icon-trash">&nbsp;</i>{{ trans('admin.remove') }}</div>
                 </div>
             </div>
             @endif

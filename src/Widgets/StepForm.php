@@ -172,7 +172,7 @@ class StepForm extends Form
             ->setCurrent(request('_current'))
             ->setSteps(explode(',', request('_steps')));
 
-        foreach (['_form_', '_token', '_url', '_current', '_steps'] as $key) {
+        foreach (['_form_', '_form_sig_', '_token', '_url', '_current', '_steps'] as $key) {
             request()->request->remove($key);
         }
 

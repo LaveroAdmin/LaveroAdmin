@@ -528,37 +528,82 @@ class Model
         }
 
         $columnName = $this->sort['column'] ?? null;
-        if ($columnName === null || empty($this->sort['type'])) {
+        $direction = strtolower((string) ($this->sort['type'] ?? ''));
+        if (!is_string($columnName) || $columnName === '' || !in_array($direction, ['asc', 'desc'], true)) {
             return;
         }
 
+        if (!preg_match('/\A[a-zA-Z_][a-zA-Z0-9_]*(?:\.[a-zA-Z_][a-zA-Z0-9_]*)*\z/', $columnName)) {
+            return;
+        }
+
+        $this->sort['type'] = $direction;
+
         $columnNameContainsDots = Str::contains($columnName, '.');
-        $isRelation = $this->queries->contains(function ($query) use ($columnName) {
-            return $query['method'] === 'with' && in_array($columnName, $query['arguments'], true);
+        $relationRoot = $columnNameContainsDots ? Str::before($columnName, '.') : $columnName;
+        $isRelation = $columnNameContainsDots && $this->queries->contains(function ($query) use ($relationRoot) {
+            if (($query['method'] ?? null) !== 'with') {
+                return false;
+            }
+
+            foreach ((array) ($query['arguments'] ?? []) as $arg) {
+                if (is_string($arg) && ($arg === $relationRoot || Str::before($arg, '.') === $relationRoot)) {
+                    return true;
+                }
+                if (is_array($arg)) {
+                    foreach ($arg as $key => $value) {
+                        if (is_string($key) && ($key === $relationRoot || Str::before($key, '.') === $relationRoot)) {
+                            return true;
+                        }
+                        if (is_string($value) && ($value === $relationRoot || Str::before($value, '.') === $relationRoot)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+
+            return false;
         });
-        if ($columnNameContainsDots === true && $isRelation) {
+
+        if ($isRelation) {
             $this->setRelationSort($columnName);
         } else {
             $this->resetOrderBy();
 
-            if ($columnNameContainsDots === true) {
-                //json
-                $this->resetOrderBy();
-                $explodedCols = explode('.', $this->sort['column']);
-                $col = array_shift($explodedCols);
-                $parts = implode('.', $explodedCols);
-                $columnName = "JSON_EXTRACT({$col}, '$.{$parts}')";
+            $grammar = $this->model->getConnection()->getQueryGrammar();
+            $allowedCasts = [
+                'SIGNED', 'UNSIGNED', 'CHAR', 'DATE', 'DATETIME',
+                'TIME', 'DECIMAL', 'DOUBLE', 'FLOAT', 'INTEGER',
+                'NUMERIC', 'TEXT',
+            ];
+            $cast = !empty($this->sort['cast']) && is_string($this->sort['cast'])
+                ? strtoupper(trim($this->sort['cast']))
+                : '';
+            if ($cast !== '' && !in_array($cast, $allowedCasts, true)) {
+                $cast = '';
             }
 
-            // get column. if contains "cast", set set column as cast
-            if (!empty($this->sort['cast'])) {
-                $column = "CAST({$columnName} AS {$this->sort['cast']}) {$this->sort['type']}";
+            if ($columnNameContainsDots === true) {
+                $explodedCols = explode('.', $columnName);
+                $col = array_shift($explodedCols);
+                $wrappedCol = $grammar->wrap($col);
+                $parts = implode('.', $explodedCols);
+                $columnExpr = "JSON_EXTRACT({$wrappedCol}, '$.{$parts}')";
+
+                if ($cast !== '') {
+                    $method = 'orderByRaw';
+                    $arguments = ["CAST({$columnExpr} AS {$cast}) {$direction}"];
+                } else {
+                    $method = 'orderByRaw';
+                    $arguments = ["{$columnExpr} {$direction}"];
+                }
+            } elseif ($cast !== '') {
+                $wrappedCol = $grammar->wrap($columnName);
                 $method = 'orderByRaw';
-                $arguments = [$column];
+                $arguments = ["CAST({$wrappedCol} AS {$cast}) {$direction}"];
             } else {
-                $column = $columnName;
                 $method = 'orderBy';
-                $arguments = [$column, $this->sort['type']];
+                $arguments = [$columnName, $direction];
             }
 
             $this->queries->push([
@@ -577,10 +622,40 @@ class Model
      */
     protected function setRelationSort($column)
     {
-        list($relationName, $relationColumn) = explode('.', $column);
+        $segments = explode('.', $column);
+        if (count($segments) !== 2) {
+            return;
+        }
+
+        list($relationName, $relationColumn) = $segments;
+        if (!preg_match('/\A[a-zA-Z_][a-zA-Z0-9_]*\z/', $relationName)
+            || !preg_match('/\A[a-zA-Z_][a-zA-Z0-9_]*\z/', $relationColumn)
+        ) {
+            return;
+        }
+
+        $direction = in_array(strtolower((string) ($this->sort['type'] ?? '')), ['asc', 'desc'], true)
+            ? strtolower($this->sort['type'])
+            : 'asc';
+
+        if (!method_exists($this->model, $relationName)) {
+            return;
+        }
 
         if ($this->queries->contains(function ($query) use ($relationName) {
-            return $query['method'] == 'with' && in_array($relationName, $query['arguments']);
+            if (($query['method'] ?? null) !== 'with') {
+                return false;
+            }
+            foreach ((array) ($query['arguments'] ?? []) as $arg) {
+                if (is_string($arg) && ($arg === $relationName || Str::before($arg, '.') === $relationName)) {
+                    return true;
+                }
+                if (is_array($arg) && (in_array($relationName, $arg, true) || array_key_exists($relationName, $arg))) {
+                    return true;
+                }
+            }
+
+            return false;
         })) {
             $relation = $this->model->$relationName();
 
@@ -600,7 +675,7 @@ class Model
                 'method'    => 'orderBy',
                 'arguments' => [
                     $relation->getRelated()->getTable().'.'.$relationColumn,
-                    $this->sort['type'],
+                    $direction,
                 ],
             ]);
         }

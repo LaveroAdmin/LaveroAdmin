@@ -116,6 +116,46 @@ class Dashboard
                 'link' => 'https://github.com/LaveroAdmin/grid-sortable',
                 'icon' => 'arrows-alt-v',
             ],
+            'cache-manager' => [
+                'name' => 'laveroadmin/cache-manager',
+                'link' => 'https://github.com/LaveroAdmin/cache-manager',
+                'icon' => 'bolt',
+            ],
+            'forms' => [
+                'name' => 'laveroadmin/forms',
+                'link' => 'https://github.com/LaveroAdmin/forms',
+                'icon' => 'wpforms',
+            ],
+            'mail-log' => [
+                'name' => 'laveroadmin/mail-log',
+                'link' => 'https://github.com/LaveroAdmin/mail-log',
+                'icon' => 'envelope',
+            ],
+            'menus' => [
+                'name' => 'laveroadmin/menus',
+                'link' => 'https://github.com/LaveroAdmin/menus',
+                'icon' => 'bars',
+            ],
+            'notifications' => [
+                'name' => 'laveroadmin/notifications',
+                'link' => 'https://github.com/LaveroAdmin/notifications',
+                'icon' => 'bell',
+            ],
+            'seo' => [
+                'name' => 'laveroadmin/seo',
+                'link' => 'https://github.com/LaveroAdmin/seo',
+                'icon' => 'search',
+            ],
+            'sessions' => [
+                'name' => 'laveroadmin/sessions',
+                'link' => 'https://github.com/LaveroAdmin/sessions',
+                'icon' => 'user-clock',
+            ],
+            'tiptap' => [
+                'name' => 'laveroadmin/tiptap',
+                'link' => 'https://github.com/LaveroAdmin/tiptap',
+                'icon' => 'pen-nib',
+            ],
         ];
 
         foreach ($extensions as $key => &$extension) {

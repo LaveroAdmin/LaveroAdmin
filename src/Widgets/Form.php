@@ -66,6 +66,8 @@ use LaveroAdmin\Admin\Traits\HasScreenPanels;
  * @method Field\ListField      list($column, $label = '')
  * @method mixed                handle(Request $request)
  */
+use LaveroAdmin\Admin\Support\HandleSignature;
+
 class Form implements Renderable
 {
     use BaseForm\Concerns\HandleCascadeFields;
@@ -205,7 +207,7 @@ class Form implements Renderable
      */
     public function sanitize()
     {
-        foreach (['_form_', '_token'] as $key) {
+        foreach (['_form_', '_form_sig_', '_token'] as $key) {
             request()->request->remove($key);
         }
 
@@ -489,6 +491,7 @@ SCRIPT;
             $this->method('POST');
             $this->action(admin_url('_handle_form_'));
             $this->hidden('_form_')->default(get_called_class());
+            $this->hidden('_form_sig_')->default(HandleSignature::sign('form', ['class' => get_called_class()]));
         }
     }
 

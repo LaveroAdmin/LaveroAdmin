@@ -155,9 +155,23 @@ class Column
      */
     public function setModel($model)
     {
-        if (is_null(static::$model) && ($model instanceof BaseModel)) {
+        if ($model instanceof BaseModel) {
             static::$model = $model->newInstance();
         }
+    }
+
+    /**
+     * Reset mutable static column state between long-lived worker requests.
+     *
+     * @return void
+     */
+    public static function resetState(): void
+    {
+        static::$originalGridModels = null;
+        static::$defined = [];
+        static::$htmlAttributes = [];
+        static::$rowAttributes = [];
+        static::$model = null;
     }
 
     /**

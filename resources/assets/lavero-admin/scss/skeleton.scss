@@ -975,11 +975,11 @@ main#main footer.fixed-bottom {
     }
 
     .input-group {
+        position: relative;
         height: 32px;
         background: rgba(255, 255, 255, 0.06);
         border: 1px solid rgba(255, 255, 255, 0.12);
         border-radius: 6px;
-        overflow: hidden;
         transition: all 0.2s ease;
 
         &:focus-within {

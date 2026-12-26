@@ -2,7 +2,7 @@
     <div class="card-header with-border">
         <h3 class="card-title">{{ trans('admin.environment') }}</h3>
 
-        <div class="card-tools pull-right">
+        <div class="card-tools float-end">
             <button type="button" class="btn btn-box-tool" data-bs-toggle="collapse" href="#environment" role="button" aria-expanded="true" aria-controls="environment">
                 <i class="icon-minus"></i>
             </button>

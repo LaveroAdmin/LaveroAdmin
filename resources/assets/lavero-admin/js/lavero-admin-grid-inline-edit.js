@@ -8,20 +8,39 @@
         popover : false,
         trigger : false,
         functions : {},
+        _documentClickBound : false,
 
         init : function(){
+            if (this._documentClickBound) {
+                return;
+            }
+            this._documentClickBound = true;
 
-            document.addEventListener('click', function (event) {
+            document.addEventListener('click', function () {
                 if (admin.grid.inline_edit.popover){
                     admin.grid.inline_edit.popover.hide();
                 }
             });
         },
 
+        dispose : function(){
+            this.popovers.forEach(function (popover) {
+                if (popover && typeof popover.dispose === 'function') {
+                    try {
+                        popover.dispose();
+                    } catch (e) {}
+                }
+            });
+            this.popovers = [];
+            this.popover = false;
+            this.trigger = false;
+            this.functions = {};
+        },
+
         hide_ohter_popovers : function(me){
 
             admin.grid.inline_edit.popovers.forEach(popover =>{
-                if (me != popover._element){
+                if (popover !== me && popover._element !== me){
                     popover.hide();
                 }
             })
@@ -112,6 +131,7 @@
             let obj = {
                 method : 'post',
                 data : {
+                    _token: (window.LA && LA.token) ? LA.token : '',
                     _method: 'PUT',
                     _edit_inline: true,
                     'after-save': 'exit'
@@ -122,17 +142,11 @@
             admin.ajax.request(url,obj,function(result){
                 if (result.status){
                     trigger.dataset.original = valueObject.val;
-                    trigger.querySelector(".ie-display").innerHTML = valueObject.label;
+                    trigger.querySelector(".ie-display").textContent = valueObject.label;
                     admin.toastr.success(result.data);
                     popover.hide();
                 }else{
                     admin.toastr.warning(result.data);
-                    /* // old  jquery code
-                    var errors = xhr.responseJSON.errors;
-                    for (var key in errors) {
-                        $popover.find('.error').append('<div><i class="icon-times-circle-o"></i> '+errors[key]+'</div>')
-                    }
-                    */
                 }
             });
         },

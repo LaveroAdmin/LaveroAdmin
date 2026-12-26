@@ -12,7 +12,7 @@
     <div class="card-header with-border">
         <h3 class="card-title">{{ trans('admin.available_extensions') }}</h3>
 
-        <div class="card-tools pull-right">
+        <div class="card-tools float-end">
             <button type="button" class="btn btn-box-tool" data-bs-toggle="collapse" href="#extensions" role="button" aria-expanded="true" aria-controls="extensions">
                 <i class="icon-minus"></i>
             </button>
@@ -32,7 +32,7 @@
                         {{ $extension['name'] }}
                     </a>
                     @if($extension['installed'])
-                        <span class="pull-right installed"><i class="icon-check"></i></span>
+                        <span class="float-end installed"><i class="icon-check"></i></span>
                     @endif
                 </div>
             </li>

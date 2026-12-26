@@ -36,11 +36,12 @@ window.NumberInput = class NumberInput {
     }
 
     setText = function(n) {
+        n = Number(n);
         n = isNaN(n) ? 0 : n;
-        if ((this.min && n < this.min)) {
-            n = min;
-        } else if (this.max && n > this.max) {
-            n = this.max;
+        if (this.min !== null && this.min !== '' && n < Number(this.min)) {
+            n = Number(this.min);
+        } else if (this.max !== null && this.max !== '' && n > Number(this.max)) {
+            n = Number(this.max);
         }
         this.input.value = n;
     }

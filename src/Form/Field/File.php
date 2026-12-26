@@ -52,7 +52,7 @@ class File extends Field
      */
     public function getValidator(array $input)
     {
-        if (request()->has(static::FILE_DELETE_FLAG)) {
+        if (request()->has($this->column.static::FILE_DELETE_FLAG)) {
             return false;
         }
 
@@ -76,10 +76,19 @@ class File extends Field
         }
 
         $rules = $attributes = [];
+        $fieldRules = $this->getRules();
 
-        if (!$fieldRules = $this->getRules()) {
-            return false;
+        if (!is_array($fieldRules)) {
+            $fieldRules = $fieldRules ? explode('|', (string) $fieldRules) : [];
         }
+
+        $fieldRules[] = function ($attribute, $value, $fail) {
+            if ($value instanceof UploadedFile && !$this->isSafeUploadedFile($value)) {
+                $fail(trans('admin.upload_type_not_allowed', [], 'en') !== 'admin.upload_type_not_allowed'
+                    ? trans('admin.upload_type_not_allowed')
+                    : 'The uploaded file type is not allowed.');
+            }
+        };
 
         $rules[$this->column]      = $fieldRules;
         $attributes[$this->column] = $this->label;

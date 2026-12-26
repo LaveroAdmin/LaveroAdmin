@@ -4,6 +4,7 @@ namespace LaveroAdmin\Admin\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\RateLimiter;
@@ -78,6 +79,7 @@ class AuthController extends Controller
                 $this->guard()->logout();
                 $request->session()->put('admin.2fa.user_id', $userId);
                 $request->session()->put('admin.2fa.remember', $remember);
+                $request->session()->put('admin.2fa.expires_at', now()->addMinutes(10)->timestamp);
 
                 return redirect(admin_url('auth/2fa'));
             }
@@ -111,17 +113,32 @@ class AuthController extends Controller
     }
 
     /**
-     * User logout.
+     * Handle user logout via POST.
      *
-     * @return Redirect
+     * @param Request $request Incoming request.
+     *
+     * @return \Illuminate\Http\RedirectResponse
      */
-    public function getLogout(Request $request)
+    public function postLogout(Request $request)
     {
         $this->guard()->logout();
 
         $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
         return redirect(config('admin.route.prefix'));
+    }
+
+    /**
+     * Legacy logout alias delegating to postLogout().
+     *
+     * @param Request $request Incoming request.
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function getLogout(Request $request)
+    {
+        return $this->postLogout($request);
     }
 
     /**
@@ -156,7 +173,10 @@ class AuthController extends Controller
      */
     public function get2FaChallenge(Request $request)
     {
-        if (!$request->session()->has('admin.2fa.user_id')) {
+        $expiresAt = (int) $request->session()->get('admin.2fa.expires_at', 0);
+        if (!$request->session()->has('admin.2fa.user_id') || ($expiresAt > 0 && time() > $expiresAt)) {
+            $request->session()->forget(['admin.2fa.user_id', 'admin.2fa.remember', 'admin.2fa.expires_at']);
+
             return redirect(admin_url('auth/login'));
         }
 
@@ -171,7 +191,10 @@ class AuthController extends Controller
      */
     public function post2FaChallenge(Request $request)
     {
-        if (!$request->session()->has('admin.2fa.user_id')) {
+        $expiresAt = (int) $request->session()->get('admin.2fa.expires_at', 0);
+        if (!$request->session()->has('admin.2fa.user_id') || ($expiresAt > 0 && time() > $expiresAt)) {
+            $request->session()->forget(['admin.2fa.user_id', 'admin.2fa.remember', 'admin.2fa.expires_at']);
+
             return redirect(admin_url('auth/login'));
         }
 
@@ -180,19 +203,41 @@ class AuthController extends Controller
         ]);
 
         $userId = $request->session()->get('admin.2fa.user_id');
+        $rateKey = '2fa-tries-'.Admin::guardName().'|'.sha1($userId.'|'.$request->ip());
+        $maxAttempts = (int) config('admin.auth.throttle_attempts', 5);
+        $decaySeconds = (int) config('admin.auth.throttle_timeout', 900);
+
+        if (config('admin.auth.throttle_logins', true) && RateLimiter::tooManyAttempts($rateKey, $maxAttempts)) {
+            $seconds = RateLimiter::availableIn($rateKey);
+
+            return back()->withErrors([
+                'code' => Lang::has('admin.throttle_logins')
+                    ? trans('admin.throttle_logins', ['seconds' => $seconds])
+                    : "Too many attempts. Please try again in {$seconds} seconds.",
+            ]);
+        }
+
         $userModel = config('admin.database.users_model');
         $user = $userModel::find($userId);
 
         if (!$user) {
+            $request->session()->forget(['admin.2fa.user_id', 'admin.2fa.remember', 'admin.2fa.expires_at']);
+
             return redirect(admin_url('auth/login'));
         }
 
-        $code = trim($request->input('code'));
+        $code = trim((string) $request->input('code'));
         $totp = new TwoFactorAuthenticator();
         $valid = false;
 
         if (strlen($code) === 6 && ctype_digit($code)) {
-            $valid = $totp->verifyKey($user->two_factor_secret, $code);
+            $matchedSlice = $totp->verifyKeyWithTimeSlice((string) $user->two_factor_secret, $code);
+            if ($matchedSlice !== null) {
+                $replayKey = 'admin:2fa:used:'.$userId.':'.$matchedSlice;
+                if (Cache::add($replayKey, 1, 120)) {
+                    $valid = true;
+                }
+            }
         }
 
         if (!$valid && !empty($user->two_factor_recovery_codes)) {
@@ -205,11 +250,16 @@ class AuthController extends Controller
         }
 
         if ($valid) {
+            RateLimiter::clear($rateKey);
             $remember = $request->session()->get('admin.2fa.remember', false);
             $this->guard()->loginUsingId($userId, $remember);
-            $request->session()->forget(['admin.2fa.user_id', 'admin.2fa.remember']);
+            $request->session()->forget(['admin.2fa.user_id', 'admin.2fa.remember', 'admin.2fa.expires_at']);
 
             return $this->sendLoginResponse($request);
+        }
+
+        if (config('admin.auth.throttle_logins', true)) {
+            RateLimiter::hit($rateKey, $decaySeconds);
         }
 
         return back()->withErrors([
@@ -218,11 +268,13 @@ class AuthController extends Controller
     }
 
     /**
-     * Setup 2FA: generate secret and QR code.
+     * Setup 2FA: generate secret and QR code and store pending state in session.
+     *
+     * @param Request $request Incoming request.
      *
      * @return \Illuminate\Http\JsonResponse
      */
-    public function setup2Fa()
+    public function setup2Fa(Request $request)
     {
         $user = Admin::user();
         $totp = new TwoFactorAuthenticator();
@@ -230,6 +282,10 @@ class AuthController extends Controller
         $company = config('admin.name', 'Lavero Admin');
         $qrUrl = $totp->getQrCodeUrl($company, $user->username, $secret);
         $recoveryCodes = RecoveryCodes::generate(8);
+
+        $request->session()->put('admin.2fa.pending_secret', $secret);
+        $request->session()->put('admin.2fa.pending_recovery_codes', $recoveryCodes);
+        $request->session()->put('admin.2fa.pending_expires_at', now()->addMinutes(15)->timestamp);
 
         return response()->json([
             'status'         => true,
@@ -240,7 +296,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Confirm 2FA setup.
+     * Confirm 2FA setup using server-stored pending secret and recovery codes.
      *
      * @param Request $request
      * @return \Illuminate\Http\JsonResponse
@@ -248,14 +304,24 @@ class AuthController extends Controller
     public function confirm2Fa(Request $request)
     {
         $request->validate([
-            'secret'         => 'required|string',
-            'code'           => 'required|string',
-            'recovery_codes' => 'required|array',
+            'code' => 'required|string',
         ]);
 
+        $secret = (string) $request->session()->get('admin.2fa.pending_secret', '');
+        $recoveryCodes = $request->session()->get('admin.2fa.pending_recovery_codes', []);
+        $expiresAt = (int) $request->session()->get('admin.2fa.pending_expires_at', 0);
+
+        if ($secret === '' || !is_array($recoveryCodes) || empty($recoveryCodes) || ($expiresAt > 0 && time() > $expiresAt)) {
+            $request->session()->forget(['admin.2fa.pending_secret', 'admin.2fa.pending_recovery_codes', 'admin.2fa.pending_expires_at']);
+
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.two_factor_invalid_code_check_time'),
+            ], 422);
+        }
+
         $totp = new TwoFactorAuthenticator();
-        $secret = $request->input('secret');
-        $code = $request->input('code');
+        $code = (string) $request->input('code');
 
         if (!$totp->verifyKey($secret, $code)) {
             return response()->json([
@@ -266,8 +332,10 @@ class AuthController extends Controller
 
         $user = Admin::user();
         if (method_exists($user, 'confirmTwoFactor')) {
-            $user->confirmTwoFactor($secret, $request->input('recovery_codes'));
+            $user->confirmTwoFactor($secret, $recoveryCodes);
         }
+
+        $request->session()->forget(['admin.2fa.pending_secret', 'admin.2fa.pending_recovery_codes', 'admin.2fa.pending_expires_at']);
 
         return response()->json([
             'status'  => true,
@@ -276,13 +344,26 @@ class AuthController extends Controller
     }
 
     /**
-     * Disable 2FA.
+     * Disable 2FA after confirming the user's current password.
+     *
+     * @param Request $request Incoming request.
      *
      * @return \Illuminate\Http\JsonResponse
      */
-    public function disable2Fa()
+    public function disable2Fa(Request $request)
     {
+        $request->validate([
+            'password' => 'required|string',
+        ]);
+
         $user = Admin::user();
+        if (!$user || !Hash::check((string) $request->input('password'), (string) $user->password)) {
+            return response()->json([
+                'status'  => false,
+                'message' => $this->getFailedLoginMessage(),
+            ], 422);
+        }
+
         if (method_exists($user, 'disableTwoFactor')) {
             $user->disableTwoFactor();
         }
@@ -317,19 +398,18 @@ class AuthController extends Controller
         $form->display('username', trans('admin.username'));
         $form->text('name', trans('admin.name'))->rules('required');
         $form->image('avatar', trans('admin.avatar'));
-        $form->password('password', trans('admin.password'))->rules('confirmed|required');
-        $form->password('password_confirmation', trans('admin.password_confirmation'))->rules('required')
-            ->default(function ($form) {
-                return $form->model()->password;
-            });
+        $form->password('password', trans('admin.password'))->rules('nullable|confirmed');
+        $form->password('password_confirmation', trans('admin.password_confirmation'))->rules('nullable');
 
         $form->setAction(admin_url('auth/setting'));
 
         $form->ignore(['password_confirmation']);
 
         $form->saving(function (Form $form) {
-            if ($form->password && $form->model()->password != $form->password) {
+            if (!empty($form->password) && $form->model()->password !== $form->password) {
                 $form->password = Hash::make($form->password);
+            } else {
+                $form->password = $form->model()->password;
             }
         });
 

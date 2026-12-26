@@ -2,7 +2,7 @@
     @if($title || $tools)
         <div class="card-header with-border">
             <h3 class="card-title">{{ $title }}</h3>
-            <div class="card-tools pull-right">
+            <div class="card-tools float-end">
                 @foreach($tools as $tool)
                     {!! $tool !!}
                 @endforeach

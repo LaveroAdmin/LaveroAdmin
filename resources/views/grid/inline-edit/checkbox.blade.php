@@ -27,20 +27,22 @@
     <script>
         admin.grid.inline_edit.functions['{{ $trigger }}'] = {
             content : function(trigger,content){
-
-                try{
-                    let valArr = JSON.parse(trigger.dataset.value);
-                }
-                catch(err){}
-                if (typeof(valArr) != 'Array'){
+                let valArr = [];
+                try {
+                    valArr = JSON.parse(trigger.dataset.value || '[]');
+                } catch (err) {
                     valArr = [];
                 }
+                if (!Array.isArray(valArr)) {
+                    valArr = [];
+                }
+                const normalized = valArr.map(String);
                 let fields = content.querySelectorAll('input');
-                fields.forEach(el=>{
-                    if (valArr.includes(el.value)){
+                fields.forEach(el => {
+                    if (normalized.includes(String(el.value))) {
                         el.checked = true;
                     }
-                })
+                });
             },
             shown : function(trigger,content){
             },

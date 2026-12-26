@@ -9,7 +9,9 @@
         @php
             $user = Admin::user();
             $enabled = method_exists($user, 'hasTwoFactorEnabled') && $user->hasTwoFactorEnabled();
-            $existingCodes = $enabled ? ($user->two_factor_recovery_codes ?? []) : [];
+            $existingCodesCount = ($enabled && is_array($user->two_factor_recovery_codes))
+            ? count($user->two_factor_recovery_codes)
+            : 0;
         @endphp
 
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
@@ -42,32 +44,17 @@
             </div>
         </div>
 
-        {{-- Existing Recovery Codes Section (When 2FA is already enabled) --}}
-        @if($enabled && !empty($existingCodes))
+        {{-- Existing Recovery Codes Summary (Codes are hashed after setup) --}}
+        @if($enabled && $existingCodesCount > 0)
             <div class="mt-4 pt-3 border-top">
-                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
                     <div>
                         <span class="fw-semibold small">
                             <i class="icon-shield-alt text-primary me-1"></i> {{ __('admin.recovery_codes') }}
                         </span>
-                        <span class="badge bg-light text-dark border ms-1">{{ count($existingCodes) }}</span>
+                        <span class="badge bg-light text-dark border ms-1">{{ $existingCodesCount }}</span>
                     </div>
-                    <div class="btn-group btn-group-sm">
-                        <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-toggle-existing-codes">
-                            <i class="icon-eye me-1"></i> <span id="label-toggle-codes">{{ __('admin.show_recovery_codes') }}</span>
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-copy-existing-codes" title="{{ __('admin.copy_codes') }}">
-                            <i class="icon-copy me-1"></i> <span id="label-copy-existing-codes">{{ __('admin.copy_codes') }}</span>
-                        </button>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-download-existing-codes" title="{{ __('admin.download_codes') }}">
-                            <i class="icon-download me-1"></i> {{ __('admin.download_codes') }}
-                        </button>
-                    </div>
-                </div>
-                <div id="container-existing-codes" class="d-none p-3 bg-light rounded font-monospace small row row-cols-2 row-cols-sm-4 g-2">
-                    @foreach($existingCodes as $code)
-                        <div class="col text-center p-2 bg-white rounded border">{{ $code }}</div>
-                    @endforeach
+                    <span class="text-muted small">{{ __('admin.recovery_codes_hint') }}</span>
                 </div>
             </div>
         @endif
@@ -130,17 +117,8 @@
     let btnDownloadCodes = document.getElementById('btn-download-codes');
     let labelCopyCodes = document.getElementById('label-copy-codes');
 
-    let currentSecret = '';
     let currentRecoveryCodes = [];
-
-    // Existing codes elements (when 2FA already enabled)
-    let existingCodes = @json($existingCodes);
-    let btnToggleExisting = document.getElementById('btn-toggle-existing-codes');
-    let labelToggleCodes = document.getElementById('label-toggle-codes');
-    let containerExisting = document.getElementById('container-existing-codes');
-    let btnCopyExisting = document.getElementById('btn-copy-existing-codes');
-    let labelCopyExisting = document.getElementById('label-copy-existing-codes');
-    let btnDownloadExisting = document.getElementById('btn-download-existing-codes');
+    let currentUsername = @json(Admin::user()->username);
 
     function copyToClipboard(codes, labelEl) {
         if (!codes || !codes.length) return;
@@ -202,29 +180,7 @@
 
     if (btnDownloadCodes) {
         btnDownloadCodes.addEventListener('click', function() {
-            downloadAsTextFile(currentRecoveryCodes, '{{ Admin::user()->username }}');
-        });
-    }
-
-    if (btnToggleExisting && containerExisting) {
-        btnToggleExisting.addEventListener('click', function() {
-            containerExisting.classList.toggle('d-none');
-            let isHidden = containerExisting.classList.contains('d-none');
-            if (labelToggleCodes) {
-                labelToggleCodes.innerText = isHidden ? '{{ __('admin.show_recovery_codes') }}' : '{{ __('admin.hide_recovery_codes') }}';
-            }
-        });
-    }
-
-    if (btnCopyExisting) {
-        btnCopyExisting.addEventListener('click', function() {
-            copyToClipboard(existingCodes, labelCopyExisting);
-        });
-    }
-
-    if (btnDownloadExisting) {
-        btnDownloadExisting.addEventListener('click', function() {
-            downloadAsTextFile(existingCodes, '{{ Admin::user()->username }}');
+            downloadAsTextFile(currentRecoveryCodes, currentUsername);
         });
     }
 
@@ -242,7 +198,6 @@
             .then(data => {
                 btnStart.disabled = false;
                 if (data.status) {
-                    currentSecret = data.secret;
                     currentRecoveryCodes = data.recovery_codes;
                     imgQr.src = data.qr_url;
                     textSecret.innerText = data.secret;
@@ -289,9 +244,7 @@
                     'X-CSRF-TOKEN': '{{ csrf_token() }}'
                 },
                 body: JSON.stringify({
-                    secret: currentSecret,
-                    code: code,
-                    recovery_codes: currentRecoveryCodes
+                    code: code
                 })
             })
             .then(res => res.json())
@@ -327,12 +280,26 @@
         btnDisable.addEventListener('click', function() {
             Swal.fire({
                 title: '{{ __('admin.disable_2fa') }}?',
+                input: 'password',
+                inputLabel: '{{ __('admin.password') }}',
+                inputPlaceholder: '{{ __('admin.password') }}',
+                inputAttributes: {
+                    autocapitalize: 'off',
+                    autocomplete: 'current-password'
+                },
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#dc3545',
                 cancelButtonColor: '#6c757d',
                 confirmButtonText: '{{ __('admin.disable_2fa') }}',
-                cancelButtonText: '{{ __('admin.cancel') }}'
+                cancelButtonText: '{{ __('admin.cancel') }}',
+                preConfirm: function(password) {
+                    if (!password) {
+                        Swal.showValidationMessage('{{ __('admin.password') }}');
+                        return false;
+                    }
+                    return password;
+                }
             }).then(function(result) {
                 if (!result.isConfirmed && !result.value) {
                     return;
@@ -344,7 +311,10 @@
                     headers: {
                         'Content-Type': 'application/json',
                         'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                    }
+                    },
+                    body: JSON.stringify({
+                        password: result.value
+                    })
                 })
                 .then(res => res.json())
                 .then(data => {

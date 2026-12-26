@@ -1,7 +1,7 @@
 @if(!$holdAll)
     <div class="btn-group {{ $all }}-holder show-on-rows-selected d-none me-1">
     <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
-        <span class="selected hidden-xs" data="{{ trans('admin.grid_items_selected') }}"></span>
+        <span class="selected d-none d-sm-inline" data="{{ trans('admin.grid_items_selected') }}"></span>
       <span class="visually-hidden">{{ trans('admin.toggle_dropdown') }}</span>
     </button>
     @if(!$actions->isEmpty())

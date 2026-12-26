@@ -44,6 +44,4 @@
 
         {!! $grid->paginator() !!}
 
-    </div>
-        <!-- /.box-body -->
 </div>

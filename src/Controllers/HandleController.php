@@ -12,6 +12,9 @@ use LaveroAdmin\Admin\Actions\Action;
 use LaveroAdmin\Admin\Actions\GridAction;
 use LaveroAdmin\Admin\Actions\Response;
 use LaveroAdmin\Admin\Actions\RowAction;
+use LaveroAdmin\Admin\Facades\Admin;
+use LaveroAdmin\Admin\Grid\Selectable;
+use LaveroAdmin\Admin\Support\HandleSignature;
 use LaveroAdmin\Admin\Widgets\Form;
 
 class HandleController extends Controller
@@ -42,20 +45,39 @@ class HandleController extends Controller
     protected function resolveForm(Request $request)
     {
         if (!$request->has('_form_')) {
-            throw new Exception('Invalid form request.');
+            abort(400, 'Invalid form request.');
         }
 
-        $formClass = $request->get('_form_');
+        $formClass = $request->input('_form_');
+        if (!is_string($formClass) || $formClass === '') {
+            abort(400, 'Invalid form request.');
+        }
 
-        if (!class_exists($formClass)) {
-            throw new Exception("Form [{$formClass}] does not exist.");
+        $signature = $request->input('_form_sig_');
+        if (!HandleSignature::verify('form', ['class' => $formClass], is_string($signature) ? $signature : null)) {
+            abort(403, 'Invalid form signature.');
+        }
+
+        if (!class_exists($formClass) || !is_subclass_of($formClass, Form::class)) {
+            abort(404, 'Form not found.');
         }
 
         /** @var Form $form */
         $form = app($formClass);
 
         if (!method_exists($form, 'handle')) {
-            throw new Exception("Form method {$formClass}::handle() does not exist.");
+            abort(404, 'Form handler not found.');
+        }
+
+        if (method_exists($form, 'authorize') && !$form->authorize($request)) {
+            abort(403, trans('admin.deny'));
+        }
+
+        if (property_exists($form, 'permission') && !empty($form->permission)) {
+            $user = Admin::user();
+            if ($user && !$user->can($form->permission)) {
+                abort(403, trans('admin.deny'));
+            }
         }
 
         return $form;
@@ -109,20 +131,33 @@ class HandleController extends Controller
     protected function resolveActionInstance(Request $request)
     {
         if (!$request->has('_action')) {
-            throw new Exception('Invalid action request.');
+            abort(400, 'Invalid action request.');
         }
 
-        $actionClass = str_replace('_', '\\', $request->get('_action'));
-
-        if (!class_exists($actionClass)) {
-            throw new Exception("Form [{$actionClass}] does not exist.");
+        $rawAction = $request->input('_action');
+        if (!is_string($rawAction) || $rawAction === '') {
+            abort(400, 'Invalid action request.');
         }
 
-        /** @var GridAction $form */
+        $rawModel = $request->input('_model', '');
+        $rawModel = is_string($rawModel) ? $rawModel : '';
+
+        $signature = $request->input('_action_sig');
+        if (!HandleSignature::verify('action', ['action' => $rawAction, 'model' => $rawModel], is_string($signature) ? $signature : null)) {
+            abort(403, 'Invalid action signature.');
+        }
+
+        $actionClass = str_replace('_', '\\', $rawAction);
+
+        if (!class_exists($actionClass) || !is_subclass_of($actionClass, Action::class)) {
+            abort(404, 'Action not found.');
+        }
+
+        /** @var Action $action */
         $action = app($actionClass);
 
         if (!method_exists($action, 'handle')) {
-            throw new Exception("Action method {$actionClass}::handle() does not exist.");
+            abort(404, 'Action handler not found.');
         }
 
         return $action;
@@ -152,19 +187,28 @@ class HandleController extends Controller
      */
     public function handleSelectable(Request $request)
     {
-        $class = $request->get('selectable');
+        $rawClass = $request->get('selectable', '');
         $args = $request->get('args', []);
-
-        $class = str_replace('_', '\\', $class);
-
-        if (class_exists($class)) {
-            /** @var \LaveroAdmin\Admin\Grid\Selectable $selectable */
-            $selectable = new $class(...array_values($args));
-
-            return $selectable->render();
+        if (!is_string($rawClass) || $rawClass === '' || !is_array($args)) {
+            abort(400, 'Invalid selectable request.');
         }
 
-        return $class;
+        $args = array_values($args);
+        $signature = $request->input('_sig');
+        if (!HandleSignature::verify('selectable', ['class' => $rawClass, 'args' => $args], is_string($signature) ? $signature : null)) {
+            abort(403, 'Invalid selectable signature.');
+        }
+
+        $class = str_replace('_', '\\', $rawClass);
+
+        if (!class_exists($class) || !is_subclass_of($class, Selectable::class)) {
+            abort(404, 'Selectable not found.');
+        }
+
+        /** @var Selectable $selectable */
+        $selectable = new $class(...$args);
+
+        return $selectable->render();
     }
 
     /**
@@ -174,18 +218,26 @@ class HandleController extends Controller
      */
     public function handleRenderable(Request $request)
     {
-        $class = $request->get('renderable');
+        $rawClass = $request->get('renderable', '');
         $key = $request->get('key');
-
-        $class = str_replace('_', '\\', $class);
-
-        if (class_exists($class)) {
-            /** @var Renderable $selectable */
-            $renderable = new $class();
-
-            return $renderable->render($key);
+        if (!is_string($rawClass) || $rawClass === '') {
+            abort(400, 'Invalid renderable request.');
         }
 
-        return $class;
+        $signature = $request->input('_sig');
+        if (!HandleSignature::verify('renderable', ['class' => $rawClass], is_string($signature) ? $signature : null)) {
+            abort(403, 'Invalid renderable signature.');
+        }
+
+        $class = str_replace('_', '\\', $rawClass);
+
+        if (!class_exists($class) || !is_subclass_of($class, Renderable::class)) {
+            abort(404, 'Renderable not found.');
+        }
+
+        /** @var Renderable $renderable */
+        $renderable = new $class();
+
+        return $renderable->render($key);
     }
 }

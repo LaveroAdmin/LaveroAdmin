@@ -141,11 +141,29 @@ class CsvExporter extends AbstractExporter
             $this->filename = $this->getTable();
         }
 
+        $safeName = preg_replace('/[\r\n"\\\\\/]+/', '_', (string) $this->filename) ?: 'export';
+
         return [
             'Content-Encoding'    => 'UTF-8',
             'Content-Type'        => 'text/csv;charset=UTF-8',
-            'Content-Disposition' => "attachment;filename=\"{$this->filename}.csv\"",
+            'Content-Disposition' => "attachment;filename=\"{$safeName}.csv\"",
         ];
+    }
+
+    /**
+     * Neutralize spreadsheet formula injection characters in a CSV cell value.
+     *
+     * @param mixed $value Raw CSV cell value.
+     *
+     * @return mixed
+     */
+    protected function sanitizeCsvCell($value)
+    {
+        if (is_string($value) && $value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'".$value;
+        }
+
+        return $value;
     }
 
     /**
@@ -173,20 +191,22 @@ class CsvExporter extends AbstractExporter
 
                 // Write title
                 if (empty($titles)) {
-                    fputcsv($handle, $titles = $this->getVisiableTitles());
+                    $titles = array_map([$this, 'sanitizeCsvCell'], $this->getVisiableTitles());
+                    fputcsv($handle, $titles);
                 }
 
                 // Write rows
                 foreach ($current as $index => $record) {
-                    fputcsv($handle, $this->getVisiableFields($record, $original[$index]));
+                    $row = array_map([$this, 'sanitizeCsvCell'], $this->getVisiableFields($record, $original[$index]));
+                    fputcsv($handle, $row);
                 }
             });
             fclose($handle);
         };
 
-        response()->stream($response, 200, $this->getHeaders())->send();
-
-        exit;
+        throw new \Illuminate\Http\Exceptions\HttpResponseException(
+            response()->stream($response, 200, $this->getHeaders())
+        );
     }
 
     /**

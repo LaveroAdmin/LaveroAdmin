@@ -233,7 +233,7 @@ window.FileUpload = class FileUpload {
                     <div class="card-image">` +
                         this.preview(fileInfo,id,str)
                         +`
-                        <span class='label'>`+fileInfo.name+`</span>
+                        <span class='label'>`+safeTitle+`</span>
                     </div>
                     <div class="card-body">` +
                         this.optionButtons(fileInfo)
@@ -305,12 +305,16 @@ window.FileUpload = class FileUpload {
     }
 
     preview = function(fileInfo,id,str){
-
-
+        const escapeAttr = function (v) {
+            return String(v || '').replace(/[&<>"']/g, function (m) {
+                return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+            });
+        };
         if (fileInfo.type == "image"){
-            return `<img id="img-`+id+`" class="preview" src="`+str+`" data-bs-toggle="modal" data-bs-target="#model-`+id+`"></img>`;
+            return `<img id="img-`+escapeAttr(id)+`" class="preview" src="`+escapeAttr(str)+`" data-bs-toggle="modal" data-bs-target="#model-`+escapeAttr(id)+`"></img>`;
         }else{
-            return `<span id="img-`+id+`" class='preview icon `+fileInfo.icon+`'></span>`;
+            const safeIcon = String(fileInfo.icon || '').replace(/[^a-zA-Z0-9_\-\s]/g, '');
+            return `<span id="img-`+escapeAttr(id)+`" class='preview icon `+safeIcon+`'></span>`;
         }
     }
 

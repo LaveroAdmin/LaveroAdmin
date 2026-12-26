@@ -317,6 +317,7 @@ var preventPopState;
 
 admin.ajax = {
     _initialized: false,
+    _lastExtractedTitle: null,
     currenTarget: false,
     defaults: {
         headers: { 'X-PJAX': true, 'X-PJAX-CONTAINER': '#pjax-container', 'X-Requested-With': 'XMLHttpRequest', Accept: 'text/html, application/json, text/plain, */*' },
@@ -329,39 +330,67 @@ admin.ajax = {
         }
         this._initialized = true;
         // history back
-        window.onpopstate = function (event) {
+        window.addEventListener('popstate', function () {
             preventPopState = true;
-            admin.ajax.navigate(document.location, preventPopState);
-        };
+            admin.ajax.navigate(document.location.href, true);
+        });
 
         // link in content and menu
         document.addEventListener(
             'click',
             function (event) {
+                if (
+                    event.defaultPrevented ||
+                    event.button !== 0 ||
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey
+                ) {
+                    return;
+                }
+
                 if (event.target.matches('a[href], a[href] *')) {
                     let a = event.target.closest('a');
-                    let url = a.getAttribute('href');
-
-                    if (url.charAt(0) !== '#' && url.substring(0, 11) !== 'javascript:' && url !== '' && !a.classList.contains('no-ajax') && a.getAttribute('target') !== '_blank') {
-                        preventPopState = false;
-                        admin.ajax.navigate(url, preventPopState);
-                        event.preventDefault();
+                    if (!a) {
+                        return;
                     }
+                    let url = (a.getAttribute('href') || '').trim();
+
+                    if (
+                        url === '' ||
+                        url.charAt(0) === '#' ||
+                        /^(?:javascript|mailto|tel):/i.test(url) ||
+                        a.hasAttribute('download') ||
+                        a.classList.contains('no-ajax') ||
+                        a.getAttribute('target') === '_blank'
+                    ) {
+                        return;
+                    }
+
+                    try {
+                        let parsed = new URL(a.href, window.location.href);
+                        if (parsed.origin !== window.location.origin) {
+                            return;
+                        }
+                    } catch (e) {
+                        return;
+                    }
+
+                    preventPopState = false;
+                    admin.ajax.navigate(a.href, false);
+                    event.preventDefault();
                 }
             },
             false
         );
-
-        // forms that should be submitted with ajax
-        // now handled by admin.form.initAjax()
-        // also needs to work for widgets
 
         NProgress.configure({ parent: '#main' });
     },
 
     // use navigate when you want history working
     // and the url to be changed
-    navigate: function (url, preventPopState) {
+    navigate: function (url, skipPushState) {
         admin.collectGarbage();
         if (window.innerWidth < 540) {
             document.body.classList.remove('side-menu-closed');
@@ -369,7 +398,7 @@ admin.ajax = {
         }
 
         if (url != document.location.href) {
-            if (!preventPopState) {
+            if (!skipPushState) {
                 this.setUrl(url);
             }
             admin.menu.setActivePage(url);
@@ -386,7 +415,7 @@ admin.ajax = {
 
     reload: function () {
         preventPopState = true;
-        this.navigate(document.location.href);
+        this.navigate(document.location.href, true);
     },
 
     // use load for loading without history state
@@ -404,86 +433,149 @@ admin.ajax = {
 
         obj.url = url;
         let axios_obj = merge_default(this.defaults, obj);
+        let isPageNavigation = (typeof result_function === 'undefined' && !admin.ajax.currenTarget);
 
         axios(axios_obj)
             .then(function (response) {
                 if (typeof result_function === 'function') {
                     result_function(response);
-                } else {
-                    admin.ajax.done(response);
+                    NProgress.done();
+                    return null;
                 }
+                return Promise.resolve(admin.ajax.done(response)).then(function () {
+                    NProgress.done();
+                    if (isPageNavigation) {
+                        admin.pages.init();
+                        admin.ajax._dispatchPjaxEvents(response);
+                    }
+                });
             })
             .catch(function (error) {
                 admin.ajax.error(error);
-            })
-            .then(function () {
                 NProgress.done();
-                if (typeof result_function == 'undefined' && !admin.ajax.currenTarget) {
-                    admin.pages.init();
-                }
             });
+    },
+
+    _dispatchPjaxEvents: function (response) {
+        var detail = {
+            url: (response && response.request && response.request.responseURL) ? response.request.responseURL : window.location.href,
+            response: response,
+        };
+        var container = document.getElementById('pjax-container');
+        ['pjax:end', 'pjax:complete'].forEach(function (name) {
+            var ev = new CustomEvent(name, { bubbles: true, detail: detail });
+            if (container) {
+                container.dispatchEvent(ev);
+            } else {
+                document.dispatchEvent(ev);
+            }
+        });
+    },
+
+    _withToken: function (data) {
+        var token = (window.LA && LA.token) ? LA.token : '';
+        if (typeof FormData !== 'undefined' && data instanceof FormData) {
+            if (!data.has('_token') && token) {
+                data.append('_token', token);
+            }
+            return data;
+        }
+        return Object.assign({}, data || {}, token ? { _token: token } : {});
     },
 
     // posts and load this into the page
     loadPost: function (url, data) {
         let obj = {
             method: 'post',
-            data: data,
+            data: this._withToken(data),
         };
-        obj.data._token = LA.token;
         this.request(url, obj);
     },
 
-    /*
-            NOTICE: axios automatically converts data to json string if its an object.
-            also NOTE: axios.delete doesn't support _POST data. (dont use formData in combination with delete, just grab the vars from the json payload from the request)
-            to send application/x-www-form-urlencoded data use formData object:
-
-            const formData = new FormData();
-            formData.append('name', value);
-         */
     post: function (url, data, result_function) {
         let obj = {
             method: 'post',
-            data: data || {},
+            data: this._withToken(data),
             url: url,
         };
-        obj.data._token = LA.token;
         this.request(url, obj, result_function);
     },
 
     get: function (url, data, result_function) {
         let obj = {
             method: 'get',
-            data: data || {},
+            params: Object.assign({}, data || {}),
             url: url,
         };
-        obj.data._token = LA.token;
         this.request(url, obj, result_function);
     },
 
     delete: function (url, data, result_function) {
         let obj = {
             method: 'delete',
-            data: data || {},
+            data: this._withToken(data),
             url: url,
         };
-        obj.data._token = LA.token;
         this.request(url, obj, result_function);
     },
 
     put: function (url, data, result_function) {
         let obj = {
             method: 'put',
-            data: data || {},
+            data: this._withToken(data),
             url: url,
         };
-        obj.data._token = LA.token;
         this.request(url, obj, result_function);
     },
 
+    _executeScriptsSequentially: function (main, scriptHost) {
+        const scripts = Array.from(main.querySelectorAll('script'));
+        const nonExecutableTypes = ['application/json', 'application/ld+json', 'text/template', 'text/x-template'];
+
+        return scripts.reduce(function (chain, script) {
+            return chain.then(function () {
+                const type = (script.getAttribute('type') || '').trim().toLowerCase();
+                if (type && nonExecutableTypes.indexOf(type) !== -1) {
+                    return;
+                }
+
+                const src = script.getAttribute('src');
+                if (src) {
+                    const normalizedSrc = admin._normalizeScriptUrl(src);
+                    if (admin._loadedScripts.has(normalizedSrc)) {
+                        script.remove();
+                        return;
+                    }
+                    admin._loadedScripts.add(normalizedSrc);
+
+                    return new Promise(function (resolve) {
+                        const nextScript = document.createElement('script');
+                        nextScript.type = type || 'text/javascript';
+                        nextScript.async = false;
+                        nextScript.src = src;
+                        nextScript.onload = resolve;
+                        nextScript.onerror = resolve;
+                        scriptHost.appendChild(nextScript);
+                        script.remove();
+                    });
+                }
+
+                if (script.textContent.trim() !== '') {
+                    const inlineScript = document.createElement('script');
+                    if (type) {
+                        inlineScript.type = type;
+                    }
+                    inlineScript.textContent = script.textContent;
+                    scriptHost.appendChild(inlineScript);
+                    inlineScript.remove();
+                }
+                script.remove();
+            });
+        }, Promise.resolve());
+    },
+
     done: function (response) {
-        if (window.location !== response.request.responseURL) {
+        if (response.request && response.request.responseURL && window.location.href !== response.request.responseURL) {
             this.setUrl(response.request.responseURL);
         }
 
@@ -516,7 +608,7 @@ admin.ajax = {
                 data = data.slice(startIdx + pjaxStart.length, endIdx);
             } else if (/<html[\s>]/i.test(data) || /<head[\s>]/i.test(data)) {
                 window.location.href = (response.request && response.request.responseURL) ? response.request.responseURL : window.location.href;
-                return;
+                return Promise.resolve();
             }
 
             if (titleMatch) {
@@ -527,48 +619,53 @@ admin.ajax = {
         admin._collectLoadedScripts();
         main.innerHTML = data;
 
-        const scriptHost = document.getElementById('app') || document.body || main;
-        main.querySelectorAll('script').forEach((script) => {
-            var src = script.getAttribute('src');
-            if (src) {
-                var normalizedSrc = admin._normalizeScriptUrl(src);
-                if (admin._loadedScripts.has(normalizedSrc)) {
-                    script.remove();
-                    return;
-                }
-                admin._loadedScripts.add(normalizedSrc);
-                var nextScript = document.createElement('script');
-                nextScript.type = 'text/javascript';
-                nextScript.src = src;
-                scriptHost.appendChild(nextScript);
-            } else if (script.textContent.trim() !== '') {
-                eval(script.textContent);
-            }
-        });
-
         if (!admin.ajax.currenTarget) {
+            this._lastExtractedTitle = extractedTitle;
             if (extractedTitle) {
                 document.title = extractedTitle;
             }
-            admin.pages.setTitle();
         }
+
+        const scriptHost = document.getElementById('app') || document.body || main;
+        return this._executeScriptsSequentially(main, scriptHost).then(function () {
+            if (!admin.ajax.currenTarget) {
+                admin.pages.setTitle();
+            }
+        });
     },
 
     error: function (error) {
-        if (error.response) {
-            console.log(error.response.data);
-            console.log(error.response.status);
-            console.log(error.response.headers);
+        if (window.admin && admin.form && typeof admin.form.resetSubmitButtons === 'function') {
+            admin.form.resetSubmitButtons();
+        }
 
-            admin.ajax.done(error.response);
+        if (error.response) {
+            console.log(error.response.status);
+            var status = error.response.status;
+            if (status === 401 || status === 419) {
+                window.location.reload();
+                return;
+            }
+
+            var message = 'Request failed (' + status + ')';
+            if (error.response.data && typeof error.response.data === 'object' && error.response.data.message) {
+                message = error.response.data.message;
+            } else if (status === 403) {
+                message = 'Access denied (403)';
+            } else if (status === 404) {
+                message = 'Page not found (404)';
+            }
+
+            if (window.admin && admin.toastr && typeof admin.toastr.error === 'function') {
+                admin.toastr.error(message);
+            }
         } else if (error.request) {
-            // The request was made but no response was received
-            // `error.request` is an instance of XMLHttpRequest in the browser and an instance of
-            // http.ClientRequest in node.js
             console.log(error.request);
+            if (window.admin && admin.toastr && typeof admin.toastr.error === 'function') {
+                admin.toastr.error('Network error');
+            }
         } else {
-            // Something happened in setting up the request that triggered an Error
-            console.log('An error has accurred:');
+            console.log('An error has occurred:');
             console.log(error);
         }
     },
@@ -585,31 +682,62 @@ admin.pages = {
     },
 
     setTitle: function () {
-        if (document.querySelector('main h1')) {
-            let h1_title = document.querySelector('main h1').innerText;
-            if (h1_title) {
-                document.title = 'Admin | ' + h1_title;
-            }
+        if (admin.ajax && admin.ajax._lastExtractedTitle) {
+            document.title = admin.ajax._lastExtractedTitle;
+            return;
+        }
+        var h1 = document.querySelector('main h1');
+        if (h1 && h1.innerText) {
+            document.title = h1.innerText.trim();
         }
     },
 
     initBootstrap: function () {
+        var root = document.getElementById('pjax-container') || document;
+
         // popovers
-        var popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]:not(.ie)'));
-        var popoverList = popoverTriggerList.map(function (popoverTriggerEl) {
-            return new bootstrap.Popover(popoverTriggerEl);
+        root.querySelectorAll('[data-bs-toggle="popover"]:not(.ie)').forEach(function (popoverTriggerEl) {
+            bootstrap.Popover.getOrCreateInstance(popoverTriggerEl);
         });
 
         // tooltips
-        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-            return new bootstrap.Tooltip(tooltipTriggerEl);
+        root.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (tooltipTriggerEl) {
+            bootstrap.Tooltip.getOrCreateInstance(tooltipTriggerEl);
         });
     },
 };
 
 admin.collectGarbage = function () {
-    document.querySelectorAll('.flatpickr-calendar').forEach((cal) => {
-        cal.remove();
+    var root = document.getElementById('pjax-container') || document;
+
+    if (window.bootstrap) {
+        root.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
+            var inst = bootstrap.Tooltip.getInstance(el);
+            if (inst) {
+                try { inst.dispose(); } catch (e) {}
+            }
+        });
+        root.querySelectorAll('[data-bs-toggle="popover"]:not(.ie)').forEach(function (el) {
+            var inst = bootstrap.Popover.getInstance(el);
+            if (inst) {
+                try { inst.dispose(); } catch (e) {}
+            }
+        });
+    }
+
+    if (window.admin && admin.grid && admin.grid.inline_edit && typeof admin.grid.inline_edit.dispose === 'function') {
+        admin.grid.inline_edit.dispose();
+    }
+
+    if (window.admin && admin.grid && Array.isArray(admin.grid.selected)) {
+        admin.grid.selected = [];
+    }
+
+    if (window.admin && admin.form) {
+        admin.form.beforeSaveCallbacks = [];
+    }
+
+    document.querySelectorAll('.flatpickr-calendar, .lavero-image-preview-modal, .context-menu').forEach(function (node) {
+        node.remove();
     });
 };

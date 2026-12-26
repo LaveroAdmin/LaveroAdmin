@@ -19,6 +19,11 @@ abstract class GridAction extends Action
     protected $parent;
 
     /**
+     * @var string|null
+     */
+    protected $resource;
+
+    /**
      * @var string
      */
     public $selectorPrefix = '.grid-action-';

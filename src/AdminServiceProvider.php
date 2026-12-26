@@ -79,15 +79,22 @@ class AdminServiceProvider extends ServiceProvider
     {
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'admin');
 
-        $this->ensureHttps();
-
         if (file_exists($routes = admin_path('routes.php'))) {
             $this->loadRoutesFrom($routes);
         }
 
         $this->registerPublishing();
-        $this->compatibleBlade();
         $this->bladeDirectives();
+
+        $this->app->terminating(function () {
+            Admin::resetState();
+        });
+
+        if (class_exists('\Laravel\Octane\Events\RequestTerminated') && $this->app->bound('events')) {
+            $this->app['events']->listen('\Laravel\Octane\Events\RequestTerminated', function () {
+                Admin::resetState();
+            });
+        }
     }
 
     /**
@@ -114,11 +121,33 @@ class AdminServiceProvider extends ServiceProvider
     {
         if ($this->app->runningInConsole()) {
             $langPath = function_exists('lang_path') ? lang_path() : resource_path('lang');
+            $assetsPath = __DIR__.'/../resources/assets';
+            $publicAssets = public_path('vendor/lavero-admin');
+
             $this->publishes([__DIR__.'/../config' => config_path()], 'lavero-admin-config');
             $this->publishes([__DIR__.'/../resources/lang' => $langPath], 'lavero-admin-lang');
             $this->publishes([__DIR__.'/../database/migrations' => database_path('migrations')], 'lavero-admin-migrations');
-            $this->publishes([__DIR__.'/../resources/assets' => public_path('vendor/lavero-admin')], 'lavero-admin-assets');
-            $this->publishes([__DIR__.'/../resources/assets/test' => public_path('vendor/lavero-admin-test')], 'lavero-admin-test');
+            $this->publishes([
+                $assetsPath.'/axios'                          => $publicAssets.'/axios',
+                $assetsPath.'/bootstrap5/bootstrap.bundle.min.js' => $publicAssets.'/bootstrap5/bootstrap.bundle.min.js',
+                $assetsPath.'/bootstrap5/plugins'             => $publicAssets.'/bootstrap5/plugins',
+                $assetsPath.'/choicesjs'                      => $publicAssets.'/choicesjs',
+                $assetsPath.'/coloris'                        => $publicAssets.'/coloris',
+                $assetsPath.'/dual-listbox'                   => $publicAssets.'/dual-listbox',
+                $assetsPath.'/fields'                         => $publicAssets.'/fields',
+                $assetsPath.'/flatpickr'                      => $publicAssets.'/flatpickr',
+                $assetsPath.'/fontawesome/webfonts'           => $publicAssets.'/fontawesome/webfonts',
+                $assetsPath.'/inputmask'                      => $publicAssets.'/inputmask',
+                $assetsPath.'/lavero-admin/css'               => $publicAssets.'/lavero-admin/css',
+                $assetsPath.'/lavero-admin/fonts'             => $publicAssets.'/lavero-admin/fonts',
+                $assetsPath.'/lavero-admin/gfx'               => $publicAssets.'/lavero-admin/gfx',
+                $assetsPath.'/lavero-admin/js'                => $publicAssets.'/lavero-admin/js',
+                $assetsPath.'/leaflet'                        => $publicAssets.'/leaflet',
+                $assetsPath.'/nprogress'                      => $publicAssets.'/nprogress',
+                $assetsPath.'/sortablejs'                     => $publicAssets.'/sortablejs',
+                $assetsPath.'/sweetalert2'                    => $publicAssets.'/sweetalert2',
+                $assetsPath.'/toastify-js'                    => $publicAssets.'/toastify-js',
+            ], 'lavero-admin-assets');
         }
     }
 
@@ -214,11 +243,11 @@ class AdminServiceProvider extends ServiceProvider
     public function bladeDirectives()
     {
         Blade::directive('box', function ($title) {
-            return "<?php \$box = new \LaveroAdmin\Admin\Widgets\Box({$title}, '";
+            return "<?php ob_start(); \$__laveroBoxTitle = {$title}; ?>";
         });
 
         Blade::directive('endbox', function ($expression) {
-            return "'); echo \$box->render(); ?>";
+            return "<?php echo (new \LaveroAdmin\Admin\Widgets\Box(\$__laveroBoxTitle, ob_get_clean()))->render(); ?>";
         });
     }
 }

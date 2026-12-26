@@ -1,5 +1,5 @@
-<div class="btn-group pull-right" style="margin-right: 10px">
-    <a href="" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-target="#{{ $modalID }}"><i class="icon-filter"></i>&nbsp;&nbsp;{{ trans('admin.filter') }}</a>
+<div class="btn-group float-end" style="margin-right: 10px">
+    <a href="" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#{{ $modalID }}"><i class="icon-filter"></i>&nbsp;&nbsp;{{ trans('admin.filter') }}</a>
     <a href="{!! $action !!}" class="btn btn-sm btn-primary"><i class="icon-undo"></i>&nbsp;&nbsp;{{ trans('admin.reset') }}</a>
 </div>
 
@@ -7,10 +7,7 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <button type="button" class="close" data-bs-dismiss="modal" aria-label="{{ admin_trans('admin.close') }}">
-                    <span aria-hidden="true">&times;</span>
-                    <span class="sr-only">{{ admin_trans('admin.close') }}</span>
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ admin_trans('admin.close') }}"></button>
                 <h4 class="modal-title" id="myModalLabel">{{ trans('admin.filter') }}</h4>
             </div>
             <form action="{!! $action !!}" method="get" pjax-container>
@@ -25,7 +22,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="submit" class="btn btn-primary submit">{{ trans('admin.submit') }}</button>
-                    <button type="reset" class="btn btn-warning pull-left">{{ trans('admin.reset') }}</button>
+                    <button type="reset" class="btn btn-warning float-start">{{ trans('admin.reset') }}</button>
                 </div>
             </form>
         </div>

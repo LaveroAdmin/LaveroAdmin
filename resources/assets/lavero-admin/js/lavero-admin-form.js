@@ -70,9 +70,11 @@ admin.form = {
     },
 
     beforeSave: function () {
-        for (i in this.beforeSaveCallbacks) {
+        for (var i = 0; i < this.beforeSaveCallbacks.length; i++) {
             var callback = this.beforeSaveCallbacks[i];
-            callback();
+            if (typeof callback === 'function') {
+                callback();
+            }
         }
     },
 
@@ -127,9 +129,16 @@ admin.form = {
 
     footer: function () {
         document.querySelectorAll('.after-submit').forEach((check) => {
+            if (check.dataset.afterSubmitInitialized === '1') {
+                return;
+            }
+            check.dataset.afterSubmitInitialized = '1';
             check.addEventListener('click', function () {
-                document.querySelectorAll(".after-submit:not([value='" + this.value + "']").forEach((other) => {
-                    other.checked = false;
+                var current = this;
+                document.querySelectorAll('.after-submit').forEach((other) => {
+                    if (other !== current) {
+                        other.checked = false;
+                    }
                 });
             });
         });
@@ -138,7 +147,12 @@ admin.form = {
     tabs: function () {
         var hash = document.location.hash;
         if (hash) {
-            var activeTab = document.querySelector('.nav-tabs a[href="' + hash + '"]');
+            var activeTab = null;
+            document.querySelectorAll('.nav-tabs a[href]').forEach((a) => {
+                if (a.getAttribute('href') === hash) {
+                    activeTab = a;
+                }
+            });
             if (activeTab) {
                 new bootstrap.Tab(activeTab).show();
             }
@@ -147,9 +161,15 @@ admin.form = {
         this.tabs_ref = document.querySelectorAll('.nav-tabs');
         if (this.tabs_ref.length) {
             this.tabs_ref.forEach((tab) => {
+                if (tab.dataset.tabHashInitialized === '1') {
+                    return;
+                }
+                tab.dataset.tabHashInitialized = '1';
                 tab.addEventListener('shown.bs.tab', function (event) {
-                    // replaceState insted of pushSt (prevents tab navigation from going into the history)
-                    history.replaceState(null, null, event.target.hash);
+                    // replaceState instead of pushState (prevents tab navigation from going into history)
+                    if (event.target && event.target.hash) {
+                        history.replaceState(null, null, event.target.hash);
+                    }
                 });
             });
         }
@@ -158,18 +178,36 @@ admin.form = {
 
     check_tab_errors() {
         let errors = document.querySelectorAll('.tab-pane .has-error, .was-validated .tab-pane .form-control:invalid');
-        if (this.tabs_ref.length && errors) {
+        if (this.tabs_ref && this.tabs_ref.length && errors.length) {
             let first_tab = false;
             errors.forEach((error) => {
-                let tabId = '#' + error.closest('.tab-pane').getAttribute('id');
-                document.querySelector('li a[href="' + tabId + '"] i').classList.remove('hide');
+                let pane = error.closest('.tab-pane');
+                if (!pane || !pane.getAttribute('id')) {
+                    return;
+                }
+                let tabId = '#' + pane.getAttribute('id');
+                document.querySelectorAll('li a[href]').forEach((link) => {
+                    if (link.getAttribute('href') === tabId) {
+                        let icon = link.querySelector('i');
+                        if (icon) {
+                            icon.classList.remove('d-none', 'hide');
+                        }
+                    }
+                });
                 if (!first_tab) {
                     first_tab = tabId;
                 }
             });
             if (first_tab) {
-                let errorTab = document.querySelector('.nav-tabs a[href="' + first_tab + '"]');
-                new bootstrap.Tab(errorTab).show();
+                let errorTab = null;
+                document.querySelectorAll('.nav-tabs a[href]').forEach((link) => {
+                    if (link.getAttribute('href') === first_tab) {
+                        errorTab = link;
+                    }
+                });
+                if (errorTab) {
+                    new bootstrap.Tab(errorTab).show();
+                }
             }
         }
     },
@@ -188,6 +226,10 @@ admin.form = {
     initValidation: function () {
         var forms = document.querySelectorAll('.needs-validation');
         forms.forEach(function (form) {
+            if (form.dataset.validationInitialized === '1') {
+                return;
+            }
+            form.dataset.validationInitialized = '1';
             form.addEventListener(
                 'submit',
                 function (event) {
@@ -199,6 +241,16 @@ admin.form = {
                 },
                 false
             );
+        });
+    },
+
+    resetSubmitButtons: function (scope) {
+        var root = scope || document;
+        root.querySelectorAll('button[type="submit"][disabled], input[type="submit"][disabled]').forEach(function (btn) {
+            btn.disabled = false;
+            btn.querySelectorAll('.double-submit-spinner').forEach(function (spinner) {
+                spinner.remove();
+            });
         });
     },
 

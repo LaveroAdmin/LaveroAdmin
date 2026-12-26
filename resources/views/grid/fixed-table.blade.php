@@ -109,34 +109,43 @@
 </div>
 
 <script>
-    //var theadHeight = getOuterHeigt(document.querySelector('.table-main thead tr'));
-    var tableMain = document.querySelector('.table-main');
-    var theadHeight = tableMain.querySelector('thead tr').clientHeight;
-    document.querySelectorAll('.table-fixed thead tr').forEach(tr=>{
-        tr.style.height = theadHeight+"px";
-    })
+    (function () {
+        var tableMain = document.querySelector('.table-main');
+        if (!tableMain) {
+            return;
+        }
+        var theadTr = tableMain.querySelector('thead tr');
+        if (theadTr) {
+            var theadHeight = theadTr.clientHeight;
+            document.querySelectorAll('.table-fixed thead tr').forEach(function (tr) {
+                tr.style.height = theadHeight + 'px';
+            });
+        }
 
-    let tfoot = tableMain.querySelector('tfoot tr');
-    if (tfoot){
-        var tfootHeight = tfoot.clientHeight;
-        document.querySelectorAll('.table-fixed tfoot tr').forEach(tr=>{
-            tr.style.height = tfootHeight+"px";
-        })
-    }
+        var tfoot = tableMain.querySelector('tfoot tr');
+        if (tfoot) {
+            var tfootHeight = tfoot.clientHeight;
+            document.querySelectorAll('.table-fixed tfoot tr').forEach(function (tr) {
+                tr.style.height = tfootHeight + 'px';
+            });
+        }
 
+        var left_trs = document.querySelectorAll('.table-fixed-left tbody tr');
+        var right_trs = document.querySelectorAll('.table-fixed-right tbody tr');
+        tableMain.querySelectorAll('tbody tr').forEach(function (tr, i) {
+            var height = tr.clientHeight;
+            if (left_trs[i]) {
+                left_trs[i].style.height = height + 'px';
+            }
+            if (right_trs[i]) {
+                right_trs[i].style.height = height + 'px';
+            }
+        });
 
-    let left_trs = document.querySelectorAll('.table-fixed-left tbody tr');
-    let right_trs = document.querySelectorAll('.table-fixed-right tbody tr');
-    tableMain.querySelectorAll('tbody tr').forEach((tr,i)=>{
-        var height = tr.clientHeight;
-        left_trs[i].style.height = height+"px";
-        right_trs[i].style.height = height+"px";
-    });
-
-    if (tableMain.clientWidth >= tableMain.scrollWidth) {
-        hide(document.querySelectorAll('.table-fixed'));
-    }
-
+        if (tableMain.clientWidth >= tableMain.scrollWidth) {
+            hide(document.querySelectorAll('.table-fixed'));
+        }
+    })();
 </script>
 
 <style>

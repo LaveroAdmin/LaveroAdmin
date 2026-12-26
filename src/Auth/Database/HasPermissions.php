@@ -7,13 +7,42 @@ use Illuminate\Support\Collection;
 trait HasPermissions
 {
     /**
-     * Get all permissions of user.
+     * Request-scoped memoized permissions collection.
      *
-     * @return mixed
+     * @var Collection|null
+     */
+    protected ?Collection $cachedPermissions = null;
+
+    /**
+     * Get all permissions of user (memoized per model instance).
+     *
+     * @return Collection
      */
     public function allPermissions(): Collection
     {
-        return $this->roles()->with('permissions')->get()->pluck('permissions')->flatten()->merge($this->permissions);
+        if ($this->cachedPermissions !== null) {
+            return $this->cachedPermissions;
+        }
+
+        $rolePermissions = $this->relationLoaded('roles')
+            ? $this->roles->loadMissing('permissions')->pluck('permissions')->flatten()
+            : $this->roles()->with('permissions')->get()->pluck('permissions')->flatten();
+
+        $directPermissions = $this->relationLoaded('permissions')
+            ? $this->permissions
+            : $this->permissions()->get();
+
+        return $this->cachedPermissions = $rolePermissions->merge($directPermissions);
+    }
+
+    /**
+     * Clear the request-scoped memoized permissions cache.
+     *
+     * @return void
+     */
+    public function flushPermissionCache(): void
+    {
+        $this->cachedPermissions = null;
     }
 
     /**
@@ -34,11 +63,7 @@ trait HasPermissions
             return true;
         }
 
-        if ($this->permissions->pluck('slug')->contains($ability)) {
-            return true;
-        }
-
-        return $this->roles->pluck('permissions')->flatten()->pluck('slug')->contains($ability);
+        return $this->allPermissions()->pluck('slug')->contains($ability);
     }
 
     /**

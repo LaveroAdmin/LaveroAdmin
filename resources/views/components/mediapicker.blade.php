@@ -5,9 +5,7 @@
             <div class="modal-content" style="border-radius: 5px;">
                 <div class="modal-header">
                     <h4 class="modal-title">{{ admin_trans('admin.choose') }}</h4>
-                    <button type="button" class="btn btn-light close" data-bs-dismiss="modal" aria-label="{{ admin_trans('admin.close') }}">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ admin_trans('admin.close') }}"></button>
                 </div>
                 <div class="modal-body">
                     <div class="loading text-center">

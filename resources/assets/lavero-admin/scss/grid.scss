@@ -335,7 +335,7 @@ body .table.allow-wrap tr td {
 .table-responsive {
 
     td {
-        overflow: hidden;
+        overflow: visible;
         text-overflow: ellipsis;
     }
 

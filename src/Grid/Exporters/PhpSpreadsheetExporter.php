@@ -138,19 +138,17 @@ class PhpSpreadsheetExporter extends AbstractExporter
             ],
         ]);
 
-        $fileName = $this->fileName();
+        $fileName = preg_replace('/[\r\n"\\\\\/]+/', '_', (string) $this->fileName()) ?: 'export.xlsx';
 
-        // Send download headers
-        if (ob_get_length()) {
-            ob_end_clean();
-        }
+        $response = response()->stream(function () use ($spreadsheet) {
+            $writer = new Xlsx($spreadsheet);
+            $writer->save('php://output');
+        }, 200, [
+            'Content-Type'        => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Disposition' => 'attachment; filename="'.$fileName.'"',
+            'Cache-Control'       => 'max-age=0',
+        ]);
 
-        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment; filename="'.$fileName.'"');
-        header('Cache-Control: max-age=0');
-
-        $writer = new Xlsx($spreadsheet);
-        $writer->save('php://output');
-        exit;
+        throw new \Illuminate\Http\Exceptions\HttpResponseException($response);
     }
 }

@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use LaveroAdmin\Admin\Auth\Database\OperationLog as OperationLogModel;
 use LaveroAdmin\Admin\Facades\Admin;
+use LaveroAdmin\Admin\Support\SensitiveDataRedactor;
 
 class LogOperation
 {
@@ -20,16 +21,6 @@ class LogOperation
     public function handle(Request $request, \Closure $next)
     {
         if ($this->shouldLogOperation($request)) {
-            try {
-                if (method_exists($request, 'setTrustedProxies')) {
-                    $headerSet = defined('\Illuminate\Http\Request::HEADER_X_FORWARDED_FOR')
-                        ? \Illuminate\Http\Request::HEADER_X_FORWARDED_FOR
-                        : 0b00001;
-                    $request->setTrustedProxies(request()->getClientIps(), $headerSet);
-                }
-            } catch (\Throwable $e) {
-                // pass if trusted proxies cannot be set
-            }
             $log = [
                 'user_id' => Admin::user()->id,
                 'path'    => substr($request->path(), 0, 255),
@@ -48,16 +39,24 @@ class LogOperation
         return $next($request);
     }
 
+    /**
+     * Recursively redact sensitive input keys before writing to the operation log.
+     *
+     * @param array<mixed> $input Request input array.
+     *
+     * @return array<mixed>
+     */
     protected function filterInput($input)
     {
-        $filter = config('admin.operation_log.filter_input', []);
-        foreach ($filter as $key => $value) {
-            if (isset($input[$key])) {
-                $input[$key] = $value;
-            }
+        if (!is_array($input)) {
+            return [];
         }
 
-        return $input;
+        $filterKeys = array_keys((array) config('admin.operation_log.filter_input', []));
+        $secretFields = (array) config('admin.operation_log.secret_fields', []);
+        $extraKeys = array_values(array_unique(array_merge($filterKeys, $secretFields)));
+
+        return SensitiveDataRedactor::redactArray($input, $extraKeys);
     }
 
     /**
