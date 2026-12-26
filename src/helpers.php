@@ -6,9 +6,9 @@ if (!function_exists('admin_path')) {
     /**
      * Get admin path.
      *
-     * @param string $path
+     * @param string $path The path to get the admin path for
      *
-     * @return string
+     * @return string The admin path
      */
     function admin_path($path = '')
     {
@@ -20,11 +20,11 @@ if (!function_exists('admin_url')) {
     /**
      * Get admin url.
      *
-     * @param string $path
-     * @param mixed  $parameters
-     * @param bool   $secure
+     * @param string $path The path to get the admin url for
+     * @param mixed  $parameters The parameters to pass to the url
+     * @param bool   $secure Whether to use secure url
      *
-     * @return string
+     * @return string The admin url
      */
     function admin_url($path = '', $parameters = [], $secure = null)
     {
@@ -42,9 +42,9 @@ if (!function_exists('admin_base_path')) {
     /**
      * Get admin url.
      *
-     * @param string $path
+     * @param string $path The path to get the admin base path for
      *
-     * @return string
+     * @return string The admin base path
      */
     function admin_base_path($path = '')
     {
@@ -66,9 +66,9 @@ if (!function_exists('admin_toast')) {
     /**
      * Flash a toast message bag to session.
      *
-     * @param string $message
-     * @param string $type
-     * @param array  $options
+     * @param string $message The message to flash
+     * @param string $type The type of message to flash
+     * @param array  $options The options to pass to the message bag
      */
     function admin_toastr($message = '', $type = 'success', $options = [])
     {
@@ -82,8 +82,8 @@ if (!function_exists('admin_success')) {
     /**
      * Flash a success message bag to session.
      *
-     * @param string $title
-     * @param string $message
+     * @param string $title The title of the message to flash
+     * @param string $message The message to flash
      */
     function admin_success($title, $message = '')
     {
@@ -95,8 +95,8 @@ if (!function_exists('admin_error')) {
     /**
      * Flash a error message bag to session.
      *
-     * @param string $title
-     * @param string $message
+     * @param string $title The title of the message to flash
+     * @param string $message The message to flash
      */
     function admin_error($title, $message = '')
     {
@@ -108,8 +108,8 @@ if (!function_exists('admin_warning')) {
     /**
      * Flash a warning message bag to session.
      *
-     * @param string $title
-     * @param string $message
+     * @param string $title The title of the message to flash
+     * @param string $message The message to flash
      */
     function admin_warning($title, $message = '')
     {
@@ -121,9 +121,9 @@ if (!function_exists('admin_info')) {
     /**
      * Flash a message bag to session.
      *
-     * @param string $title
-     * @param string $message
-     * @param string $type
+     * @param string $title The title of the message to flash
+     * @param string $message The message to flash
+     * @param string $type The type of message to flash
      */
     function admin_info($title, $message = '', $type = 'info')
     {
@@ -135,9 +135,11 @@ if (!function_exists('admin_info')) {
 
 if (!function_exists('admin_asset')) {
     /**
-     * @param $path
+     * Get the admin asset.
      *
-     * @return string
+     * @param $path The path to get the admin asset for
+     *
+     * @return string The admin asset
      */
     function admin_asset($path)
     {
@@ -149,9 +151,9 @@ if (!function_exists('admin_trans')) {
     /**
      * Translate the given message.
      *
-     * @param string $key
-     * @param array  $replace
-     * @param string $locale
+     * @param string $key The key to translate
+     * @param array  $replace The replace to pass to the translation
+     * @param string $locale The locale to translate the message for
      *
      * @return \Illuminate\Contracts\Translation\Translator|string|array|null
      */
@@ -171,8 +173,8 @@ if (!function_exists('array_delete')) {
     /**
      * Delete from array by value.
      *
-     * @param array $array
-     * @param mixed $value
+     * @param array $array The array to delete from
+     * @param mixed $value The value to delete from the array
      */
     function array_delete(&$array, $value)
     {
@@ -190,10 +192,10 @@ if (!function_exists('class_uses_deep')) {
     /**
      * To get ALL traits including those used by parent classes and other traits.
      *
-     * @param $class
-     * @param bool $autoload
+     * @param $class The class to get the traits for
+     * @param bool $autoload Whether to autoload the traits
      *
-     * @return array
+     * @return array The traits
      */
     function class_uses_deep($class, $autoload = true)
     {
@@ -213,9 +215,11 @@ if (!function_exists('class_uses_deep')) {
 
 if (!function_exists('admin_dump')) {
     /**
-     * @param $var
+     * Dump the given variable.
      *
-     * @return string
+     * @param $var The variable to dump
+     *
+     * @return string The dumped variable
      */
     function admin_dump($var)
     {
@@ -235,9 +239,9 @@ if (!function_exists('file_size')) {
     /**
      * Convert file size to a human readable format like `100mb`.
      *
-     * @param int $bytes
+     * @param int $bytes The bytes to convert
      *
-     * @return string
+     * @return string The human readable file size
      *
      * @see https://stackoverflow.com/a/5501447/9443583
      */
@@ -263,9 +267,11 @@ if (!function_exists('file_size')) {
 
 if (!function_exists('prepare_options')) {
     /**
-     * @param array $options
+     * Prepare the options for the given array.
      *
-     * @return array
+     * @param array $options The options to prepare
+     *
+     * @return array The prepared options
      */
     function prepare_options(array $options)
     {
@@ -291,9 +297,11 @@ if (!function_exists('prepare_options')) {
 
 if (!function_exists('json_encode_options')) {
     /**
-     * @param array $options
+     * Encode the options for the given array.
      *
-     * @return string
+     * @param array $options The options to encode
+     *
+     * @return string The encoded options
      *
      * @see http://web.archive.org/web/20080828165256/http://solutoire.com/2008/06/12/sending-javascript-functions-over-json/
      */
@@ -308,6 +316,13 @@ if (!function_exists('json_encode_options')) {
 }
 
 if (!function_exists('admin_get_route')) {
+    /**
+     * Get the admin route.
+     *
+     * @param string $name The name of the route to get
+     *
+     * @return string The admin route
+     */
     function admin_get_route(string $name): string
     {
         return config('admin.route.prefix').'.'.$name;

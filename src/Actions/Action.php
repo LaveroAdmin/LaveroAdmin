@@ -8,6 +8,8 @@ use LaveroAdmin\Admin\Admin;
 use LaveroAdmin\Admin\Form\Field;
 
 /**
+ * Action class for the admin panel.
+ *
  * @method $this                success($title, $text = '', $options = [])
  * @method $this                error($title, $text = '', $options = [])
  * @method $this                warning($title, $text = '', $options = [])

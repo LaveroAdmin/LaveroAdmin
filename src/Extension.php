@@ -14,41 +14,57 @@ use LaveroAdmin\Admin\Auth\Database\Permission;
 abstract class Extension
 {
     /**
+     * The name of the extension.
+     * 
      * @var string
      */
     protected $name;
 
     /**
+     * The CSS files of the extension.
+     * 
      * @var array
      */
     public $css = [];
 
     /**
+     * The JS files of the extension.
+     * 
      * @var array
      */
     public $js = [];
 
     /**
+     * The assets of the extension.
+     * 
      * @var string
      */
     public $assets = '';
 
     /**
+     * The views of the extension.
+     * 
      * @var string
      */
     public $views = '';
 
     /**
+     * The migrations of the extension.
+     * 
      * @var string
      */
     public $migrations = '';
 
     /**
+     * The menu of the extension.
+     * 
      * @var array
      */
     public $menu = [];
 
     /**
+     * The permission of the extension.
+     * 
      * @var array
      */
     public $permission = [];
@@ -101,6 +117,8 @@ abstract class Extension
 
     /**
      * Bootstrap this extension.
+     * 
+     * @return bool
      */
     public static function boot()
     {
@@ -174,6 +192,8 @@ abstract class Extension
     }
 
     /**
+     * Get the menu of the extension.
+     * 
      * @return array
      */
     public function menu()
@@ -182,6 +202,8 @@ abstract class Extension
     }
 
     /**
+     * Get the permission of the extension.
+     * 
      * @return array
      */
     public function permission()
@@ -212,8 +234,8 @@ abstract class Extension
     /**
      * Get config set in config/admin.php.
      *
-     * @param string $key
-     * @param null   $default
+     * @param string $key The key to get
+     * @param null   $default The default value
      *
      * @return \Illuminate\Config\Repository|mixed
      */
@@ -236,6 +258,8 @@ abstract class Extension
 
     /**
      * Import menu item and permission to lavero-admin.
+     * 
+     * @return void
      */
     public static function import()
     {
@@ -267,7 +291,7 @@ abstract class Extension
     /**
      * Validate menu fields.
      *
-     * @param array $menu
+     * @param array $menu The menu array
      *
      * @throws \Exception
      *
@@ -309,7 +333,7 @@ abstract class Extension
     /**
      * Validate permission fields.
      *
-     * @param array $permission
+     * @param array $permission The permission array
      *
      * @throws \Exception
      *
@@ -353,11 +377,11 @@ abstract class Extension
     /**
      * Create a item in lavero-admin left side menu.
      *
-     * @param string $title
-     * @param string $uri
-     * @param string $icon
-     * @param int    $parentId
-     * @param array  $children
+     * @param string $title The title of the menu
+     * @param string $uri The URI of the menu
+     * @param string $icon The icon of the menu
+     * @param int    $parentId The parent ID of the menu
+     * @param array  $children The children of the menu
      *
      * @throws \Exception
      *
@@ -407,10 +431,10 @@ abstract class Extension
     /**
      * Create a permission for this extension.
      *
-     * @param       $name
-     * @param       $slug
-     * @param       $path
-     * @param array $methods
+     * @param       $name The name of the permission
+     * @param       $slug The slug of the permission
+     * @param       $path The path of the permission
+     * @param array $methods The methods of the permission
      */
     protected static function createPermission($name, $slug, $path, $methods = [])
     {
@@ -431,7 +455,7 @@ abstract class Extension
     /**
      * Set routes for this extension.
      *
-     * @param $callback
+     * @param $callback The callback to set the routes
      */
     public static function routes($callback)
     {

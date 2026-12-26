@@ -11,6 +11,8 @@ use LaveroAdmin\Admin\Layout\Content;
 class AdminServiceProvider extends ServiceProvider
 {
     /**
+     * The commands array.
+     * 
      * @var array
      */
     protected $commands = [
@@ -136,6 +138,8 @@ class AdminServiceProvider extends ServiceProvider
 
     /**
      * Extends laravel router.
+     * 
+     * @return void
      */
     protected function macroRouter()
     {

@@ -10,22 +10,30 @@ use LaveroAdmin\Admin\Tree\Tools;
 class Tree implements Renderable
 {
     /**
+     * The items to display in the tree.
+     *
      * @var array
      */
     protected $items = [];
 
     /**
+     * The element ID to use for the tree.
+     *
      * @var string
      */
     protected $elementId = 'tree-';
 
     /**
-     * @var Model
+     * The model to use for the tree.
+     *
+     * @var Model The model to use for the tree
      */
     protected $model;
 
     /**
-     * @var \Closure
+     * The query callback to use for the tree.
+     *
+     * @var \Closure The query callback to use for the tree
      */
     protected $queryCallback;
 
@@ -40,32 +48,44 @@ class Tree implements Renderable
     ];
 
     /**
-     * @var \Closure
+     * The callback to use for the tree.
+     *
+     * @var \Closure The callback to use for the tree
      */
     protected $callback;
 
     /**
-     * @var null
+     * The branch callback to use for the tree.
+     *
+     * @var null|\Closure The branch callback to use for the tree
      */
     protected $branchCallback = null;
 
     /**
-     * @var bool
+     * Whether to use create for the tree.
+     *
+     * @var bool Whether to use create for the tree
      */
     public $useCreate = true;
 
     /**
-     * @var bool
+     * Whether to use save for the tree.
+     *
+     * @var bool Whether to use save for the tree
      */
     public $useSave = true;
 
     /**
-     * @var bool
+     * Whether to use refresh for the tree.
+     *
+     * @var bool Whether to use refresh for the tree
      */
     public $useRefresh = true;
 
     /**
-     * @var array
+     * The nestable options to use for the tree.
+     *
+     * @var array The nestable options to use for the tree
      */
     protected $nestableOptions = [];
 
@@ -79,7 +99,8 @@ class Tree implements Renderable
     /**
      * Menu constructor.
      *
-     * @param Model|null $model
+     * @param Model|null $model The model to use for the tree
+     * @param \Closure|null $callback The callback to use for the tree
      */
     public function __construct(?Model $model = null, ?\Closure $callback = null)
     {
@@ -99,6 +120,8 @@ class Tree implements Renderable
 
     /**
      * Setup tree tools.
+     *
+     * @return void
      */
     public function setupTools()
     {
@@ -139,7 +162,9 @@ class Tree implements Renderable
     /**
      * Set query callback this tree.
      *
-     * @return Model
+     * @param \Closure $callback The callback to use for the tree
+     *
+     * @return $this
      */
     public function query(\Closure $callback)
     {
@@ -151,7 +176,7 @@ class Tree implements Renderable
     /**
      * Set nestable options.
      *
-     * @param array $options
+     * @param array $options The options to use for the tree
      *
      * @return $this
      */
@@ -195,7 +220,7 @@ class Tree implements Renderable
     /**
      * Save tree order from a input.
      *
-     * @param string $serialize
+     * @param string $serialize The serialized tree to save
      *
      * @return bool
      */
@@ -215,7 +240,7 @@ class Tree implements Renderable
     /**
      * Build tree grid scripts.
      *
-     * @return string
+     * @return string The script to build the tree
      */
     protected function script()
     {
@@ -231,7 +256,9 @@ SCRIPT;
     /**
      * Set view of tree.
      *
-     * @param string $view
+     * @param string $view The view to set
+     *
+     * @return void
      */
     public function setView($view)
     {
@@ -241,7 +268,7 @@ SCRIPT;
     /**
      * Return all items of the tree.
      *
-     * @return array
+     * @return array The items of the tree
      */
     public function getItems()
     {
@@ -251,7 +278,7 @@ SCRIPT;
     /**
      * Variables in tree template.
      *
-     * @return array
+     * @return array The variables for the tree
      */
     public function variables()
     {
@@ -268,7 +295,7 @@ SCRIPT;
     /**
      * Setup grid tools.
      *
-     * @param Closure $callback
+     * @param Closure $callback The callback to use for the tools
      *
      * @return void
      */

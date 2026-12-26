@@ -6,7 +6,7 @@ Repository: [https://github.com/LaveroAdmin/LaveroAdmin](https://github.com/Lave
 
 ## Requirements
 
-- PHP >= 7.3 (supports PHP 8.0, 8.1, 8.2, 8.3, 8.4+)
+- PHP >= 8.0 (supports PHP 8.0, 8.1, 8.2, 8.3, 8.4+)
 - Laravel Framework: ^7.0 | ^8.0 | ^9.0 | ^10.0 | ^11.0 | ^12.0 | ^13.0
 
 ## Installation
@@ -40,7 +40,7 @@ LaveroAdmin supports official extensions:
 - [laveroadmin/marketplace](https://github.com/LaveroAdmin/marketplace) - Extension marketplace & lifecycle manager
 - [laveroadmin/queue-manager](https://github.com/LaveroAdmin/queue-manager) - Queue monitor, failed jobs management & batch tracking
 - [laveroadmin/activity-log](https://github.com/LaveroAdmin/activity-log) - User activity log and audit trail based on Spatie Activitylog
-- [laveroadmin/translations](https://github.com/LaveroAdmin/translations) - Localization and translation manager (PHP & JSON)
+- [laveroadmin/translations](https://github.com/LaveroAdmin/translations) - Unified PHP/JSON localization manager and multilingual Eloquent content (Form Builder switcher, Grid integration, migration generator & SEO)
 - [laveroadmin/media-manager](https://github.com/LaveroAdmin/media-manager) - Media library & file manager
 - [laveroadmin/reporter](https://github.com/LaveroAdmin/reporter) - Application exception tracker & reporter
 - [laveroadmin/scheduling](https://github.com/LaveroAdmin/scheduling) - Cron task scheduling manager

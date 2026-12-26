@@ -25,39 +25,53 @@ class Admin
      *
      * @var string
      */
-    public const VERSION = '1.0.53';
+    public const VERSION = '1.1.0';
 
     /**
+     * The navbar object.
+     * 
      * @var Navbar
      */
     protected $navbar;
 
     /**
+     * The menu array.
+     * 
      * @var array
      */
     protected $menu = [];
 
     /**
+     * The meta title.
+     * 
      * @var string
      */
     public static $metaTitle;
 
     /**
+     * The favicon.
+     * 
      * @var string
      */
     public static $favicon;
 
     /**
+     * The extensions array.
+     * 
      * @var array
      */
     public static $extensions = [];
 
     /**
+     * The booting callbacks array.
+     * 
      * @var []Closure
      */
     protected static $bootingCallbacks = [];
 
     /**
+     * The booted callbacks array.
+     * 
      * @var []Closure
      */
     protected static $bootedCallbacks = [];
@@ -83,8 +97,10 @@ class Admin
     }
 
     /**
-     * @param $model
-     * @param Closure $callable
+     * Build a grid.
+     * 
+     * @param         $model The model to build the grid for
+     * @param Closure $callable The callable to build the grid
      *
      * @return \LaveroAdmin\Admin\Grid
      *
@@ -96,12 +112,14 @@ class Admin
     }
 
     /**
-     * @param $model
-     * @param Closure $callable
+     * Build a form.
+     * 
+     * @param         $model The model to build the form for
+     * @param Closure $callable The callable to build the form
      *
      * @return \LaveroAdmin\Admin\Form
      *
-     *  @deprecated since v1.6.1
+     * @deprecated since v1.6.1
      */
     public function form($model, Closure $callable)
     {
@@ -111,8 +129,8 @@ class Admin
     /**
      * Build a tree.
      *
-     * @param $model
-     * @param Closure|null $callable
+     * @param              $model The model to build the tree for
+     * @param Closure|null $callable The callable to build the tree
      *
      * @return \LaveroAdmin\Admin\Tree
      */
@@ -124,8 +142,8 @@ class Admin
     /**
      * Build show page.
      *
-     * @param $model
-     * @param mixed $callable
+     * @param       $model The model to build the show page for
+     * @param mixed $callable The callable to build the show page
      *
      * @return Show
      */
@@ -135,7 +153,9 @@ class Admin
     }
 
     /**
-     * @param Closure $callable
+     * Build a content.
+     * 
+     * @param Closure $callable The callable to build the content
      *
      * @return \LaveroAdmin\Admin\Layout\Content
      */
@@ -145,7 +165,9 @@ class Admin
     }
 
     /**
-     * @param $model
+     * Get a model.
+     * 
+     * @param $model The model to get
      *
      * @return mixed
      */
@@ -186,7 +208,8 @@ class Admin
     /**
      * Filter out menu items belonging to disabled extensions.
      *
-     * @param array $menu
+     * @param array $menu The menu array
+     *
      * @return array
      */
     protected function filterDisabledExtensions(array $menu): array
@@ -236,8 +259,9 @@ class Admin
     /**
      * Recursively filter menu nodes by disabled URIs.
      *
-     * @param array $nodes
-     * @param array $disabledUris
+     * @param array $nodes The nodes array
+     * @param array $disabledUris The disabled URIs array
+     *
      * @return array
      */
     protected function filterMenuNodes(array $nodes, array $disabledUris): array
@@ -273,7 +297,9 @@ class Admin
     }
 
     /**
-     * @param array $menu
+     * Get menu links.
+     * 
+     * @param array $menu The menu array
      *
      * @return array
      */
@@ -299,7 +325,7 @@ class Admin
     /**
      * Set admin title.
      *
-     * @param string $title
+     * @param string $title The title to set
      *
      * @return void
      */
@@ -319,7 +345,9 @@ class Admin
     }
 
     /**
-     * @param null|string $favicon
+     * Set favicon.
+     * 
+     * @param null|string $favicon The favicon to set
      *
      * @return string|void
      */
@@ -365,7 +393,7 @@ class Admin
     /**
      * Set navbar.
      *
-     * @param Closure|null $builder
+     * @param Closure|null $builder The builder to set
      *
      * @return Navbar
      */
@@ -435,25 +463,25 @@ class Admin
             $authController = config('admin.auth.controller', AuthController::class);
 
             /* @var \Illuminate\Routing\Router $router */
-            $router->get('auth/login', $authController.'@getLogin')->name('admin.login');
-            $router->post('auth/login', $authController.'@postLogin');
-            $router->get('auth/logout', $authController.'@getLogout')->name('admin.logout');
-            $router->get('auth/setting', $authController.'@getSetting')->name('admin.setting');
-            $router->put('auth/setting', $authController.'@putSetting');
+            $router->get('auth/login', $authController . '@getLogin')->name('admin.login');
+            $router->post('auth/login', $authController . '@postLogin');
+            $router->get('auth/logout', $authController . '@getLogout')->name('admin.logout');
+            $router->get('auth/setting', $authController . '@getSetting')->name('admin.setting');
+            $router->put('auth/setting', $authController . '@putSetting');
 
-            $router->get('auth/2fa', $authController.'@get2FaChallenge')->name('admin.2fa.challenge');
-            $router->post('auth/2fa', $authController.'@post2FaChallenge');
-            $router->post('auth/2fa/setup', $authController.'@setup2Fa')->name('admin.2fa.setup');
-            $router->post('auth/2fa/confirm', $authController.'@confirm2Fa')->name('admin.2fa.confirm');
-            $router->post('auth/2fa/disable', $authController.'@disable2Fa')->name('admin.2fa.disable');
+            $router->get('auth/2fa', $authController . '@get2FaChallenge')->name('admin.2fa.challenge');
+            $router->post('auth/2fa', $authController . '@post2FaChallenge');
+            $router->post('auth/2fa/setup', $authController . '@setup2Fa')->name('admin.2fa.setup');
+            $router->post('auth/2fa/confirm', $authController . '@confirm2Fa')->name('admin.2fa.confirm');
+            $router->post('auth/2fa/disable', $authController . '@disable2Fa')->name('admin.2fa.disable');
         });
     }
 
     /**
      * Extend a extension.
      *
-     * @param string $name
-     * @param string $class
+     * @param string $name The name of the extension
+     * @param string $class The class of the extension
      *
      * @return void
      */
@@ -463,7 +491,9 @@ class Admin
     }
 
     /**
-     * @param callable $callback
+     * Register a booting callback.
+     * 
+     * @param callable $callback The callback to register
      */
     public static function booting(callable $callback)
     {
@@ -471,7 +501,9 @@ class Admin
     }
 
     /**
-     * @param callable $callback
+     * Register a booted callback.
+     * 
+     * @param callable $callback The callback to register
      */
     public static function booted(callable $callback)
     {
@@ -523,15 +555,27 @@ class Admin
         }
     }
 
+    /**
+     * Get an asset URL.
+     * 
+     * @param string $asset The asset to get
+     *
+     * @return string
+     */
     public static function asset($asset)
     {
-        return url('/vendor/lavero-admin/'.$asset);
+        return url('/vendor/lavero-admin/' . $asset);
     }
 
+    /**
+     * Get the JavaScript translation.
+     *
+     * @return string
+     */
     public static function js_trans()
     {
         $lang_array = json_encode(__('admin'));
 
-        return '<script>var admin_lang_arr = '.$lang_array.'</script>';
+        return '<script>var admin_lang_arr = ' . $lang_array . '</script>';
     }
 }

@@ -140,7 +140,9 @@ class Grid
     public $perPage = 20;
 
     /**
-     * @var []callable
+     * The rendering callbacks.
+     * 
+     * @var []callable The rendering callbacks
      */
     protected $renderingCallbacks = [];
 
@@ -163,22 +165,24 @@ class Grid
     ];
 
     /**
-     * @var string
+     * The table ID.
+     * 
+     * @var string The table ID
      */
     public $tableID;
 
     /**
      * Initialization closure array.
      *
-     * @var []Closure
+     * @var []Closure The initialization callbacks
      */
     protected static $initCallbacks = [];
 
     /**
      * Create a new grid instance.
      *
-     * @param Eloquent $model
-     * @param Closure  $builder
+     * @param Eloquent $model The model to build the grid for
+     * @param Closure  $builder The builder to build the grid with
      */
     public function __construct(Eloquent $model, ?Closure $builder = null)
     {
@@ -208,7 +212,7 @@ class Grid
     /**
      * Initialize with user pre-defined default disables and exporter, etc.
      *
-     * @param Closure $callback
+     * @param Closure $callback The callback to initialize the grid with
      */
     public static function init(?Closure $callback = null)
     {
@@ -232,8 +236,8 @@ class Grid
     /**
      * Get or set option for grid.
      *
-     * @param string $key
-     * @param mixed  $value
+     * @param string $key The key to get or set the option for
+     * @param mixed  $value The value to set the option for
      *
      * @return $this|mixed
      */
@@ -261,8 +265,8 @@ class Grid
     /**
      * Add a column to Grid.
      *
-     * @param string $name
-     * @param string $label
+     * @param string $name The name to add the column for
+     * @param string $label The label to add the column for
      *
      * @return Column
      */
@@ -286,7 +290,7 @@ class Grid
      * 1.$grid->columns(['name' => 'Name', 'email' => 'Email' ...]);
      * 2.$grid->columns('name', 'email' ...)
      *
-     * @param array $columns
+     * @param array $columns The columns to add to the grid
      *
      * @return Collection|null
      */
@@ -312,8 +316,8 @@ class Grid
     /**
      * Add column to grid.
      *
-     * @param string $column
-     * @param string $label
+     * @param string $column The column to add to the grid
+     * @param string $label The label to add to the column
      *
      * @return Column
      */
@@ -330,7 +334,7 @@ class Grid
     /**
      * Get all columns object.
      *
-     * @return Collection
+     * @return Collection The columns object
      */
     public function getColumns()
     {
@@ -340,7 +344,7 @@ class Grid
     /**
      * Set FixedFooter.
      *
-     * @return $this
+     * @return $this The grid instance
      */
     public function fixedFooter($set = true)
     {
@@ -352,8 +356,8 @@ class Grid
     /**
      * Add a relation column to grid.
      *
-     * @param string $name
-     * @param string $label
+     * @param string $name The name to add the relation column for
+     * @param string $label The label to add the relation column for
      *
      * @return $this|bool|Column
      */
@@ -381,8 +385,8 @@ class Grid
     /**
      * Add a json type column to grid.
      *
-     * @param string $name
-     * @param string $label
+     * @param string $name The name to add the json column for
+     * @param string $label The label to add the json column for
      *
      * @return Column
      */
@@ -398,8 +402,8 @@ class Grid
     /**
      * Prepend column to grid.
      *
-     * @param string $column
-     * @param string $label
+     * @param string $column The column to prepend to the grid
+     * @param string $label The label to prepend to the column
      *
      * @return Column
      */
@@ -426,7 +430,7 @@ class Grid
     /**
      * Paginate the grid.
      *
-     * @param int $perPage
+     * @param int $perPage The number of items to per page
      *
      * @return $this
      */
@@ -442,7 +446,7 @@ class Grid
     /**
      * Get the grid paginator.
      *
-     * @return mixed
+     * @return mixed The grid paginator
      */
     public function paginator()
     {
@@ -452,7 +456,7 @@ class Grid
     /**
      * Disable grid pagination.
      *
-     * @return $this
+     * @return $this The grid instance
      */
     public function disablePagination(bool $disable = true)
     {
@@ -474,7 +478,7 @@ class Grid
     /**
      * Set per-page options.
      *
-     * @param array $perPages
+     * @param array $perPages The per-page options to set
      */
     public function perPages(array $perPages)
     {
@@ -482,7 +486,9 @@ class Grid
     }
 
     /**
-     * @param bool $disable
+     * Disable the per-page selector.
+     * 
+     * @param bool $disable Whether to disable the per-page selector
      *
      * @return $this
      */
@@ -494,7 +500,7 @@ class Grid
     /**
      * Disable row selector.
      *
-     * @return Grid|mixed
+     * @return Grid|mixed The grid instance
      */
     public function disableRowSelector(bool $disable = true)
     {
@@ -540,7 +546,9 @@ class Grid
     }
 
     /**
-     * @return array|Collection|mixed
+     * Apply the query to the grid.
+     * 
+     * @return array|Collection|mixed The query result
      */
     public function applyQuery()
     {
@@ -600,8 +608,8 @@ class Grid
     /**
      * Build the grid rows.
      *
-     * @param array      $data
-     * @param Collection $collection
+     * @param array      $data The data to build the rows for
+     * @param Collection $collection The collection to build the rows for
      *
      * @return void
      */
@@ -619,7 +627,7 @@ class Grid
     /**
      * Set grid row callback function.
      *
-     * @param Closure $callable
+     * @param Closure $callable The callback to set the rows for
      *
      * @return Collection|null
      */
@@ -635,7 +643,7 @@ class Grid
     /**
      * Get create url.
      *
-     * @return string
+     * @return string The create url
      */
     public function getCreateUrl()
     {
@@ -655,7 +663,7 @@ class Grid
     /**
      * Alias for method `disableCreateButton`.
      *
-     * @return $this
+     * @return $this The grid instance
      *
      * @deprecated
      */
@@ -717,7 +725,7 @@ class Grid
     /**
      * Get current resource url.
      *
-     * @param string $path
+     * @param string $path The path to get the resource url for
      *
      * @return string
      */
@@ -739,8 +747,8 @@ class Grid
     /**
      * Handle get mutator column for grid.
      *
-     * @param string $method
-     * @param string $label
+     * @param string $method The method to handle the get mutator column for
+     * @param string $label The label to handle the get mutator column for
      *
      * @return bool|Column
      */
@@ -756,8 +764,8 @@ class Grid
     /**
      * Handle relation column for grid.
      *
-     * @param string $method
-     * @param string $label
+     * @param string $method The method to handle the relation column for
+     * @param string $label The label to handle the relation column for
      *
      * @return bool|Column
      */
@@ -800,8 +808,8 @@ class Grid
     /**
      * Dynamically add columns to the grid view.
      *
-     * @param $method
-     * @param $arguments
+     * @param $method The method to call
+     * @param $arguments The arguments to pass to the method
      *
      * @return Column
      */
@@ -827,7 +835,7 @@ class Grid
     /**
      * Add variables to grid view.
      *
-     * @param array $variables
+     * @param array $variables The variables to add to the grid
      *
      * @return $this
      */
@@ -853,8 +861,8 @@ class Grid
     /**
      * Set a view to render.
      *
-     * @param string $view
-     * @param array  $variables
+     * @param string $view The view to set
+     * @param array  $variables The variables to add to the view
      */
     public function setView($view, $variables = [])
     {
@@ -868,7 +876,7 @@ class Grid
     /**
      * Set grid title.
      *
-     * @param string $title
+     * @param string $title The title to set
      *
      * @return $this
      */
@@ -882,7 +890,7 @@ class Grid
     /**
      * Set relation for grid.
      *
-     * @param Relations\Relation $relation
+     * @param Relations\Relation $relation The relation to set
      *
      * @return $this
      */
@@ -896,7 +904,7 @@ class Grid
     /**
      * Set resource path for grid.
      *
-     * @param string $path
+     * @param string $path The path to set
      *
      * @return $this
      */
@@ -910,7 +918,7 @@ class Grid
     /**
      * Set rendering callback.
      *
-     * @param callable $callback
+     * @param callable $callback The callback to set the rendering for
      *
      * @return $this
      */
@@ -936,7 +944,7 @@ class Grid
     /**
      * Get the string contents of the grid view.
      *
-     * @return string
+     * @return string The string contents of the grid view
      */
     public function render()
     {

@@ -41,8 +41,11 @@ class Form implements Renderable
     use HandleCascadeFields;
     use HasScreenPanels;
     use ShouldSnakeAttributes;
+
     /**
      * Remove flag in `has many` form.
+     * 
+     * @var string
      */
     public const REMOVE_FLAG_NAME = '_remove_';
 
@@ -54,11 +57,15 @@ class Form implements Renderable
     public $model;
 
     /**
+     * The validator object.
+     * 
      * @var \Illuminate\Validation\Validator
      */
     public $validator;
 
     /**
+     * The builder object.
+     * 
      * @var Builder
      */
     public $builder;
@@ -99,6 +106,8 @@ class Form implements Renderable
     protected $inputs = [];
 
     /**
+     * The layout object.
+     * 
      * @var Layout
      */
     protected $layout;
@@ -118,6 +127,8 @@ class Form implements Renderable
     protected static $collectedAssets = [];
 
     /**
+     * The tab object.
+     * 
      * @var Form\Tab
      */
     protected $tab = null;
@@ -130,17 +141,24 @@ class Form implements Renderable
     public $rows = [];
 
     /**
+     * Whether the model is soft deletes.
+     * 
      * @var bool
      */
     protected $isSoftDeletes = false;
 
+    /**
+     * Whether the footer is fixed.
+     * 
+     * @var bool
+     */
     public $fixedFooter = true;
 
     /**
      * Create a new form instance.
      *
-     * @param $model
-     * @param \Closure $callback
+     * @param $model The model to build the form for
+     * @param \Closure $callback The callback to build the form
      */
     public function __construct($model, ?Closure $callback = null)
     {
@@ -161,7 +179,9 @@ class Form implements Renderable
     }
 
     /**
-     * @param Field $field
+     * Add a field to the form.
+     * 
+     * @param Field $field The field to add
      *
      * @return $this
      */
@@ -183,6 +203,8 @@ class Form implements Renderable
     }
 
     /**
+     * Get the model of the form.
+     * 
      * @return Model
      */
     public function model(): Model
@@ -191,6 +213,8 @@ class Form implements Renderable
     }
 
     /**
+     * Get the builder of the form.
+     * 
      * @return Builder
      */
     public function builder(): Builder
@@ -199,6 +223,8 @@ class Form implements Renderable
     }
 
     /**
+     * Get the fields of the form.
+     * 
      * @return \Illuminate\Support\Collection
      */
     public function fields()
@@ -209,7 +235,7 @@ class Form implements Renderable
     /**
      * Generate a edit form.
      *
-     * @param $id
+     * @param $id The ID of the record to edit
      *
      * @return $this
      */
@@ -226,9 +252,9 @@ class Form implements Renderable
     /**
      * Use tab to split form.
      *
-     * @param string  $title
-     * @param Closure $content
-     * @param bool    $active
+     * @param string  $title The title of the tab
+     * @param Closure $content The content of the tab
+     * @param bool    $active Whether the tab is active
      *
      * @return $this
      */
@@ -242,7 +268,7 @@ class Form implements Renderable
     /**
      * Get Tab instance.
      *
-     * @return Tab
+     * @return Tab The tab instance
      */
     public function getTab()
     {
@@ -252,7 +278,7 @@ class Form implements Renderable
     /**
      * Set Tab instance.
      *
-     * @return Tab
+     * @return Tab The tab instance
      */
     public function setTab(): Tab
     {
@@ -266,7 +292,7 @@ class Form implements Renderable
     /**
      * Destroy data entity and remove files.
      *
-     * @param $id
+     * @param $id The ID of the record to destroy
      *
      * @return mixed
      */
@@ -318,8 +344,8 @@ class Form implements Renderable
     /**
      * Remove files in record.
      *
-     * @param Model $model
-     * @param bool  $forceDelete
+     * @param Model $model The model to delete files for
+     * @param bool  $forceDelete Whether to force delete
      */
     protected function deleteFiles(Model $model, $forceDelete = false)
     {
@@ -385,7 +411,7 @@ class Form implements Renderable
      * Either use a modifier on the model or its gets automaticly encoded as json.
      * Prabably fixed in Laravel 8.
      *
-     * @param string $column
+     * @param string $column The column to fix
      */
     public function fixColumnArrayValue($column)
     {
@@ -395,7 +421,9 @@ class Form implements Renderable
     }
 
     /**
-     * @param MessageBag $message
+     * Response validation errors.
+     * 
+     * @param MessageBag $message The message bag
      *
      * @return $this|\Illuminate\Http\JsonResponse
      */
@@ -415,7 +443,7 @@ class Form implements Renderable
     /**
      * Get ajax response.
      *
-     * @param string $message
+     * @param string $message The message to respond with
      *
      * @return bool|\Illuminate\Http\JsonResponse
      */
@@ -436,6 +464,8 @@ class Form implements Renderable
     }
 
     /**
+     * Apply field display.
+     * 
      * @return array
      */
     protected function applayFieldDisplay()
@@ -471,7 +501,7 @@ class Form implements Renderable
     /**
      * Prepare input data for insert or update.
      *
-     * @param array $data
+     * @param array $data The data to prepare
      *
      * @return mixed
      */
@@ -495,7 +525,7 @@ class Form implements Renderable
     /**
      * Remove ignored fields from input.
      *
-     * @param array $input
+     * @param array $input The input to remove ignored fields from
      *
      * @return array
      */
@@ -509,7 +539,7 @@ class Form implements Renderable
     /**
      * Get inputs for relations.
      *
-     * @param array $inputs
+     * @param array $inputs The inputs to get relation inputs from
      *
      * @return array
      */
@@ -536,8 +566,8 @@ class Form implements Renderable
     /**
      * Handle update.
      *
-     * @param int  $id
-     * @param null $data
+     * @param int  $id The ID of the record to update
+     * @param null $data The data to update
      *
      * @return bool|\Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse|\Illuminate\Http\Response|mixed|null|Response
      */
@@ -615,7 +645,7 @@ class Form implements Renderable
     /**
      * Get RedirectResponse after update.
      *
-     * @param mixed $key
+     * @param mixed $key The key of the record to redirect after update
      *
      * @return \Illuminate\Http\RedirectResponse
      */
@@ -629,8 +659,8 @@ class Form implements Renderable
     /**
      * Get RedirectResponse after data saving.
      *
-     * @param string $resourcesPath
-     * @param string $key
+     * @param string $resourcesPath The resources path
+     * @param string $key The key of the record to redirect after saving
      *
      * @return \Illuminate\Http\RedirectResponse|\Illuminate\Routing\Redirector
      */
@@ -663,7 +693,7 @@ class Form implements Renderable
     /**
      * Check if request is from editable.
      *
-     * @param array $input
+     * @param array $input The input to check if is editable
      *
      * @return bool
      */
@@ -675,8 +705,8 @@ class Form implements Renderable
     /**
      * Handle updates for single column.
      *
-     * @param int   $id
-     * @param array $data
+     * @param int   $id The ID of the record to handle column updates for
+     * @param array $data The data to handle column updates for
      *
      * @return array|\Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response|Response
      */
@@ -697,7 +727,7 @@ class Form implements Renderable
     /**
      * Handle editable update.
      *
-     * @param array $input
+     * @param array $input The input to handle editable update for
      *
      * @return array
      */
@@ -717,8 +747,8 @@ class Form implements Renderable
     /**
      * Handle orderable update.
      *
-     * @param int   $id
-     * @param array $input
+     * @param int   $id The ID of the record to handle orderable update for
+     * @param array $input The input to handle orderable update for
      *
      * @return bool
      */
@@ -740,7 +770,7 @@ class Form implements Renderable
     /**
      * Update relation data.
      *
-     * @param array $relationsData
+     * @param array $relationsData The relations data to update
      *
      * @return void
      */
@@ -840,7 +870,7 @@ class Form implements Renderable
     /**
      * Prepare input data for update.
      *
-     * @param array $updates
+     * @param array $updates The updates to prepare
      * @param bool  $oneToOneRelation If column is one-to-one relation.
      *
      * @return array
@@ -877,8 +907,10 @@ class Form implements Renderable
     }
 
     /**
-     * @param string|array $columns
-     * @param bool         $containsDot
+     * Check if the column is invalid.
+     * 
+     * @param string|array $columns The columns to check
+     * @param bool         $containsDot Whether the column contains a dot
      *
      * @return bool
      */
@@ -897,7 +929,7 @@ class Form implements Renderable
     /**
      * Prepare input data for insert.
      *
-     * @param $inserts
+     * @param $inserts The inserts to prepare
      *
      * @return array
      */
@@ -929,7 +961,7 @@ class Form implements Renderable
     /**
      * Is input data is has-one relation.
      *
-     * @param array $inserts
+     * @param array $inserts The inserts to check if is has-one relation
      *
      * @return bool
      */
@@ -951,7 +983,7 @@ class Form implements Renderable
     /**
      * Ignore fields to save.
      *
-     * @param string|array $fields
+     * @param string|array $fields The fields to ignore
      *
      * @return $this
      */
@@ -963,8 +995,10 @@ class Form implements Renderable
     }
 
     /**
-     * @param array        $data
-     * @param string|array $columns
+     * Get data by column.
+     * 
+     * @param array        $data The data to get
+     * @param string|array $columns The columns to get data from
      *
      * @return array|mixed
      */
@@ -993,7 +1027,7 @@ class Form implements Renderable
     /**
      * Find field object by column.
      *
-     * @param $column
+     * @param $column The column to get field by
      *
      * @return mixed
      */
@@ -1027,7 +1061,7 @@ class Form implements Renderable
     /**
      * Set all fields value in form.
      *
-     * @param $id
+     * @param $id The ID of the record to set field value for
      *
      * @return void
      */
@@ -1057,8 +1091,8 @@ class Form implements Renderable
     /**
      * Add a fieldset to form.
      *
-     * @param string  $title
-     * @param Closure $setCallback
+     * @param string  $title The title of the fieldset
+     * @param Closure $setCallback The callback to set the fieldset
      *
      * @return Field\Fieldset
      */
@@ -1078,7 +1112,7 @@ class Form implements Renderable
     /**
      * Get validation messages.
      *
-     * @param array $input
+     * @param array $input The input to get validation messages from
      *
      * @return MessageBag|bool
      */
@@ -1104,7 +1138,7 @@ class Form implements Renderable
     /**
      * Merge validation messages from input validators.
      *
-     * @param \Illuminate\Validation\Validator[] $validators
+     * @param \Illuminate\Validation\Validator[] $validators The validators to merge
      *
      * @return MessageBag
      */
@@ -1158,7 +1192,7 @@ class Form implements Renderable
     /**
      * Set action for form.
      *
-     * @param string $action
+     * @param string $action The action to set
      *
      * @return $this
      */
@@ -1172,8 +1206,8 @@ class Form implements Renderable
     /**
      * Set field and label width in current form.
      *
-     * @param int $fieldWidth
-     * @param int $labelWidth
+     * @param int $fieldWidth The width of the field
+     * @param int $labelWidth The width of the label
      *
      * @return $this
      */
@@ -1192,7 +1226,7 @@ class Form implements Renderable
     /**
      * Set view for form.
      *
-     * @param string $view
+     * @param string $view The view to set
      *
      * @return $this
      */
@@ -1206,7 +1240,7 @@ class Form implements Renderable
     /**
      * Set title for form.
      *
-     * @param string $title
+     * @param string $title The title to set
      *
      * @return $this
      */
@@ -1220,8 +1254,8 @@ class Form implements Renderable
     /**
      * Set a submit confirm.
      *
-     * @param string $message
-     * @param string $on
+     * @param string $message The message to set
+     * @param string $on The action to set
      *
      * @return $this
      */
@@ -1247,7 +1281,7 @@ class Form implements Renderable
     /**
      * Add a row in form.
      *
-     * @param Closure $callback
+     * @param Closure $callback The callback to set the row
      *
      * @return $this
      */
@@ -1261,7 +1295,7 @@ class Form implements Renderable
     /**
      * Tools setting for form.
      *
-     * @param Closure $callback
+     * @param Closure $callback The callback to set the tools
      */
     public function tools(Closure $callback)
     {
@@ -1269,7 +1303,7 @@ class Form implements Renderable
     }
 
     /**
-     * @param Closure|null $callback
+     * @param Closure|null $callback The callback to set the header
      *
      * @return Form\Tools
      */
@@ -1305,7 +1339,7 @@ class Form implements Renderable
     /**
      * Disable form submit.
      *
-     * @param bool $disable
+     * @param bool $disable Whether to disable the submit
      *
      * @return $this
      *
@@ -1321,7 +1355,7 @@ class Form implements Renderable
     /**
      * Disable form reset.
      *
-     * @param bool $disable
+     * @param bool $disable Whether to disable the reset
      *
      * @return $this
      *
@@ -1337,7 +1371,7 @@ class Form implements Renderable
     /**
      * Disable View Checkbox on footer.
      *
-     * @param bool $disable
+     * @param bool $disable Whether to disable the view check
      *
      * @return $this
      */
@@ -1351,7 +1385,7 @@ class Form implements Renderable
     /**
      * Disable Editing Checkbox on footer.
      *
-     * @param bool $disable
+     * @param bool $disable Whether to disable the editing check
      *
      * @return $this
      */
@@ -1365,7 +1399,7 @@ class Form implements Renderable
     /**
      * Disable Creating Checkbox on footer.
      *
-     * @param bool $disable
+     * @param bool $disable Whether to disable the creating check
      *
      * @return $this
      */
@@ -1379,7 +1413,7 @@ class Form implements Renderable
     /**
      * Footer setting for form.
      *
-     * @param Closure $callback
+     * @param Closure $callback The callback to set the footer
      *
      * @return \LaveroAdmin\Admin\Form\Footer
      */
@@ -1395,7 +1429,7 @@ class Form implements Renderable
     /**
      * Get current resource route url.
      *
-     * @param int $slice
+     * @param int $slice The slice to get the resource route url
      *
      * @return string
      */
@@ -1427,8 +1461,8 @@ class Form implements Renderable
     /**
      * Get or set input data.
      *
-     * @param string $key
-     * @param null   $value
+     * @param string $key The key to get or set input data
+     * @param null   $value The value to set
      *
      * @return array|mixed
      */
@@ -1444,8 +1478,8 @@ class Form implements Renderable
     /**
      * Add a new layout column.
      *
-     * @param int      $width
-     * @param \Closure $closure
+     * @param int      $width The width of the column
+     * @param \Closure $closure The closure to add the column
      *
      * @return $this
      */
@@ -1469,7 +1503,7 @@ class Form implements Renderable
     /**
      * Getter.
      *
-     * @param string $name
+     * @param string $name The name to get
      *
      * @return array|mixed
      */
@@ -1481,8 +1515,8 @@ class Form implements Renderable
     /**
      * Setter.
      *
-     * @param string $name
-     * @param mixed  $value
+     * @param string $name The name to set
+     * @param mixed  $value The value to set
      *
      * @return array
      */
@@ -1494,7 +1528,7 @@ class Form implements Renderable
     /**
      * __isset.
      *
-     * @param string $name
+     * @param string $name The name to check
      *
      * @return bool
      */
@@ -1506,8 +1540,8 @@ class Form implements Renderable
     /**
      * Generate a Field object and add to form builder if Field exists.
      *
-     * @param string $method
-     * @param array  $arguments
+     * @param string $method The method to call
+     * @param array  $arguments The arguments to pass to the method
      *
      * @return Field
      */
@@ -1529,7 +1563,9 @@ class Form implements Renderable
     }
 
     /**
-     * @return Layout
+     * Get the layout of the form.
+     * 
+     * @return Layout The layout of the form
      */
     public function getLayout(): Layout
     {

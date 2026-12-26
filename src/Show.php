@@ -63,7 +63,9 @@ class Show implements Renderable
     protected $relations;
 
     /**
-     * @var Panel
+     * The panel instance.
+     *
+     * @var Panel The panel instance
      */
     protected $panel;
 
@@ -75,15 +77,17 @@ class Show implements Renderable
     public static $extendedFields = [];
 
     /**
-     * @var \Closure
+     * The initialization callback.
+     *
+     * @var \Closure The initialization callback
      */
     protected static $initCallback;
 
     /**
      * Show constructor.
      *
-     * @param Model $model
-     * @param mixed $builder
+     * @param Model $model The model to show
+     * @param mixed $builder The builder to build the show for
      */
     public function __construct($model, $builder = null)
     {
@@ -101,7 +105,7 @@ class Show implements Renderable
     /**
      * Initialize with user pre-defined default disables, etc.
      *
-     * @param \Closure $callback
+     * @param \Closure $callback The callback to initialize the show with
      */
     public static function init(?\Closure $callback = null)
     {
@@ -111,8 +115,8 @@ class Show implements Renderable
     /**
      * Register custom field.
      *
-     * @param string $abstract
-     * @param string $class
+     * @param string $abstract The abstract to extend
+     * @param string $class The class to extend
      *
      * @return void
      */
@@ -151,8 +155,8 @@ class Show implements Renderable
     /**
      * Add a model field to show.
      *
-     * @param string $name
-     * @param string $label
+     * @param string $name The name of the field to add
+     * @param string $label The label of the field to add
      *
      * @return Field
      */
@@ -164,7 +168,7 @@ class Show implements Renderable
     /**
      * Add multiple fields.
      *
-     * @param array $fields
+     * @param array $fields The fields to add
      *
      * @return $this
      */
@@ -196,9 +200,9 @@ class Show implements Renderable
     /**
      * Add a relation to show.
      *
-     * @param string          $name
-     * @param string|\Closure $label
-     * @param null|\Closure   $builder
+     * @param string          $name The name of the relation to add
+     * @param string|\Closure $label The label of the relation to add
+     * @param null|\Closure   $builder The builder to build the relation for
      *
      * @return Relation
      */
@@ -215,8 +219,8 @@ class Show implements Renderable
     /**
      * Add a model field to show.
      *
-     * @param string $name
-     * @param string $label
+     * @param string $name The name of the field to add
+     * @param string $label The label of the field to add
      *
      * @return Field
      */
@@ -236,9 +240,9 @@ class Show implements Renderable
     /**
      * Add a relation panel to show.
      *
-     * @param string   $name
-     * @param \Closure $builder
-     * @param string   $label
+     * @param string   $name The name of the relation to add
+     * @param \Closure $builder The builder to build the relation for
+     * @param string   $label The label of the relation to add
      *
      * @return Relation
      */
@@ -258,7 +262,7 @@ class Show implements Renderable
     /**
      * Overwrite existing field.
      *
-     * @param string $name
+     * @param string $name The name of the field to overwrite
      */
     protected function overwriteExistingField($name)
     {
@@ -276,7 +280,7 @@ class Show implements Renderable
     /**
      * Overwrite existing relation.
      *
-     * @param string $name
+     * @param string $name The name of the relation to overwrite
      */
     protected function overwriteExistingRelation($name)
     {
@@ -302,7 +306,7 @@ class Show implements Renderable
     /**
      * Set resource path.
      *
-     * @param string $resource
+     * @param string $resource The resource path to set
      *
      * @return $this
      */
@@ -335,8 +339,8 @@ class Show implements Renderable
     /**
      * Set field and label width in fields.
      *
-     * @param int $fieldWidth
-     * @param int $labelWidth
+     * @param int $fieldWidth The width of the field
+     * @param int $labelWidth The width of the label
      *
      * @return $this
      */
@@ -352,7 +356,7 @@ class Show implements Renderable
     /**
      * Set the model instance.
      *
-     * @param Model $model
+     * @param Model $model The model to set
      *
      * @return $this
      */
@@ -376,8 +380,8 @@ class Show implements Renderable
     /**
      * Add field and relation dynamically.
      *
-     * @param string $method
-     * @param array  $arguments
+     * @param string $method The method to call
+     * @param array  $arguments The arguments to pass to the method
      *
      * @return bool|mixed
      */
@@ -399,8 +403,8 @@ class Show implements Renderable
     /**
      * Handle the get mutator field.
      *
-     * @param string $method
-     * @param string $label
+     * @param string $method The method to handle the get mutator field for
+     * @param string $label The label to handle the get mutator field for
      *
      * @return bool|Field
      */
@@ -420,8 +424,8 @@ class Show implements Renderable
     /**
      * Handle relation field.
      *
-     * @param string $method
-     * @param array  $arguments
+     * @param string $method The method to handle the relation field for
+     * @param array  $arguments The arguments to pass to the method
      *
      * @return $this|bool|Relation|Field
      */
@@ -478,8 +482,10 @@ class Show implements Renderable
     }
 
     /**
-     * @param string $relation
-     * @param string $label
+     * Show the relation as a field.
+     *
+     * @param string $relation The relation to handle the relation field for
+     * @param string $label The label to handle the relation field for
      *
      * @return Field
      */
@@ -491,8 +497,8 @@ class Show implements Renderable
     /**
      * Handle model field.
      *
-     * @param string $method
-     * @param string $label
+     * @param string $method The method to handle the model field for
+     * @param string $label The label to handle the model field for
      *
      * @return bool|Field
      */
