@@ -150,12 +150,47 @@ class Panel implements Renderable
     }
 
     /**
+     * Register a panel to render at the top of the show card.
+     *
+     * @param string|\Closure|\Illuminate\Contracts\Support\Renderable|\Illuminate\Contracts\Support\Htmlable $content
+     * @param array<string, mixed>                                                                              $options
+     *
+     * @return $this
+     */
+    public function topPanel($content, array $options = [])
+    {
+        $this->parent->topPanel($content, $options);
+
+        return $this;
+    }
+
+    /**
+     * Register a panel to render at the bottom of the show card.
+     *
+     * @param string|\Closure|\Illuminate\Contracts\Support\Renderable|\Illuminate\Contracts\Support\Htmlable $content
+     * @param array<string, mixed>                                                                              $options
+     *
+     * @return $this
+     */
+    public function bottomPanel($content, array $options = [])
+    {
+        $this->parent->bottomPanel($content, $options);
+
+        return $this;
+    }
+
+    /**
      * Render this panel.
      *
      * @return string
      */
     public function render()
     {
-        return view($this->view, $this->data)->render();
+        $data = array_merge($this->data, [
+            'topPanels'    => $this->parent->renderTopPanels(),
+            'bottomPanels' => $this->parent->renderBottomPanels(),
+        ]);
+
+        return view($this->view, $data)->render();
     }
 }

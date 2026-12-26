@@ -23,4 +23,5 @@
         @endif
     </div>
     {!! $grid->renderFilter() !!}
+    {!! $grid->renderTopPanels() !!}
     {!! $grid->renderHeader() !!}

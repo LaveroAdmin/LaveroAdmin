@@ -10,6 +10,8 @@
     <!-- form start -->
     {!! $form->open() !!}
 
+    {!! $form->renderTopPanels() !!}
+
     <div class="card-body p-0">
 
         @if(!$tabObj->isEmpty())
@@ -35,6 +37,8 @@
 
     </div>
     <!-- /.box-body -->
+
+    {!! $form->renderBottomPanels() !!}
 
     {!! $form->renderFooter() !!}
 

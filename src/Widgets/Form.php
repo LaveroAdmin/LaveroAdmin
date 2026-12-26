@@ -14,6 +14,7 @@ use LaveroAdmin\Admin\Form as BaseForm;
 use LaveroAdmin\Admin\Form\Concerns\HasFormAttributes;
 use LaveroAdmin\Admin\Form\Field;
 use LaveroAdmin\Admin\Layout\Content;
+use LaveroAdmin\Admin\Traits\HasScreenPanels;
 
 /**
  * Class Form.
@@ -69,6 +70,7 @@ class Form implements Renderable
 {
     use BaseForm\Concerns\HandleCascadeFields;
     use HasFormAttributes;
+    use HasScreenPanels;
 
     /**
      * The title of form.
@@ -306,12 +308,14 @@ class Form implements Renderable
         $this->fields()->each->fill($this->data());
 
         return [
-            'title'      => $this->title,
-            'fields'     => $this->fields,
-            'attributes' => $this->formatAttribute(),
-            'method'     => $this->attributes['method'],
-            'buttons'    => $this->buttons,
-            'width'      => $this->width,
+            'title'        => $this->title,
+            'fields'       => $this->fields,
+            'attributes'   => $this->formatAttribute(),
+            'method'       => $this->attributes['method'],
+            'buttons'      => $this->buttons,
+            'width'        => $this->width,
+            'topPanels'    => $this->renderTopPanels(),
+            'bottomPanels' => $this->renderBottomPanels(),
         ];
     }
 

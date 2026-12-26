@@ -605,6 +605,46 @@ JS;
         return $this->footer->render();
     }
 
+    /**
+     * Determine whether any top panels are registered on the form.
+     *
+     * @return bool
+     */
+    public function hasTopPanels(): bool
+    {
+        return $this->form ? $this->form->hasTopPanels() : false;
+    }
+
+    /**
+     * Determine whether any bottom panels are registered on the form.
+     *
+     * @return bool
+     */
+    public function hasBottomPanels(): bool
+    {
+        return $this->form ? $this->form->hasBottomPanels() : false;
+    }
+
+    /**
+     * Render all registered top panels.
+     *
+     * @return string
+     */
+    public function renderTopPanels(): string
+    {
+        return $this->form ? $this->form->renderTopPanels() : '';
+    }
+
+    /**
+     * Render all registered bottom panels.
+     *
+     * @return string
+     */
+    public function renderBottomPanels(): string
+    {
+        return $this->form ? $this->form->renderBottomPanels() : '';
+    }
+
     protected function addCascadeScript()
     {
         $script = <<<JS

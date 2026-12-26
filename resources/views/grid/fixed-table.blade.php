@@ -98,6 +98,8 @@
         </div>
     </div>
 
+    {!! $grid->renderBottomPanels() !!}
+
     {!! $grid->renderFooter() !!}
 
     <div class="card-footer clearfix">

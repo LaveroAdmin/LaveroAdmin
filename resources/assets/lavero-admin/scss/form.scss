@@ -25,12 +25,6 @@
         border-top-left-radius: 0.3rem;
         border-top-right-radius: 0.3rem;
 
-        .no-border-radius{
-            border-radius: 0;
-            border-top-left-radius: 0px;
-            border-top-right-radius: 0px;
-        }
-
         .text-red {
             color: $red;
         }
@@ -39,14 +33,16 @@
             display: none;
         }
     }
-}
-.form .nav-tabs-custom {
-    margin-top: -1rem;
+
+    &.no-border-radius > .nav-tabs {
+        border-top-left-radius: 0;
+        border-top-right-radius: 0;
+    }
 }
 
 .form{
     .tab-content {
-        padding: 2rem 0 0.25rem 0;
+        padding: 1.5rem 0 1.25rem 0;
     }
 }
 
@@ -209,8 +205,11 @@ body .choices {
 /*-------------------------------------------------------*/
 
 .form {
-    padding-top: 1rem;
-    padding-bottom: 1rem;
+    > .card-body > .fields-group {
+        padding-top: 1.25rem;
+        padding-bottom: 0.75rem;
+        margin-bottom: 0;
+    }
 
     .form-switch {
         font-size: 1.2rem;
@@ -498,15 +497,13 @@ body .choices {
         }
     }
 
-    form .card-footer{
-        margin-bottom:-1rem;
-    }
-
     .card-footer{
         padding:1rem;
     }
 
-    .card-footer,.tab-pane{
-        border-bottom-left-radius: 0.3rem;
-        border-bottom-right-radius: 0.3rem;
+    .form-footer:not(.fixed-bottom),
+    .card-footer,
+    .tab-pane{
+        border-bottom-left-radius: var(--bs-card-inner-border-radius, 9px);
+        border-bottom-right-radius: var(--bs-card-inner-border-radius, 9px);
     }

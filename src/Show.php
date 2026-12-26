@@ -19,10 +19,12 @@ use LaveroAdmin\Admin\Show\Divider;
 use LaveroAdmin\Admin\Show\Field;
 use LaveroAdmin\Admin\Show\Panel;
 use LaveroAdmin\Admin\Show\Relation;
+use LaveroAdmin\Admin\Traits\HasScreenPanels;
 use LaveroAdmin\Admin\Traits\ShouldSnakeAttributes;
 
 class Show implements Renderable
 {
+    use HasScreenPanels;
     use ShouldSnakeAttributes;
 
     /**

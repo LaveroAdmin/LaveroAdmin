@@ -1,0 +1,141 @@
+/*-------------------------------------------------------*/
+/* Unified Screen Panels (Form, Widgets\Form, Grid, Show) */
+/*-------------------------------------------------------*/
+
+.lavero-screen-panels {
+    display: block;
+    width: 100%;
+}
+
+.lavero-screen-panel {
+    padding: 0.75rem 1.15rem;
+    background: #f8fafc;
+    color: var(--text-color, #1e293b);
+    font-size: 0.875rem;
+    line-height: 1.45;
+}
+
+.lavero-screen-panel--white,
+.lavero-screen-panel--plain {
+    background: var(--card-bg, #ffffff);
+}
+
+.lavero-screen-panel--muted {
+    background: #f1f5f9;
+    color: var(--text-muted, #475569);
+}
+
+.lavero-screen-panel--info {
+    background: #f0f9ff;
+    color: #075985;
+}
+
+.lavero-screen-panel--success {
+    background: #f0fdf4;
+    color: #166534;
+}
+
+.lavero-screen-panel--warning {
+    background: #fffbeb;
+    color: #92400e;
+}
+
+.lavero-screen-panel--danger {
+    background: #fef2f2;
+    color: #991b1b;
+}
+
+.lavero-screen-panel--flush {
+    padding: 0;
+    background: transparent;
+}
+
+/* Borders */
+.lavero-screen-panels--top > .lavero-screen-panel {
+    border-bottom: 1px solid var(--border-color, #e2e8f0);
+}
+
+.lavero-screen-panels--top > .lavero-screen-panel--info {
+    border-bottom-color: #bae6fd;
+}
+
+.lavero-screen-panels--top > .lavero-screen-panel--success {
+    border-bottom-color: #bbf7d0;
+}
+
+.lavero-screen-panels--top > .lavero-screen-panel--warning {
+    border-bottom-color: #fde68a;
+}
+
+.lavero-screen-panels--top > .lavero-screen-panel--danger {
+    border-bottom-color: #fecaca;
+}
+
+.lavero-screen-panels--bottom > .lavero-screen-panel {
+    border-top: 1px solid var(--border-color, #e2e8f0);
+}
+
+.lavero-screen-panels--bottom > .lavero-screen-panel--info {
+    border-top-color: #bae6fd;
+}
+
+.lavero-screen-panels--bottom > .lavero-screen-panel--success {
+    border-top-color: #bbf7d0;
+}
+
+.lavero-screen-panels--bottom > .lavero-screen-panel--warning {
+    border-top-color: #fde68a;
+}
+
+.lavero-screen-panels--bottom > .lavero-screen-panel--danger {
+    border-top-color: #fecaca;
+}
+
+/* Grid integration: add top divider when preceded by borderless toolbar or filter box */
+.grid-toolbar-header + .lavero-screen-panels--top > .lavero-screen-panel:first-child,
+.filter-box + .lavero-screen-panels--top > .lavero-screen-panel:first-child {
+    border-top: 1px solid var(--border-color, #e2e8f0);
+}
+
+/* Tabs integration directly below top panels */
+.lavero-screen-panels--top + .card-body > .nav-tabs-custom > .nav-tabs {
+    padding-top: 10px;
+    background: var(--card-bg, #ffffff);
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+
+/* Corner radius preservation (never use overflow: hidden so dropdowns aren't clipped) */
+.card > .lavero-screen-panels--top:first-child > .lavero-screen-panel:first-child,
+.card > .lavero-screen-panels--top:first-child > .lavero-screen-panel--flush:first-child > :first-child {
+    border-top-left-radius: var(--bs-card-inner-border-radius, 9px);
+    border-top-right-radius: var(--bs-card-inner-border-radius, 9px);
+}
+
+.card > .lavero-screen-panels--bottom:last-child > .lavero-screen-panel:last-child,
+.card > form:last-child > .lavero-screen-panels--bottom:last-child > .lavero-screen-panel:last-child,
+.card > form:last-child > .lavero-screen-panels--bottom:has(+ .form-footer.fixed-bottom) > .lavero-screen-panel:last-child {
+    border-bottom-left-radius: var(--bs-card-inner-border-radius, 9px);
+    border-bottom-right-radius: var(--bs-card-inner-border-radius, 9px);
+}
+
+/* Box-wrapped Widgets\Form flush bleed */
+.card > .card-body > form.card > .lavero-screen-panels--top {
+    margin: -1rem -1rem 1rem -1rem;
+    width: auto;
+}
+
+.card > .card-body > form.card > .lavero-screen-panels--bottom {
+    margin: 1rem -1rem -1rem -1rem;
+    width: auto;
+}
+
+.card > .card-body > form.card > .lavero-screen-panels--bottom:has(+ .card-footer) {
+    margin-bottom: 0;
+}
+
+@media (max-width: 767.98px) {
+    .lavero-screen-panel:not(.lavero-screen-panel--flush) {
+        padding: 0.65rem 0.75rem;
+    }
+}

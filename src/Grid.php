@@ -15,6 +15,7 @@ use LaveroAdmin\Admin\Grid\Displayers;
 use LaveroAdmin\Admin\Grid\Model;
 use LaveroAdmin\Admin\Grid\Row;
 use LaveroAdmin\Admin\Grid\Tools;
+use LaveroAdmin\Admin\Traits\HasScreenPanels;
 use LaveroAdmin\Admin\Traits\ShouldSnakeAttributes;
 
 class Grid
@@ -34,6 +35,7 @@ class Grid
         Concerns\CanFixColumns,
         Concerns\CanExportGrid,
         Concerns\CanDoubleClick,
+        HasScreenPanels,
         ShouldSnakeAttributes,
         Macroable {
             __call as macroCall;

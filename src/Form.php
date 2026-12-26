@@ -25,6 +25,7 @@ use LaveroAdmin\Admin\Form\Layout\Layout;
 use LaveroAdmin\Admin\Form\Row;
 use LaveroAdmin\Admin\Form\Tab;
 use LaveroAdmin\Admin\Grid\Tools\BatchEdit;
+use LaveroAdmin\Admin\Traits\HasScreenPanels;
 use LaveroAdmin\Admin\Traits\ShouldSnakeAttributes;
 use Spatie\EloquentSortable\Sortable;
 use Symfony\Component\HttpFoundation\Response;
@@ -38,6 +39,7 @@ class Form implements Renderable
     use HasFields;
     use HasFormAttributes;
     use HandleCascadeFields;
+    use HasScreenPanels;
     use ShouldSnakeAttributes;
     /**
      * Remove flag in `has many` form.

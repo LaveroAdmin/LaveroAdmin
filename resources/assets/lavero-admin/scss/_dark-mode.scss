@@ -405,6 +405,98 @@
         }
     }
 
+    .nav-tabs-custom > .nav-tabs {
+        background: rgba(255, 255, 255, 0.02);
+    }
+
+    .tab-pane {
+        background: var(--card-bg);
+    }
+
+    .lavero-screen-panels--top + .card-body > .nav-tabs-custom > .nav-tabs {
+        background: var(--card-bg);
+    }
+
+    /* Unified Screen Panels */
+    .lavero-screen-panel {
+        background: #0d1320;
+        color: var(--text-color);
+    }
+
+    .lavero-screen-panel--white,
+    .lavero-screen-panel--plain {
+        background: var(--card-bg);
+    }
+
+    .lavero-screen-panel--muted {
+        background: rgba(255, 255, 255, 0.03);
+        color: var(--text-muted);
+    }
+
+    .lavero-screen-panel--info {
+        background: rgba(14, 165, 233, 0.1);
+        color: #7dd3fc;
+    }
+
+    .lavero-screen-panel--success {
+        background: rgba(16, 185, 129, 0.1);
+        color: #6ee7b7;
+    }
+
+    .lavero-screen-panel--warning {
+        background: rgba(245, 158, 11, 0.1);
+        color: #fcd34d;
+    }
+
+    .lavero-screen-panel--danger {
+        background: rgba(239, 68, 68, 0.1);
+        color: #fca5a5;
+    }
+
+    .lavero-screen-panel--flush {
+        background: transparent;
+    }
+
+    .lavero-screen-panels--top > .lavero-screen-panel {
+        border-bottom-color: var(--border-color);
+    }
+
+    .lavero-screen-panels--top > .lavero-screen-panel--info {
+        border-bottom-color: rgba(14, 165, 233, 0.3);
+    }
+
+    .lavero-screen-panels--top > .lavero-screen-panel--success {
+        border-bottom-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .lavero-screen-panels--top > .lavero-screen-panel--warning {
+        border-bottom-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .lavero-screen-panels--top > .lavero-screen-panel--danger {
+        border-bottom-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .lavero-screen-panels--bottom > .lavero-screen-panel {
+        border-top-color: var(--border-color);
+    }
+
+    .lavero-screen-panels--bottom > .lavero-screen-panel--info {
+        border-top-color: rgba(14, 165, 233, 0.3);
+    }
+
+    .lavero-screen-panels--bottom > .lavero-screen-panel--success {
+        border-top-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .lavero-screen-panels--bottom > .lavero-screen-panel--warning {
+        border-top-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .lavero-screen-panels--bottom > .lavero-screen-panel--danger {
+        border-top-color: rgba(239, 68, 68, 0.3);
+    }
+
     /* Pagination */
     .pagination {
         .page-link {

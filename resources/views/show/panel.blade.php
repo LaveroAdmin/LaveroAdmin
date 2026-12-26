@@ -7,6 +7,7 @@
         </div>
     </div>
     <!-- /.box-header -->
+    {!! $topPanels ?? '' !!}
     <!-- form start -->
     <div class="form-horizontal">
 
@@ -22,4 +23,5 @@
         </div>
         <!-- /.box-body -->
     </div>
+    {!! $bottomPanels ?? '' !!}
 </div>

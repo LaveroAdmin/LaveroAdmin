@@ -1,9 +1,13 @@
 <form {!! $attributes !!}>
+    {!! $topPanels ?? '' !!}
+
     <div class="card-body fields-group">
         @foreach($fields as $field)
             {!! $field->render() !!}
         @endforeach
     </div>
+
+    {!! $bottomPanels ?? '' !!}
 
     @if ($method != 'GET')
         <input type="hidden" name="_token" value="{{ csrf_token() }}">

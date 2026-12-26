@@ -38,6 +38,8 @@
 
         </div>
 
+        {!! $grid->renderBottomPanels() !!}
+
         {!! $grid->renderFooter() !!}
 
         {!! $grid->paginator() !!}
