@@ -26,18 +26,18 @@ class AuthenticateApiToken
         $plainText = $this->extractToken($request);
 
         if ($plainText === null) {
-            return response()->json(['message' => 'Unauthenticated.'], 401);
+            return $this->unauthorized('Unauthenticated.');
         }
 
         $tokenModel = config('admin.database.api_tokens_model', ApiToken::class);
         $token = $tokenModel::findByPlainText($plainText);
 
         if (!$token) {
-            return response()->json(['message' => 'Unauthenticated.'], 401);
+            return $this->unauthorized('Unauthenticated.');
         }
 
         if ($token->isExpired()) {
-            return response()->json(['message' => 'Token expired.'], 401);
+            return $this->unauthorized('Token expired.');
         }
 
         foreach ($scopes as $scope) {
@@ -49,7 +49,7 @@ class AuthenticateApiToken
 
         $user = $token->user;
         if (!$user) {
-            return response()->json(['message' => 'Unauthenticated.'], 401);
+            return $this->unauthorized('Unauthenticated.');
         }
 
         $token->markUsed($request->ip());
@@ -61,6 +61,20 @@ class AuthenticateApiToken
         $request->attributes->set('admin_api_token', $token);
 
         return $next($request);
+    }
+
+    /**
+     * Return a 401 JSON response with the RFC 6750 WWW-Authenticate header for MCP clients.
+     *
+     * @param string $message Error message.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    protected function unauthorized(string $message)
+    {
+        return response()
+            ->json(['message' => $message], 401)
+            ->header('WWW-Authenticate', 'Bearer');
     }
 
     /**
