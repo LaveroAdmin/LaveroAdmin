@@ -3,7 +3,7 @@
 /*-------------------------------------------------------*/
 
 :root, [data-bs-theme="light"] {
-    --main-bg: #f3f5f8;
+    --main-bg: #f8fafc;
     --card-bg: #ffffff;
     --card-border: #e2e8f0;
     --text-color: #1e293b;
@@ -161,9 +161,9 @@
         --bs-table-striped-color: var(--table-color);
         --bs-table-striped-bg: rgba(255, 255, 255, 0.02);
         --bs-table-hover-color: #ffffff;
-        --bs-table-hover-bg: rgba(250, 255, 105, 0.07);
+        --bs-table-hover-bg: rgba(190, 242, 100, 0.07);
         --bs-table-active-color: #ffffff;
-        --bs-table-active-bg: rgba(250, 255, 105, 0.12);
+        --bs-table-active-bg: rgba(190, 242, 100, 0.12);
 
         thead th {
             color: #94a3b8;
@@ -226,36 +226,6 @@
         }
     }
 
-    .btn-warning,
-    .btn-warning.text-white {
-        background-color: #1e293b !important;
-        border-color: #334155 !important;
-        color: #e2e8f0 !important;
-
-        &:hover,
-        &:focus {
-            background-color: #334155 !important;
-            border-color: #475569 !important;
-            color: #ffffff !important;
-        }
-    }
-
-
-    /* Buttons */
-    .btn-outline-primary {
-        color: #f1f5f9 !important;
-        border-color: #334155 !important;
-        background-color: transparent !important;
-
-        &:hover,
-        &:focus,
-        &:active {
-            color: #12161f !important;
-            background-color: #faff69 !important;
-            border-color: #faff69 !important;
-        }
-    }
-
     /* SweetAlert2 Dark Mode */
     .swal2-popup {
         background-color: var(--card-bg, #111724) !important;
@@ -293,9 +263,9 @@
 
         &:focus {
             background-color: #131926;
-            border-color: #dbe450;
+            border-color: #a3e635;
             color: #ffffff;
-            box-shadow: 0 0 0 0.2rem rgba(250, 255, 105, 0.25);
+            box-shadow: 0 0 0 0.2rem rgba(190, 242, 100, 0.28);
         }
 
         &::placeholder {
@@ -321,7 +291,7 @@
 
         &:checked {
             background-color: var(--primary-color);
-            border-color: #dbe450;
+            border-color: #a3e635;
         }
     }
 
@@ -331,7 +301,7 @@
 
         &:checked {
             background-color: var(--primary-color);
-            border-color: #dbe450;
+            border-color: #a3e635;
         }
     }
 
@@ -519,8 +489,8 @@
 
         .page-item.active .page-link {
             background-color: var(--primary-color) !important;
-            border-color: #edf455 !important;
-            color: #12161f !important;
+            border-color: #a3e635 !important;
+            color: #0f172a !important;
         }
     }
 
@@ -626,21 +596,6 @@
         }
 
         span.flatpickr-weekday {
-            color: #94a3b8 !important;
-        }
-    }
-
-    /* SweetAlert2 dark styling */
-    .swal2-popup {
-        background: #111724 !important;
-        color: #f1f5f9 !important;
-        border: 1px solid #1e293b !important;
-
-        .swal2-title {
-            color: #f1f5f9 !important;
-        }
-
-        .swal2-html-container {
             color: #94a3b8 !important;
         }
     }

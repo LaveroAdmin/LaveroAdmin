@@ -167,9 +167,9 @@
     }
 
     &:hover, &.selected {
-        background: rgba(250, 255, 105, 0.12);
+        background: rgba(190, 242, 100, 0.14);
         color: var(--text-color, #0f172a);
-        border-left-color: var(--primary-color, #faff69);
+        border-left-color: var(--la-primary, #bef264);
 
         i {
             color: var(--text-color, #0f172a);
@@ -179,12 +179,12 @@
 
 [data-bs-theme="dark"] .command-palette-item {
     &:hover, &.selected {
-        background: rgba(250, 255, 105, 0.15);
+        background: rgba(190, 242, 100, 0.15);
         color: #ffffff;
-        border-left-color: var(--primary-color, #faff69);
+        border-left-color: var(--la-primary, #bef264);
 
         i {
-            color: var(--primary-color, #faff69);
+            color: var(--la-primary, #bef264);
         }
     }
 }

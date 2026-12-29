@@ -22,7 +22,7 @@
             <div class="col-md-{{$width['field']}}">
                 @if(in_array('reset', $buttons))
                 <div class="btn-group float-start">
-                    <button type="reset" class="btn btn-warning float-end">{{ trans('admin.reset') }}</button>
+                    <button type="reset" class="btn btn-secondary float-end">{{ trans('admin.reset') }}</button>
                 </div>
                 @endif
 

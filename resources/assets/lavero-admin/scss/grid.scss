@@ -186,23 +186,6 @@
     }
 }
 
-.btn-outline-secondary {
-    background-color: #ffffff;
-    border-color: #cbd5e1;
-    color: #334155;
-    font-weight: 500;
-
-    &:hover,
-    &:focus,
-    &:active,
-    &.active,
-    &[aria-expanded="true"] {
-        background-color: #f8fafc;
-        border-color: #94a3b8;
-        color: #0f172a;
-    }
-}
-
 .table tr th a {
     color: #64748b;
     text-decoration: none;

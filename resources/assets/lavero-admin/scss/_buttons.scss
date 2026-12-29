@@ -1,0 +1,395 @@
+/*-------------------------------------------------------*/
+/* LaveroAdmin — Harmonized Buttons System                */
+/*-------------------------------------------------------*/
+
+/* Primary (Lemon Accent — reserve for main CTAs) */
+.btn-primary {
+    --bs-btn-color: var(--la-primary-ink);
+    --bs-btn-bg: var(--la-primary);
+    --bs-btn-border-color: var(--la-primary-border);
+    --bs-btn-hover-color: var(--la-primary-ink);
+    --bs-btn-hover-bg: var(--la-primary-hover);
+    --bs-btn-hover-border-color: var(--la-primary-active);
+    --bs-btn-focus-shadow-rgb: 190, 242, 100;
+    --bs-btn-active-color: var(--la-primary-ink);
+    --bs-btn-active-bg: var(--la-primary-active);
+    --bs-btn-active-border-color: #65a30d;
+    background-color: var(--la-primary);
+    border-color: var(--la-primary-border);
+    color: var(--la-primary-ink);
+    font-weight: 600;
+
+    &:hover,
+    &:focus {
+        background-color: var(--la-primary-hover);
+        border-color: var(--la-primary-active);
+        color: var(--la-primary-ink);
+    }
+
+    &:active,
+    &.active {
+        background-color: var(--la-primary-active);
+        border-color: #65a30d;
+        color: var(--la-primary-ink);
+    }
+
+    &:focus-visible {
+        box-shadow: 0 0 0 3px var(--la-focus-ring);
+    }
+}
+
+/* Legacy Widgets\Form submit button compatibility */
+.card-footer .btn-info[type="submit"],
+.box-footer .btn-info[type="submit"] {
+    background-color: var(--la-primary) !important;
+    border-color: var(--la-primary-active) !important;
+    color: var(--la-primary-ink) !important;
+    font-weight: 600;
+
+    &:hover,
+    &:focus {
+        background-color: var(--la-primary-hover) !important;
+        border-color: var(--la-primary-active) !important;
+        color: var(--la-primary-ink) !important;
+        box-shadow: 0 2px 8px rgba(132, 204, 22, 0.28);
+    }
+}
+
+/* Default / Outline Secondary (clean white/elevated surface) */
+.btn-default,
+.btn-outline-secondary {
+    background-color: var(--la-surface-elevated);
+    border-color: var(--la-border-strong);
+    color: var(--la-text);
+    font-weight: 500;
+
+    &:hover,
+    &:focus,
+    &:active,
+    &.active,
+    &[aria-expanded="true"] {
+        background-color: var(--la-surface-subtle);
+        border-color: var(--la-text-subtle);
+        color: var(--la-text-strong);
+    }
+
+    &:focus-visible {
+        box-shadow: 0 0 0 3px var(--la-focus-ring);
+    }
+}
+
+/* Subtle Secondary (reset, cancel, low-emphasis actions) */
+.btn-secondary,
+button[type="reset"].btn-warning,
+button[type="reset"].btn-warning.text-white {
+    background-color: var(--la-surface-subtle);
+    border-color: var(--la-border);
+    color: var(--la-text-secondary);
+    font-weight: 500;
+
+    &:hover,
+    &:focus,
+    &:active,
+    &.active {
+        background-color: var(--la-border);
+        border-color: var(--la-border-strong);
+        color: var(--la-text-strong);
+    }
+}
+
+/* Dark */
+.btn-dark {
+    background-color: var(--la-dark);
+    border-color: var(--la-dark);
+    color: var(--la-dark-ink);
+    font-weight: 600;
+
+    &:hover,
+    &:focus,
+    &:active,
+    &.active {
+        background-color: var(--la-dark-hover);
+        border-color: var(--la-dark-hover);
+        color: var(--la-dark-ink);
+    }
+}
+
+/* Solid Semantic (WCAG AA/AAA contrast) */
+.btn-success {
+    background-color: var(--la-success);
+    border-color: var(--la-success);
+    color: var(--la-success-ink);
+    font-weight: 600;
+
+    &:hover,
+    &:focus,
+    &:active,
+    &.active {
+        background-color: var(--la-success-hover);
+        border-color: var(--la-success-hover);
+        color: var(--la-success-ink);
+    }
+}
+
+.btn-danger {
+    background-color: var(--la-danger);
+    border-color: var(--la-danger);
+    color: var(--la-danger-ink);
+    font-weight: 600;
+
+    &:hover,
+    &:focus,
+    &:active,
+    &.active {
+        background-color: var(--la-danger-hover);
+        border-color: var(--la-danger-hover);
+        color: var(--la-danger-ink);
+    }
+}
+
+.btn-warning:not([type="reset"]) {
+    background-color: var(--la-warning);
+    border-color: var(--la-warning-hover);
+    color: var(--la-warning-ink);
+    font-weight: 600;
+
+    &:hover,
+    &:focus,
+    &:active,
+    &.active {
+        background-color: var(--la-warning-hover);
+        border-color: #b45309;
+        color: var(--la-warning-ink);
+    }
+}
+
+.btn-info {
+    background-color: var(--la-info);
+    border-color: var(--la-info);
+    color: var(--la-info-ink);
+    font-weight: 600;
+
+    &:hover,
+    &:focus,
+    &:active,
+    &.active {
+        background-color: var(--la-info-hover);
+        border-color: var(--la-info-hover);
+        color: var(--la-info-ink);
+    }
+}
+
+/* Soft Semantic Buttons (.btn-soft-*) */
+.btn-soft-primary {
+    background-color: var(--la-primary-soft-bg);
+    border-color: var(--la-primary-soft-border);
+    color: var(--la-primary-soft-text);
+    font-weight: 600;
+
+    &:hover,
+    &:focus,
+    &:active {
+        background-color: var(--la-primary);
+        border-color: var(--la-primary-border);
+        color: var(--la-primary-ink);
+    }
+}
+
+.btn-soft-secondary {
+    background-color: var(--la-surface-subtle);
+    border-color: var(--la-border);
+    color: var(--la-text-secondary);
+    font-weight: 500;
+
+    &:hover,
+    &:focus,
+    &:active {
+        background-color: var(--la-border);
+        border-color: var(--la-border-strong);
+        color: var(--la-text-strong);
+    }
+}
+
+.btn-soft-success {
+    background-color: var(--la-success-soft-bg);
+    border-color: var(--la-success-soft-border);
+    color: var(--la-success-soft-text);
+    font-weight: 600;
+
+    &:hover,
+    &:focus,
+    &:active {
+        background-color: var(--la-success);
+        border-color: var(--la-success);
+        color: var(--la-success-ink);
+    }
+}
+
+.btn-soft-danger {
+    background-color: var(--la-danger-soft-bg);
+    border-color: var(--la-danger-soft-border);
+    color: var(--la-danger-soft-text);
+    font-weight: 600;
+
+    &:hover,
+    &:focus,
+    &:active {
+        background-color: var(--la-danger);
+        border-color: var(--la-danger);
+        color: var(--la-danger-ink);
+    }
+}
+
+.btn-soft-warning {
+    background-color: var(--la-warning-soft-bg);
+    border-color: var(--la-warning-soft-border);
+    color: var(--la-warning-soft-text);
+    font-weight: 600;
+
+    &:hover,
+    &:focus,
+    &:active {
+        background-color: var(--la-warning);
+        border-color: var(--la-warning-hover);
+        color: var(--la-warning-ink);
+    }
+}
+
+.btn-soft-info {
+    background-color: var(--la-info-soft-bg);
+    border-color: var(--la-info-soft-border);
+    color: var(--la-info-soft-text);
+    font-weight: 600;
+
+    &:hover,
+    &:focus,
+    &:active {
+        background-color: var(--la-info);
+        border-color: var(--la-info);
+        color: var(--la-info-ink);
+    }
+}
+
+/* Refined Outline Buttons (.btn-outline-*) */
+.btn-outline-primary {
+    color: var(--la-text-strong);
+    border-color: var(--la-border-strong);
+    background-color: transparent;
+    font-weight: 600;
+
+    &:hover,
+    &:focus,
+    &:active,
+    &.active {
+        color: var(--la-primary-ink);
+        background-color: var(--la-primary);
+        border-color: var(--la-primary-border);
+    }
+}
+
+.btn-outline-success {
+    color: var(--la-success-soft-text);
+    border-color: var(--la-success-soft-border);
+    background-color: transparent;
+
+    &:hover,
+    &:focus,
+    &:active,
+    &.active {
+        color: var(--la-success-soft-text);
+        background-color: var(--la-success-soft-bg);
+        border-color: var(--la-success);
+    }
+}
+
+.btn-outline-danger {
+    color: var(--la-danger-soft-text);
+    border-color: var(--la-danger-soft-border);
+    background-color: transparent;
+
+    &:hover,
+    &:focus,
+    &:active,
+    &.active {
+        color: var(--la-danger-soft-text);
+        background-color: var(--la-danger-soft-bg);
+        border-color: var(--la-danger);
+    }
+}
+
+.btn-outline-warning {
+    color: var(--la-warning-soft-text);
+    border-color: var(--la-warning-soft-border);
+    background-color: transparent;
+
+    &:hover,
+    &:focus,
+    &:active,
+    &.active {
+        color: var(--la-warning-soft-text);
+        background-color: var(--la-warning-soft-bg);
+        border-color: var(--la-warning);
+    }
+}
+
+.btn-outline-info {
+    color: var(--la-info-soft-text);
+    border-color: var(--la-info-soft-border);
+    background-color: transparent;
+
+    &:hover,
+    &:focus,
+    &:active,
+    &.active {
+        color: var(--la-info-soft-text);
+        background-color: var(--la-info-soft-bg);
+        border-color: var(--la-info);
+    }
+}
+
+/* Dark theme hover refinements */
+[data-bs-theme="dark"] {
+    .btn-default,
+    .btn-outline-secondary {
+        &:hover,
+        &:focus,
+        &:active,
+        &.active,
+        &[aria-expanded="true"] {
+            background-color: #1e293b;
+            border-color: #475569;
+            color: #f8fafc;
+        }
+    }
+
+    .btn-secondary,
+    button[type="reset"].btn-warning,
+    button[type="reset"].btn-warning.text-white {
+        background-color: rgba(255, 255, 255, 0.06);
+        border-color: var(--la-border);
+        color: var(--la-text-secondary);
+
+        &:hover,
+        &:focus,
+        &:active,
+        &.active {
+            background-color: rgba(255, 255, 255, 0.11);
+            border-color: var(--la-border-strong);
+            color: #f8fafc;
+        }
+    }
+
+    .btn-outline-primary {
+        color: var(--la-text-strong);
+        border-color: var(--la-border-strong);
+
+        &:hover,
+        &:focus,
+        &:active,
+        &.active {
+            color: var(--la-primary-ink);
+            background-color: var(--la-primary);
+            border-color: var(--la-primary-border);
+        }
+    }
+}

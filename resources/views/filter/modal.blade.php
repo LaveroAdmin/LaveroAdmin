@@ -22,7 +22,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="submit" class="btn btn-primary submit">{{ trans('admin.submit') }}</button>
-                    <button type="reset" class="btn btn-warning float-start">{{ trans('admin.reset') }}</button>
+                    <button type="reset" class="btn btn-secondary float-start">{{ trans('admin.reset') }}</button>
                 </div>
             </form>
         </div>

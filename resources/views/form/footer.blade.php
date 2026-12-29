@@ -7,7 +7,7 @@
         <div class="col-12 col-md-{{$width['field']}} d-flex flex-wrap align-items-center justify-content-between gap-2">
             @if(in_array('reset', $buttons))
             <div class="me-auto">
-                <button type="reset" class="btn btn-warning">{{ trans('admin.reset') }}</button>
+                <button type="reset" class="btn btn-secondary">{{ trans('admin.reset') }}</button>
             </div>
             @endif
 
