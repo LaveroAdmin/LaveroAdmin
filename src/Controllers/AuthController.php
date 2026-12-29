@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use LaveroAdmin\Admin\Auth\Database\OperationLog;
 use LaveroAdmin\Admin\Auth\Database\Passkey;
+use LaveroAdmin\Admin\Auth\Session\AdminSessionTracker;
 use LaveroAdmin\Admin\Auth\TwoFactor\RecoveryCodes;
 use LaveroAdmin\Admin\Auth\TwoFactor\TwoFactorAuthenticator;
 use LaveroAdmin\Admin\Auth\WebAuthn\PasskeyService;
@@ -128,6 +129,8 @@ class AuthController extends Controller
      */
     public function postLogout(Request $request)
     {
+        AdminSessionTracker::forgetCurrent($request);
+
         $this->guard()->logout();
 
         $request->session()->invalidate();
@@ -186,9 +189,21 @@ class AuthController extends Controller
             ? $user->passkeys()->latest('id')->get()
             : collect();
 
-        $allowedTabs = $operationLogEnabled
-            ? ['profile', 'security', 'tokens', 'activity']
-            : ['profile', 'security', 'tokens'];
+        $sessionsEnabled = AdminSessionTracker::isEnabled();
+        $sessionsTableExists = $sessionsEnabled && AdminSessionTracker::tableExists();
+        $currentSessionId = request()->hasSession() ? (string) request()->session()->getId() : '';
+        $sessions = ($sessionsTableExists && method_exists($user, 'adminSessions'))
+            ? $user->adminSessions()->active()->orderByDesc('last_activity_at')->orderByDesc('id')->get()
+            : collect();
+
+        $allowedTabs = ['profile', 'security'];
+        if ($sessionsEnabled) {
+            $allowedTabs[] = 'sessions';
+        }
+        $allowedTabs[] = 'tokens';
+        if ($operationLogEnabled) {
+            $allowedTabs[] = 'activity';
+        }
 
         $activeTab = (string) request()->query('tab', 'profile');
         $errors = session('errors');
@@ -215,6 +230,10 @@ class AuthController extends Controller
                 'passkeysEnabled'      => $passkeysEnabled,
                 'passkeysTableExists'  => $passkeysTableExists,
                 'passkeys'             => $passkeys,
+                'sessionsEnabled'      => $sessionsEnabled,
+                'sessionsTableExists'  => $sessionsTableExists,
+                'sessions'             => $sessions,
+                'currentSessionId'     => $currentSessionId,
                 'operationLogEnabled'  => $operationLogEnabled,
                 'operationLogExists'   => $operationLogExists,
                 'recentLogs'           => $recentLogs,
@@ -312,7 +331,7 @@ class AuthController extends Controller
             $this->guard()->loginUsingId($userId, $remember);
             $request->session()->forget(['admin.2fa.user_id', 'admin.2fa.remember', 'admin.2fa.expires_at']);
 
-            return $this->sendLoginResponse($request);
+            return $this->sendLoginResponse($request, '2fa');
         }
 
         if (config('admin.auth.throttle_logins', true)) {
@@ -611,6 +630,7 @@ class AuthController extends Controller
 
         $this->guard()->login($user, $remember);
         $request->session()->regenerate();
+        AdminSessionTracker::recordLogin($request, $user, 'passkey');
         admin_toastr(trans('admin.login_successful'));
 
         return response()->json([
@@ -1113,17 +1133,85 @@ class AuthController extends Controller
     }
 
     /**
+     * Revoke a single tracked session owned by the authenticated administrator.
+     *
+     * @param Request $request Incoming request.
+     * @param int     $id      Session record identifier.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function revokeSession(Request $request, $id)
+    {
+        if (!AdminSessionTracker::tableExists()) {
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.sessions_migration_missing'),
+            ], 503);
+        }
+
+        $session = Admin::user()->adminSessions()->active()->where('id', (int) $id)->first();
+        if (!$session) {
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.session_not_found'),
+            ], 404);
+        }
+
+        $currentSessionId = $request->hasSession() ? (string) $request->session()->getId() : '';
+        if ($session->isCurrent($currentSessionId)) {
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.session_cannot_revoke_current'),
+            ], 422);
+        }
+
+        $session->revoke();
+
+        return response()->json([
+            'status'  => true,
+            'message' => trans('admin.session_revoked'),
+        ]);
+    }
+
+    /**
+     * Revoke all active sessions owned by the authenticated administrator except the current one.
+     *
+     * @param Request $request Incoming request.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function revokeOtherSessions(Request $request)
+    {
+        if (!AdminSessionTracker::tableExists()) {
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.sessions_migration_missing'),
+            ], 503);
+        }
+
+        $revoked = AdminSessionTracker::revokeOtherSessions($request, Admin::user());
+
+        return response()->json([
+            'status'  => true,
+            'revoked' => (int) $revoked,
+            'message' => trans('admin.sessions_revoked_others'),
+        ]);
+    }
+
+    /**
      * Send the response after the user was authenticated.
      *
-     * @param \Illuminate\Http\Request $request
+     * @param \Illuminate\Http\Request $request    Incoming request.
+     * @param string                   $authMethod Sign-in method label.
      *
      * @return \Illuminate\Http\Response
      */
-    protected function sendLoginResponse(Request $request)
+    protected function sendLoginResponse(Request $request, string $authMethod = 'password')
     {
         admin_toastr(trans('admin.login_successful'));
 
         $request->session()->regenerate();
+        AdminSessionTracker::recordLogin($request, $this->guard()->user(), $authMethod);
 
         return redirect()->intended($this->redirectPath());
     }

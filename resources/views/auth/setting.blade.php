@@ -8,6 +8,10 @@
     $passkeysEnabled = $passkeysEnabled ?? false;
     $passkeysTableExists = $passkeysTableExists ?? false;
     $passkeys = $passkeys ?? collect();
+    $sessionsEnabled = $sessionsEnabled ?? false;
+    $sessionsTableExists = $sessionsTableExists ?? false;
+    $sessions = $sessions ?? collect();
+    $currentSessionId = $currentSessionId ?? '';
     $operationLogEnabled = $operationLogEnabled ?? false;
     $operationLogExists = $operationLogExists ?? false;
     $recentLogs = $recentLogs ?? collect();
@@ -61,6 +65,13 @@
                     <span class="la-dot {{ $twoFactorEnabled ? 'la-dot--success' : '' }}"></span>
                     <span>{{ $twoFactorEnabled ? __('admin.two_factor_enabled') : __('admin.two_factor_disabled') }}</span>
                 </button>
+                @if($sessionsEnabled)
+                    <button type="button" class="la-pill la-profile-hero__pill-btn" data-goto-tab="sessions">
+                        <i class="icon-laptop"></i>
+                        <span>{{ __('admin.sessions_title') }}:</span>
+                        <span class="la-tabular fw-bold" id="la-hero-sessions-count">{{ $sessions->count() }}</span>
+                    </button>
+                @endif
                 <button type="button" class="la-pill la-profile-hero__pill-btn" data-goto-tab="tokens">
                     <i class="icon-key"></i>
                     <span>{{ __('admin.api_tokens') }}:</span>
@@ -84,6 +95,15 @@
             <i class="icon-shield-alt"></i>
             <span>{{ __('admin.setting_tab_security') }}</span>
         </button>
+        @if($sessionsEnabled)
+            <button type="button" role="tab"
+                    class="la-subnav__item {{ $activeTab === 'sessions' ? 'is-active' : '' }}"
+                    data-setting-tab="sessions" aria-selected="{{ $activeTab === 'sessions' ? 'true' : 'false' }}">
+                <i class="icon-laptop"></i>
+                <span>{{ __('admin.setting_tab_sessions') }}</span>
+                <span class="la-badge la-badge--neutral la-tabular" style="padding:1px 6px;font-size:0.7rem;" id="la-tab-sessions-count">{{ $sessions->count() }}</span>
+            </button>
+        @endif
         <button type="button" role="tab"
                 class="la-subnav__item {{ $activeTab === 'tokens' ? 'is-active' : '' }}"
                 data-setting-tab="tokens" aria-selected="{{ $activeTab === 'tokens' ? 'true' : 'false' }}">
@@ -315,6 +335,17 @@
             @include('admin::auth.setting-2fa')
         </div>
     </div>
+
+    <!-- Tab Panel: Active Sessions -->
+    @if($sessionsEnabled)
+        <div id="la-setting-panel-sessions" class="{{ $activeTab === 'sessions' ? '' : 'd-none' }}" data-setting-panel="sessions">
+            @include('admin::auth.setting-sessions', [
+                'sessions'         => $sessions,
+                'tableExists'      => $sessionsTableExists,
+                'currentSessionId' => $currentSessionId,
+            ])
+        </div>
+    @endif
 
     <!-- Tab Panel: API Tokens & MCP -->
     <div id="la-setting-panel-tokens" class="{{ $activeTab === 'tokens' ? '' : 'd-none' }}" data-setting-panel="tokens">

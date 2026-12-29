@@ -57,7 +57,7 @@ class AdminTablesSeeder extends Seeder
                 'name'        => 'User setting',
                 'slug'        => 'auth.setting',
                 'http_method' => 'GET,POST,PUT,DELETE',
-                'http_path'   => "/auth/setting\r\n/auth/setting/password\r\n/auth/2fa/setup\r\n/auth/2fa/confirm\r\n/auth/2fa/disable\r\n/auth/2fa/recovery-codes\r\n/auth/tokens*\r\n/auth/passkeys*",
+                'http_path'   => "/auth/setting\r\n/auth/setting/password\r\n/auth/2fa/setup\r\n/auth/2fa/confirm\r\n/auth/2fa/disable\r\n/auth/2fa/recovery-codes\r\n/auth/tokens*\r\n/auth/passkeys*\r\n/auth/sessions*",
             ],
             [
                 'name'        => 'Auth management',

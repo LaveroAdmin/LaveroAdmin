@@ -158,6 +158,12 @@ return [
             'user_verification' => 'preferred', // required | preferred | discouraged
             'bypass_two_factor' => true,
         ],
+
+        // Built-in driver-independent active session tracking & revocation settings.
+        'sessions' => [
+            'enabled'       => env('ADMIN_SESSIONS_ENABLED', true),
+            'lifetime_days' => 30,
+        ],
     ],
 
     /*
@@ -231,6 +237,10 @@ return [
         // WebAuthn passkeys table and model.
         'passkeys_table' => 'admin_passkeys',
         'passkeys_model' => LaveroAdmin\Admin\Auth\Database\Passkey::class,
+
+        // Tracked admin sessions table and model.
+        'sessions_table' => 'admin_sessions',
+        'sessions_model' => LaveroAdmin\Admin\Auth\Database\AdminSession::class,
     ],
 
     /*

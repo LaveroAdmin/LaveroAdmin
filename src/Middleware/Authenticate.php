@@ -3,6 +3,7 @@
 namespace LaveroAdmin\Admin\Middleware;
 
 use Closure;
+use LaveroAdmin\Admin\Auth\Session\AdminSessionTracker;
 use LaveroAdmin\Admin\Facades\Admin;
 
 class Authenticate
@@ -25,6 +26,29 @@ class Authenticate
 
             if (Admin::guard()->guest() && !$this->shouldPassThrough($request)) {
                 return redirect()->to($redirectTo);
+            }
+
+            if (!Admin::guard()->guest() && !$this->shouldPassThrough($request)) {
+                if (!AdminSessionTracker::checkAndTouch($request, Admin::guard()->user())) {
+                    Admin::guard()->logout();
+                    if ($request->hasSession()) {
+                        $request->session()->invalidate();
+                        $request->session()->regenerateToken();
+                    }
+
+                    if ($request->expectsJson()) {
+                        return response()->json([
+                            'status'  => false,
+                            'message' => trans('admin.session_revoked_notice'),
+                        ], 401);
+                    }
+
+                    if (function_exists('admin_toastr')) {
+                        admin_toastr(trans('admin.session_revoked_notice'), 'warning');
+                    }
+
+                    return redirect()->to($redirectTo);
+                }
             }
 
             return $next($request);

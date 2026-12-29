@@ -25,7 +25,7 @@ class Admin
      *
      * @var string
      */
-    public const VERSION = '1.9.1';
+    public const VERSION = '1.10.0';
 
     /**
      * The navbar object.
@@ -497,6 +497,9 @@ class Admin
             $router->post('auth/passkeys/register/verify', $authController . '@passkeyRegisterVerify')->name('admin.passkeys.register.verify');
             $router->put('auth/passkeys/{id}', $authController . '@renamePasskey')->name('admin.passkeys.rename');
             $router->delete('auth/passkeys/{id}', $authController . '@deletePasskey')->name('admin.passkeys.destroy');
+
+            $router->delete('auth/sessions', $authController . '@revokeOtherSessions')->name('admin.sessions.destroy-others');
+            $router->delete('auth/sessions/{id}', $authController . '@revokeSession')->name('admin.sessions.destroy');
         });
     }
 
@@ -556,6 +559,10 @@ class Admin
 
         if (class_exists(Actions\Action::class) && method_exists(Actions\Action::class, 'resetSelectors')) {
             Actions\Action::resetSelectors();
+        }
+
+        if (class_exists(Auth\Session\AdminSessionTracker::class)) {
+            Auth\Session\AdminSessionTracker::resetState();
         }
 
         if (function_exists('app') && app()->resolved(self::class)) {

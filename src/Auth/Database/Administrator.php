@@ -203,6 +203,18 @@ class Administrator extends Model implements AuthenticatableContract
     }
 
     /**
+     * Get the tracked authentication sessions owned by this administrator.
+     *
+     * @return HasMany
+     */
+    public function adminSessions(): HasMany
+    {
+        $relatedModel = config('admin.database.sessions_model', AdminSession::class);
+
+        return $this->hasMany($relatedModel, 'user_id');
+    }
+
+    /**
      * Issue a new personal API token for this administrator.
      *
      * @param string                  $name      Human-readable token label.
