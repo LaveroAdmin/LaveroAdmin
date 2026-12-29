@@ -25,7 +25,7 @@ class Admin
      *
      * @var string
      */
-    public const VERSION = '1.6.1';
+    public const VERSION = '1.7.0';
 
     /**
      * The navbar object.
@@ -484,6 +484,9 @@ class Admin
             $router->post('auth/2fa/setup', $authController . '@setup2Fa')->name('admin.2fa.setup');
             $router->post('auth/2fa/confirm', $authController . '@confirm2Fa')->name('admin.2fa.confirm');
             $router->post('auth/2fa/disable', $authController . '@disable2Fa')->name('admin.2fa.disable');
+
+            $router->post('auth/tokens', $authController . '@createApiToken')->name('admin.tokens.store');
+            $router->delete('auth/tokens/{id}', $authController . '@revokeApiToken')->name('admin.tokens.destroy');
         });
     }
 

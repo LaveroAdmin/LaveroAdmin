@@ -210,6 +210,10 @@ return [
         'role_users_table'       => 'admin_role_users',
         'role_permissions_table' => 'admin_role_permissions',
         'role_menu_table'        => 'admin_role_menu',
+
+        // Personal API tokens table and model (Bearer / X-API-Key auth, e.g. MCP servers).
+        'api_tokens_table' => 'admin_api_tokens',
+        'api_tokens_model' => LaveroAdmin\Admin\Auth\Database\ApiToken::class,
     ],
 
     /*

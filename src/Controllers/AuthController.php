@@ -162,7 +162,8 @@ class AuthController extends Controller
         return $content
             ->title(trans('admin.user_setting'))
             ->body($form->edit(Admin::user()->id))
-            ->body(view('admin::auth.setting-2fa'));
+            ->body(view('admin::auth.setting-2fa'))
+            ->body(view('admin::auth.setting-tokens'));
     }
 
     /**
@@ -371,6 +372,94 @@ class AuthController extends Controller
         return response()->json([
             'status'  => true,
             'message' => trans('admin.two_factor_disabled_success'),
+        ]);
+    }
+
+    /**
+     * Create a new personal API token for the authenticated administrator.
+     *
+     * @param Request $request Incoming request.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function createApiToken(Request $request)
+    {
+        $tableName = config('admin.database.api_tokens_table', 'admin_api_tokens');
+        $connection = config('admin.database.connection') ?: config('database.default');
+
+        if (!\Illuminate\Support\Facades\Schema::connection($connection)->hasTable($tableName)) {
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.api_tokens_migration_missing'),
+            ], 503);
+        }
+
+        $validated = $request->validate([
+            'name'       => 'required|string|max:120',
+            'abilities'  => 'nullable|string|max:255',
+            'expires_in' => 'nullable|in:never,7,30,90,365',
+        ]);
+
+        $rawAbilities = trim((string) ($validated['abilities'] ?? '*'));
+        $abilities = $rawAbilities === '' ? ['*'] : explode(',', $rawAbilities);
+
+        $expiresIn = $validated['expires_in'] ?? 'never';
+        $expiresAt = ($expiresIn !== 'never' && ctype_digit((string) $expiresIn))
+            ? now()->addDays((int) $expiresIn)
+            : null;
+
+        $user = Admin::user();
+        $issued = $user->createApiToken(trim($validated['name']), $abilities, $expiresAt);
+        $token = $issued['token'];
+
+        return response()->json([
+            'status'           => true,
+            'message'          => trans('admin.api_token_created'),
+            'plain_text_token' => $issued['plain_text_token'],
+            'token'            => [
+                'id'           => $token->id,
+                'name'         => $token->name,
+                'masked_token' => $token->masked_token,
+                'abilities'    => $token->abilities,
+                'expires_at'   => $token->expires_at ? $token->expires_at->format('Y-m-d H:i') : null,
+                'created_at'   => $token->created_at ? $token->created_at->format('Y-m-d H:i') : null,
+            ],
+        ], 201);
+    }
+
+    /**
+     * Revoke (delete) a personal API token owned by the authenticated administrator.
+     *
+     * @param Request $request Incoming request.
+     * @param int     $id      Token identifier.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function revokeApiToken(Request $request, $id)
+    {
+        $tableName = config('admin.database.api_tokens_table', 'admin_api_tokens');
+        $connection = config('admin.database.connection') ?: config('database.default');
+
+        if (!\Illuminate\Support\Facades\Schema::connection($connection)->hasTable($tableName)) {
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.api_tokens_migration_missing'),
+            ], 503);
+        }
+
+        $token = Admin::user()->apiTokens()->where('id', (int) $id)->first();
+        if (!$token) {
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.api_token_not_found'),
+            ], 404);
+        }
+
+        $token->delete();
+
+        return response()->json([
+            'status'  => true,
+            'message' => trans('admin.api_token_revoked'),
         ]);
     }
 

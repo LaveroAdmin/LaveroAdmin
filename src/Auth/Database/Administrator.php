@@ -7,6 +7,7 @@ use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
 use LaveroAdmin\Admin\Auth\TwoFactor\RecoveryCodes;
@@ -175,5 +176,73 @@ class Administrator extends Model implements AuthenticatableContract
         $relatedModel = config('admin.database.permissions_model');
 
         return $this->belongsToMany($relatedModel, $pivotTable, 'user_id', 'permission_id');
+    }
+
+    /**
+     * Get the personal API tokens owned by this administrator.
+     *
+     * @return HasMany
+     */
+    public function apiTokens(): HasMany
+    {
+        $relatedModel = config('admin.database.api_tokens_model', ApiToken::class);
+
+        return $this->hasMany($relatedModel, 'user_id');
+    }
+
+    /**
+     * Issue a new personal API token for this administrator.
+     *
+     * @param string                  $name      Human-readable token label.
+     * @param array<int, string>      $abilities Allowed scopes (defaults to full access `*`).
+     * @param \DateTimeInterface|null $expiresAt Optional expiration timestamp.
+     *
+     * @return array{token: ApiToken, plain_text_token: string}
+     */
+    public function createApiToken(string $name, array $abilities = ['*'], ?\DateTimeInterface $expiresAt = null): array
+    {
+        $normalized = array_values(array_unique(array_filter(array_map('trim', $abilities), static function ($item) {
+            return $item !== '';
+        })));
+
+        if (empty($normalized)) {
+            $normalized = ['*'];
+        }
+
+        $plainText = 'lav_' . bin2hex(random_bytes(24));
+        $token = $this->apiTokens()->create([
+            'name'         => $name,
+            'token_prefix' => substr($plainText, 0, 12),
+            'token_hash'   => hash('sha256', $plainText),
+            'abilities'    => $normalized,
+            'expires_at'   => $expiresAt,
+        ]);
+
+        return [
+            'token'            => $token,
+            'plain_text_token' => $plainText,
+        ];
+    }
+
+    /**
+     * Determine whether the current request's API token grants the given ability.
+     *
+     * @param string $ability Ability name to verify.
+     *
+     * @return bool
+     */
+    public function tokenCan(string $ability): bool
+    {
+        $request = function_exists('request') ? request() : null;
+        if (!$request) {
+            return true;
+        }
+
+        $token = $request->attributes->get('admin_api_token');
+        if (!$token instanceof ApiToken) {
+            return true;
+        }
+
+        return $token->can($ability);
     }
 }
