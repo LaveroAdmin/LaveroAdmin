@@ -355,36 +355,9 @@
         }
     }
 
-    /* Tabs & Navs */
-    .nav-tabs {
-        border-bottom-color: var(--border-color);
-
-        .nav-link {
-            color: var(--text-muted);
-
-            &:hover {
-                border-color: transparent transparent var(--border-color);
-                color: var(--text-color);
-            }
-
-            &.active {
-                color: var(--primary-color);
-                background-color: var(--card-bg);
-                border-color: var(--border-color) var(--border-color) var(--card-bg);
-            }
-        }
-    }
-
-    .nav-tabs-custom > .nav-tabs {
-        background: rgba(255, 255, 255, 0.02);
-    }
-
-    .tab-pane {
-        background: var(--card-bg);
-    }
-
+    /* Tabs & Navs (styled via --la-* tokens in _ui-kit.scss) */
     .lavero-screen-panels--top + .card-body > .nav-tabs-custom > .nav-tabs {
-        background: var(--card-bg);
+        background: var(--la-surface);
     }
 
     /* Unified Screen Panels */

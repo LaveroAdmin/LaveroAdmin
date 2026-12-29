@@ -84,29 +84,12 @@
 
     .lcc-card-header {
         padding: 0.75rem 1.25rem 0;
-        border-bottom: 1px solid var(--border-color, #e2e8f0);
+        border-bottom: 1px solid var(--la-border);
         background: transparent;
     }
 
     .lcc-nav-tabs {
         border-bottom: 0;
-        gap: 0.25rem;
-    }
-
-    .lcc-nav-tabs .nav-link {
-        border-top-left-radius: 8px;
-        border-top-right-radius: 8px;
-        font-weight: 500;
-        font-size: 0.88rem;
-        color: var(--text-muted, #64748b);
-        padding: 0.6rem 0.95rem;
-        white-space: nowrap;
-    }
-
-    .lcc-nav-tabs .nav-link.active {
-        color: var(--text-color, #0f172a);
-        background: var(--card-bg, #ffffff);
-        border-color: var(--border-color, #e2e8f0) var(--border-color, #e2e8f0) var(--card-bg, #ffffff);
     }
 
     .lcc-section-card {
@@ -474,12 +457,6 @@
         }
         .lcc-card-header {
             padding: 0.65rem 0.9rem 0;
-        }
-        .lcc-nav-tabs {
-            flex-wrap: nowrap;
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-            scrollbar-width: thin;
         }
     }
 </style>
