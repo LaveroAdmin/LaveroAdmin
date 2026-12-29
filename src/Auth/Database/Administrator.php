@@ -191,6 +191,18 @@ class Administrator extends Model implements AuthenticatableContract
     }
 
     /**
+     * Get the WebAuthn passkeys owned by this administrator.
+     *
+     * @return HasMany
+     */
+    public function passkeys(): HasMany
+    {
+        $relatedModel = config('admin.database.passkeys_model', Passkey::class);
+
+        return $this->hasMany($relatedModel, 'user_id');
+    }
+
+    /**
      * Issue a new personal API token for this administrator.
      *
      * @param string                  $name      Human-readable token label.

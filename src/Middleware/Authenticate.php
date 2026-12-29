@@ -45,6 +45,13 @@ class Authenticate
         // The following routes do not authenticate the login
         $excepts = config('admin.auth.excepts', []);
 
+        if (config('admin.auth.passkeys.enabled', true)) {
+            $excepts = array_merge($excepts, [
+                'auth/passkeys/login/options',
+                'auth/passkeys/login/verify',
+            ]);
+        }
+
         array_delete($excepts, [
             '_handle_action_',
             '_handle_form_',

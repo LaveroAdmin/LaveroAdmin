@@ -25,7 +25,7 @@ class Admin
      *
      * @var string
      */
-    public const VERSION = '1.8.0';
+    public const VERSION = '1.9.0';
 
     /**
      * The navbar object.
@@ -490,6 +490,13 @@ class Admin
             $router->post('auth/tokens', $authController . '@createApiToken')->name('admin.tokens.store');
             $router->delete('auth/tokens', $authController . '@revokeAllApiTokens')->name('admin.tokens.destroy-all');
             $router->delete('auth/tokens/{id}', $authController . '@revokeApiToken')->name('admin.tokens.destroy');
+
+            $router->post('auth/passkeys/login/options', $authController . '@passkeyLoginOptions')->name('admin.passkeys.login.options');
+            $router->post('auth/passkeys/login/verify', $authController . '@passkeyLoginVerify')->name('admin.passkeys.login.verify');
+            $router->post('auth/passkeys/register/options', $authController . '@passkeyRegisterOptions')->name('admin.passkeys.register.options');
+            $router->post('auth/passkeys/register/verify', $authController . '@passkeyRegisterVerify')->name('admin.passkeys.register.verify');
+            $router->put('auth/passkeys/{id}', $authController . '@renamePasskey')->name('admin.passkeys.rename');
+            $router->delete('auth/passkeys/{id}', $authController . '@deletePasskey')->name('admin.passkeys.destroy');
         });
     }
 

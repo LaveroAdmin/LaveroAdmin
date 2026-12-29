@@ -89,6 +89,8 @@ class Permission
             'auth/login',
             'auth/logout',
             'auth/2fa',
+            'auth/passkeys/login/options',
+            'auth/passkeys/login/verify',
             '_handle_action_',
             '_handle_form_',
             '_handle_selectable_',

@@ -5,6 +5,9 @@
     $permissions = $permissions ?? collect();
     $tokens = $tokens ?? collect();
     $apiTokensTableExists = $apiTokensTableExists ?? false;
+    $passkeysEnabled = $passkeysEnabled ?? false;
+    $passkeysTableExists = $passkeysTableExists ?? false;
+    $passkeys = $passkeys ?? collect();
     $operationLogEnabled = $operationLogEnabled ?? false;
     $operationLogExists = $operationLogExists ?? false;
     $recentLogs = $recentLogs ?? collect();
@@ -47,6 +50,13 @@
             </div>
 
             <div class="la-profile-hero__pills">
+                @if($passkeysEnabled)
+                    <button type="button" class="la-pill la-profile-hero__pill-btn" data-goto-tab="security">
+                        <i class="icon-fingerprint"></i>
+                        <span>{{ __('admin.passkeys') }}:</span>
+                        <span class="la-tabular fw-bold" id="la-hero-passkeys-count">{{ $passkeys->count() }}</span>
+                    </button>
+                @endif
                 <button type="button" class="la-pill la-profile-hero__pill-btn" data-goto-tab="security">
                     <span class="la-dot {{ $twoFactorEnabled ? 'la-dot--success' : '' }}"></span>
                     <span>{{ $twoFactorEnabled ? __('admin.two_factor_enabled') : __('admin.two_factor_disabled') }}</span>
@@ -294,6 +304,13 @@
                     </button>
                 </div>
             </form>
+
+            @if($passkeysEnabled)
+                @include('admin::auth.setting-passkeys', [
+                    'passkeys'    => $passkeys,
+                    'tableExists' => $passkeysTableExists,
+                ])
+            @endif
 
             @include('admin::auth.setting-2fa')
         </div>

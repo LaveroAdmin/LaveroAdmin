@@ -144,6 +144,19 @@ return [
             'auth/login',
             'auth/logout',
             'auth/2fa',
+            'auth/passkeys/login/options',
+            'auth/passkeys/login/verify',
+        ],
+
+        // Passwordless Passkey (WebAuthn / FIDO2) authentication settings.
+        'passkeys' => [
+            'enabled'           => env('ADMIN_PASSKEYS_ENABLED', true),
+            'rp_id'             => env('ADMIN_PASSKEYS_RP_ID', null),
+            'rp_name'           => env('ADMIN_PASSKEYS_RP_NAME', null),
+            'origins'           => [],
+            'timeout'           => 60000,
+            'user_verification' => 'preferred', // required | preferred | discouraged
+            'bypass_two_factor' => true,
         ],
     ],
 
@@ -214,6 +227,10 @@ return [
         // Personal API tokens table and model (Bearer / X-API-Key auth, e.g. MCP servers).
         'api_tokens_table' => 'admin_api_tokens',
         'api_tokens_model' => LaveroAdmin\Admin\Auth\Database\ApiToken::class,
+
+        // WebAuthn passkeys table and model.
+        'passkeys_table' => 'admin_passkeys',
+        'passkeys_model' => LaveroAdmin\Admin\Auth\Database\Passkey::class,
     ],
 
     /*

@@ -13,8 +13,10 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use LaveroAdmin\Admin\Auth\Database\OperationLog;
+use LaveroAdmin\Admin\Auth\Database\Passkey;
 use LaveroAdmin\Admin\Auth\TwoFactor\RecoveryCodes;
 use LaveroAdmin\Admin\Auth\TwoFactor\TwoFactorAuthenticator;
+use LaveroAdmin\Admin\Auth\WebAuthn\PasskeyService;
 use LaveroAdmin\Admin\Facades\Admin;
 use LaveroAdmin\Admin\Form;
 use LaveroAdmin\Admin\Layout\Content;
@@ -37,7 +39,9 @@ class AuthController extends Controller
             return redirect($this->redirectPath());
         }
 
-        return view($this->loginView);
+        return view($this->loginView, [
+            'passkeysEnabled' => $this->passkeysEnabled() && $this->passkeysTableExists(),
+        ]);
     }
 
     /**
@@ -176,6 +180,12 @@ class AuthController extends Controller
                 ->get()
             : collect();
 
+        $passkeysEnabled = $this->passkeysEnabled();
+        $passkeysTableExists = $passkeysEnabled && $this->passkeysTableExists();
+        $passkeys = ($passkeysTableExists && method_exists($user, 'passkeys'))
+            ? $user->passkeys()->latest('id')->get()
+            : collect();
+
         $allowedTabs = $operationLogEnabled
             ? ['profile', 'security', 'tokens', 'activity']
             : ['profile', 'security', 'tokens'];
@@ -202,6 +212,9 @@ class AuthController extends Controller
                 'permissions'          => $permissions,
                 'tokens'               => $tokens,
                 'apiTokensTableExists' => $apiTokensTableExists,
+                'passkeysEnabled'      => $passkeysEnabled,
+                'passkeysTableExists'  => $passkeysTableExists,
+                'passkeys'             => $passkeys,
                 'operationLogEnabled'  => $operationLogEnabled,
                 'operationLogExists'   => $operationLogExists,
                 'recentLogs'           => $recentLogs,
@@ -455,6 +468,382 @@ class AuthController extends Controller
             'message'        => trans('admin.two_factor_recovery_regenerated'),
             'recovery_codes' => $codes,
         ]);
+    }
+
+    /**
+     * Generate WebAuthn authentication options for discoverable passkey sign-in.
+     *
+     * @param Request $request Incoming request.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function passkeyLoginOptions(Request $request)
+    {
+        if (!$this->passkeysEnabled() || !$this->passkeysTableExists()) {
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.passkeys_disabled'),
+            ], 404);
+        }
+
+        $options = $this->passkeyService()->createAuthenticationOptions($request);
+
+        $request->session()->put('admin.passkey.login_challenge', $options['challenge']);
+        $request->session()->put('admin.passkey.login_expires_at', now()->addMinutes(5)->timestamp);
+
+        return response()->json([
+            'status'    => true,
+            'publicKey' => $options['publicKey'],
+        ]);
+    }
+
+    /**
+     * Verify a WebAuthn assertion and authenticate the matching administrator.
+     *
+     * @param Request $request Incoming request.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function passkeyLoginVerify(Request $request)
+    {
+        if (!$this->passkeysEnabled() || !$this->passkeysTableExists()) {
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.passkeys_disabled'),
+            ], 404);
+        }
+
+        $rateKey = 'passkey-login-tries-' . Admin::guardName() . '|' . sha1((string) $request->ip());
+        $maxAttempts = (int) config('admin.auth.throttle_attempts', 5);
+        $decaySeconds = (int) config('admin.auth.throttle_timeout', 900);
+
+        if (config('admin.auth.throttle_logins', true) && RateLimiter::tooManyAttempts($rateKey, $maxAttempts)) {
+            $seconds = RateLimiter::availableIn($rateKey);
+            $message = Lang::has('admin.throttle_logins')
+                ? trans('admin.throttle_logins', ['seconds' => $seconds])
+                : "Too many login attempts. Please try again in {$seconds} seconds.";
+
+            return response()->json([
+                'status'  => false,
+                'message' => $message,
+            ], 429);
+        }
+
+        $expectedChallenge = (string) $request->session()->pull('admin.passkey.login_challenge', '');
+        $expiresAt = (int) $request->session()->pull('admin.passkey.login_expires_at', 0);
+
+        if ($expectedChallenge === '' || ($expiresAt > 0 && time() > $expiresAt)) {
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.passkey_challenge_expired'),
+            ], 422);
+        }
+
+        $validated = $request->validate([
+            'id'                => 'required|string|max:512',
+            'clientDataJSON'    => 'required|string',
+            'authenticatorData' => 'required|string',
+            'signature'         => 'required|string',
+            'remember'          => 'nullable|boolean',
+        ]);
+
+        /** @var class-string<Passkey> $passkeyModel */
+        $passkeyModel = config('admin.database.passkeys_model', Passkey::class);
+        $passkey = $passkeyModel::findByCredentialId((string) $validated['id']);
+
+        if (!$passkey) {
+            if (config('admin.auth.throttle_logins', true)) {
+                RateLimiter::hit($rateKey, $decaySeconds);
+            }
+
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.passkey_not_found'),
+            ], 401);
+        }
+
+        try {
+            $result = $this->passkeyService()->verifyAuthentication(
+                $request,
+                $validated,
+                $expectedChallenge,
+                $passkey
+            );
+        } catch (\Throwable $e) {
+            if (config('admin.auth.throttle_logins', true)) {
+                RateLimiter::hit($rateKey, $decaySeconds);
+            }
+
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.passkey_verify_failed'),
+            ], 401);
+        }
+
+        $user = $passkey->user()->first();
+        if (!$user) {
+            if (config('admin.auth.throttle_logins', true)) {
+                RateLimiter::hit($rateKey, $decaySeconds);
+            }
+
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.passkey_not_found'),
+            ], 401);
+        }
+
+        RateLimiter::clear($rateKey);
+        $passkey->markUsed($result['sign_count'], $request->ip(), $result['backup_state']);
+
+        $remember = (bool) $request->boolean('remember');
+        $bypassTwoFactor = (bool) config('admin.auth.passkeys.bypass_two_factor', true) && $result['user_verified'];
+
+        if (!$bypassTwoFactor && method_exists($user, 'hasTwoFactorEnabled') && $user->hasTwoFactorEnabled()) {
+            $request->session()->put('admin.2fa.user_id', $user->getAuthIdentifier());
+            $request->session()->put('admin.2fa.remember', $remember);
+            $request->session()->put('admin.2fa.expires_at', now()->addMinutes(10)->timestamp);
+
+            return response()->json([
+                'status'   => true,
+                'redirect' => admin_url('auth/2fa'),
+            ]);
+        }
+
+        $this->guard()->login($user, $remember);
+        $request->session()->regenerate();
+        admin_toastr(trans('admin.login_successful'));
+
+        return response()->json([
+            'status'   => true,
+            'redirect' => redirect()->intended($this->redirectPath())->getTargetUrl(),
+        ]);
+    }
+
+    /**
+     * Generate WebAuthn registration options for adding a passkey to the current user.
+     *
+     * @param Request $request Incoming request.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function passkeyRegisterOptions(Request $request)
+    {
+        if (!$this->passkeysEnabled()) {
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.passkeys_disabled'),
+            ], 404);
+        }
+
+        if (!$this->passkeysTableExists()) {
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.passkeys_migration_missing'),
+            ], 503);
+        }
+
+        $user = Admin::user();
+        $excludeIds = method_exists($user, 'passkeys')
+            ? $user->passkeys()->pluck('credential_id')->all()
+            : [];
+
+        $options = $this->passkeyService()->createRegistrationOptions($request, $user, $excludeIds);
+
+        $request->session()->put('admin.passkey.register_challenge', $options['challenge']);
+        $request->session()->put('admin.passkey.register_expires_at', now()->addMinutes(5)->timestamp);
+
+        return response()->json([
+            'status'    => true,
+            'publicKey' => $options['publicKey'],
+        ]);
+    }
+
+    /**
+     * Verify and persist a newly registered WebAuthn passkey for the current user.
+     *
+     * @param Request $request Incoming request.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function passkeyRegisterVerify(Request $request)
+    {
+        if (!$this->passkeysEnabled()) {
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.passkeys_disabled'),
+            ], 404);
+        }
+
+        if (!$this->passkeysTableExists()) {
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.passkeys_migration_missing'),
+            ], 503);
+        }
+
+        $expectedChallenge = (string) $request->session()->pull('admin.passkey.register_challenge', '');
+        $expiresAt = (int) $request->session()->pull('admin.passkey.register_expires_at', 0);
+
+        if ($expectedChallenge === '' || ($expiresAt > 0 && time() > $expiresAt)) {
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.passkey_challenge_expired'),
+            ], 422);
+        }
+
+        $validated = $request->validate([
+            'name'              => 'required|string|max:120',
+            'id'                => 'nullable|string|max:512',
+            'clientDataJSON'    => 'required|string',
+            'attestationObject' => 'required|string',
+            'transports'        => 'nullable|array',
+            'transports.*'      => 'string|max:32',
+        ]);
+
+        try {
+            $credential = $this->passkeyService()->verifyRegistration($request, $validated, $expectedChallenge);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.passkey_register_failed'),
+            ], 422);
+        }
+
+        /** @var class-string<Passkey> $passkeyModel */
+        $passkeyModel = config('admin.database.passkeys_model', Passkey::class);
+        if ($passkeyModel::findByCredentialId($credential['credential_id'])) {
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.passkey_already_exists'),
+            ], 409);
+        }
+
+        $user = Admin::user();
+        $passkey = $user->passkeys()->create(array_merge($credential, [
+            'name' => trim((string) $validated['name']),
+        ]));
+
+        return response()->json([
+            'status'  => true,
+            'message' => trans('admin.passkey_added'),
+            'passkey' => [
+                'id'           => $passkey->id,
+                'name'         => $passkey->name,
+                'algorithm'    => $passkey->algorithm_label,
+                'backup_state' => (bool) $passkey->backup_state,
+                'last_used_at' => null,
+                'last_used_ip' => null,
+                'created_at'   => $passkey->created_at ? $passkey->created_at->format('Y-m-d H:i') : null,
+            ],
+        ], 201);
+    }
+
+    /**
+     * Rename a passkey owned by the authenticated administrator.
+     *
+     * @param Request $request Incoming request.
+     * @param int     $id      Passkey identifier.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function renamePasskey(Request $request, $id)
+    {
+        if (!$this->passkeysTableExists()) {
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.passkeys_migration_missing'),
+            ], 503);
+        }
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:120',
+        ]);
+
+        $passkey = Admin::user()->passkeys()->where('id', (int) $id)->first();
+        if (!$passkey) {
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.passkey_not_found'),
+            ], 404);
+        }
+
+        $passkey->name = trim((string) $validated['name']);
+        $passkey->save();
+
+        return response()->json([
+            'status'  => true,
+            'message' => trans('admin.passkey_renamed'),
+            'passkey' => [
+                'id'   => $passkey->id,
+                'name' => $passkey->name,
+            ],
+        ]);
+    }
+
+    /**
+     * Delete a passkey owned by the authenticated administrator.
+     *
+     * @param Request $request Incoming request.
+     * @param int     $id      Passkey identifier.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function deletePasskey(Request $request, $id)
+    {
+        if (!$this->passkeysTableExists()) {
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.passkeys_migration_missing'),
+            ], 503);
+        }
+
+        $passkey = Admin::user()->passkeys()->where('id', (int) $id)->first();
+        if (!$passkey) {
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.passkey_not_found'),
+            ], 404);
+        }
+
+        $passkey->delete();
+
+        return response()->json([
+            'status'  => true,
+            'message' => trans('admin.passkey_deleted'),
+        ]);
+    }
+
+    /**
+     * Determine whether passkey authentication is enabled in configuration.
+     *
+     * @return bool
+     */
+    protected function passkeysEnabled(): bool
+    {
+        return (bool) config('admin.auth.passkeys.enabled', true);
+    }
+
+    /**
+     * Determine whether the admin passkeys database table exists.
+     *
+     * @return bool
+     */
+    protected function passkeysTableExists(): bool
+    {
+        $tableName = config('admin.database.passkeys_table', 'admin_passkeys');
+        $connection = config('admin.database.connection') ?: config('database.default');
+
+        return Schema::connection($connection)->hasTable($tableName);
+    }
+
+    /**
+     * Resolve the WebAuthn passkey verifier service instance.
+     *
+     * @return PasskeyService
+     */
+    protected function passkeyService(): PasskeyService
+    {
+        return new PasskeyService();
     }
 
     /**

@@ -136,6 +136,47 @@
 				background: #f1f5f9;
 				color: #0f172a;
 			}
+			.lavero-login-divider {
+				display: flex;
+				align-items: center;
+				gap: 0.75rem;
+				margin: 1rem 0;
+				color: #94a3b8;
+				font-size: 0.75rem;
+				text-transform: uppercase;
+				letter-spacing: 0.04em;
+			}
+			.lavero-login-divider::before,
+			.lavero-login-divider::after {
+				content: '';
+				flex: 1;
+				height: 1px;
+				background: #e2e8f0;
+			}
+			.lavero-passkey-btn {
+				width: 100%;
+				padding: 0.62rem 1.25rem;
+				font-size: 0.92rem;
+				font-weight: 600;
+				border-radius: 10px;
+				border: 1px solid #cbd5e1;
+				background: #f8fafc;
+				color: #0f172a;
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				gap: 0.5rem;
+				transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+			}
+			.lavero-passkey-btn:hover:not(:disabled) {
+				background: #f1f5f9;
+				border-color: #94a3b8;
+				color: #0f172a;
+			}
+			.lavero-passkey-btn:disabled {
+				opacity: 0.7;
+				cursor: not-allowed;
+			}
 			@media (max-width: 575.98px) {
 				.lavero-login-header {
 					padding: 1.4rem 1.25rem;
@@ -201,6 +242,23 @@
 							<button type="submit" class="btn btn-primary lavero-login-submit">
 								{{ __('admin.login') }} <i class="icon-arrow-right ms-1"></i>
 							</button>
+
+							@if(!empty($passkeysEnabled))
+								<div id="la-passkey-login-section" class="d-none"
+									 data-options-url="{{ route('admin.passkeys.login.options') }}"
+									 data-verify-url="{{ route('admin.passkeys.login.verify') }}"
+									 data-csrf="{{ csrf_token() }}"
+									 data-loading-text="{{ __('admin.passkey_signing_in') }}"
+									 data-cancelled-text="{{ __('admin.passkey_cancelled') }}"
+									 data-error-text="{{ __('admin.passkey_verify_failed') }}">
+									<div class="lavero-login-divider">{{ __('admin.passkey_or') }}</div>
+									<div id="la-passkey-login-error" class="alert alert-danger py-2 px-3 small mb-2 d-none" role="alert"></div>
+									<button type="button" class="btn lavero-passkey-btn" id="btn-passkey-login">
+										<i class="icon-fingerprint"></i>
+										<span>{{ __('admin.passkey_login_button') }}</span>
+									</button>
+								</div>
+							@endif
 						</form>
 					@endif
 				</div>
@@ -221,6 +279,133 @@
 						}
 					});
 				}
+
+				var passkeySection = document.getElementById('la-passkey-login-section');
+				var passkeyBtn = document.getElementById('btn-passkey-login');
+				var passkeyError = document.getElementById('la-passkey-login-error');
+				if (!passkeySection || !passkeyBtn || !window.PublicKeyCredential || !window.isSecureContext || !navigator.credentials) {
+					return;
+				}
+
+				passkeySection.classList.remove('d-none');
+
+				function base64UrlToBuffer(value) {
+					var base64 = String(value || '').replace(/-/g, '+').replace(/_/g, '/');
+					while (base64.length % 4 !== 0) {
+						base64 += '=';
+					}
+					var raw = window.atob(base64);
+					var bytes = new Uint8Array(raw.length);
+					for (var i = 0; i < raw.length; i++) {
+						bytes[i] = raw.charCodeAt(i);
+					}
+					return bytes.buffer;
+				}
+
+				function bufferToBase64Url(buffer) {
+					var bytes = new Uint8Array(buffer);
+					var binary = '';
+					for (var i = 0; i < bytes.byteLength; i++) {
+						binary += String.fromCharCode(bytes[i]);
+					}
+					return window.btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+				}
+
+				function showPasskeyError(message) {
+					if (!passkeyError) return;
+					passkeyError.textContent = message;
+					passkeyError.classList.remove('d-none');
+				}
+
+				function clearPasskeyError() {
+					if (!passkeyError) return;
+					passkeyError.textContent = '';
+					passkeyError.classList.add('d-none');
+				}
+
+				passkeyBtn.addEventListener('click', function () {
+					clearPasskeyError();
+
+					var optionsUrl = passkeySection.getAttribute('data-options-url');
+					var verifyUrl = passkeySection.getAttribute('data-verify-url');
+					var tokenInput = passkeySection.closest('form') ? passkeySection.closest('form').querySelector('input[name="_token"]') : null;
+					var csrf = (tokenInput && tokenInput.value) || passkeySection.getAttribute('data-csrf') || '';
+					var loadingText = passkeySection.getAttribute('data-loading-text') || 'Signing in...';
+					var cancelledText = passkeySection.getAttribute('data-cancelled-text') || 'Passkey sign-in was cancelled.';
+					var fallbackError = passkeySection.getAttribute('data-error-text') || 'Passkey verification failed.';
+					var rememberInput = document.getElementById('remember');
+					var labelSpan = passkeyBtn.querySelector('span');
+					var originalLabel = labelSpan ? labelSpan.textContent : '';
+
+					passkeyBtn.disabled = true;
+					if (labelSpan) labelSpan.textContent = loadingText;
+
+					fetch(optionsUrl, {
+						method: 'POST',
+						headers: {
+							'Content-Type': 'application/json',
+							'Accept': 'application/json',
+							'X-CSRF-TOKEN': csrf
+						},
+						credentials: 'same-origin',
+						body: JSON.stringify({})
+					})
+						.then(function (resp) {
+							return resp.json().then(function (data) {
+								if (!resp.ok || !data || !data.status || !data.publicKey) {
+									throw new Error((data && data.message) || fallbackError);
+								}
+								return data.publicKey;
+							});
+						})
+						.then(function (publicKey) {
+							publicKey.challenge = base64UrlToBuffer(publicKey.challenge);
+							if (Array.isArray(publicKey.allowCredentials)) {
+								publicKey.allowCredentials = publicKey.allowCredentials.map(function (cred) {
+									return Object.assign({}, cred, { id: base64UrlToBuffer(cred.id) });
+								});
+							}
+							return navigator.credentials.get({ publicKey: publicKey });
+						})
+						.then(function (assertion) {
+							if (!assertion || !assertion.response) {
+								throw new Error(fallbackError);
+							}
+							return fetch(verifyUrl, {
+								method: 'POST',
+								headers: {
+									'Content-Type': 'application/json',
+									'Accept': 'application/json',
+									'X-CSRF-TOKEN': csrf
+								},
+								credentials: 'same-origin',
+								body: JSON.stringify({
+									id: assertion.id,
+									clientDataJSON: bufferToBase64Url(assertion.response.clientDataJSON),
+									authenticatorData: bufferToBase64Url(assertion.response.authenticatorData),
+									signature: bufferToBase64Url(assertion.response.signature),
+									remember: rememberInput && rememberInput.checked ? 1 : 0
+								})
+							});
+						})
+						.then(function (resp) {
+							return resp.json().then(function (data) {
+								if (!resp.ok || !data || !data.status) {
+									throw new Error((data && data.message) || fallbackError);
+								}
+								window.location.href = data.redirect || '/';
+							});
+						})
+						.catch(function (err) {
+							passkeyBtn.disabled = false;
+							if (labelSpan) labelSpan.textContent = originalLabel;
+							if (err && (err.name === 'NotAllowedError' || err.name === 'AbortError')) {
+								showPasskeyError(cancelledText);
+							} else {
+								showPasskeyError((err && err.message) || fallbackError);
+							}
+						});
+				});
 			})();
 		</script>
 	</body>
