@@ -506,13 +506,14 @@ SCRIPT;
 
         $this->prepareHandle();
 
-        $form = view('admin::widgets.form', $this->getVariables())->render();
+        if ($this->title && $this->inbox) {
+            $this->removeFormClass('card');
+            $form = view('admin::widgets.form', $this->getVariables())->render();
 
-        if (!$this->title || !$this->inbox) {
-            return $form;
+            return (new Box($this->title, $form))->flushBody()->render();
         }
 
-        return (new Box($this->title, $form))->render();
+        return view('admin::widgets.form', $this->getVariables())->render();
     }
 
     /**

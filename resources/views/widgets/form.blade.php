@@ -16,19 +16,19 @@
     <!-- /.box-body -->
     @if(count($buttons) > 0)
     <div class="card-footer">
-        <div class="row">
-            <div class="col-md-{{$width['label']}}"></div>
+        <div class="row g-0 w-100 align-items-center">
+            <div class="col-md-{{$width['label']}} d-none d-md-block"></div>
 
-            <div class="col-md-{{$width['field']}}">
+            <div class="col-12 col-md-{{$width['field']}} d-flex flex-wrap align-items-center justify-content-between gap-2">
                 @if(in_array('reset', $buttons))
-                <div class="btn-group float-start">
-                    <button type="reset" class="btn btn-secondary float-end">{{ trans('admin.reset') }}</button>
+                <div class="me-auto">
+                    <button type="reset" class="btn btn-secondary">{{ trans('admin.reset') }}</button>
                 </div>
                 @endif
 
                 @if(in_array('submit', $buttons))
-                <div class="btn-group float-end">
-                    <button type="submit" class="btn btn-info float-end">{{ trans('admin.submit') }}</button>
+                <div class="ms-auto">
+                    <button type="submit" class="btn btn-info">{{ trans('admin.submit') }}</button>
                 </div>
                 @endif
             </div>

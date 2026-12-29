@@ -37,6 +37,13 @@ class Box extends Widget implements Renderable
     protected $styles = [];
 
     /**
+     * Whether to remove padding from the box body so embedded forms sit flush.
+     *
+     * @var bool
+     */
+    protected $flushBody = false;
+
+    /**
      * @var string
      */
     protected $script;
@@ -80,6 +87,20 @@ class Box extends Widget implements Renderable
     }
 
     /**
+     * Remove default horizontal/vertical padding from the box body.
+     *
+     * @param bool $flush Whether to render `.card-body.p-0`.
+     *
+     * @return $this
+     */
+    public function flushBody(bool $flush = true)
+    {
+        $this->flushBody = $flush;
+
+        return $this;
+    }
+
+    /**
      * Set box content.
      *
      * @param string $content
@@ -90,6 +111,7 @@ class Box extends Widget implements Renderable
     {
         if (is_object($content) && method_exists($content, 'removeFormClass')) {
             $content->removeFormClass('card');
+            $this->flushBody = true;
         }
 
         if ($content instanceof Renderable) {
@@ -198,6 +220,7 @@ class Box extends Widget implements Renderable
             'title'      => $this->title,
             'content'    => $this->content,
             'footer'     => $this->footer,
+            'flushBody'  => $this->flushBody,
             'tools'      => $this->tools,
             'attributes' => $this->formatAttributes(),
             'script'     => $this->script,

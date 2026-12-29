@@ -120,6 +120,12 @@
 }
 
 /* Box-wrapped Widgets\Form flush bleed */
+.card > .card-body.p-0 > form > .lavero-screen-panels--top,
+.card > .card-body.p-0 > form > .lavero-screen-panels--bottom {
+    margin: 0;
+    width: auto;
+}
+
 .card > .card-body > form.card > .lavero-screen-panels--top {
     margin: -1rem -1rem 1rem -1rem;
     width: auto;

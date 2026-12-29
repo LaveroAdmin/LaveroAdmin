@@ -194,7 +194,27 @@
     }
 }
 .card {
-    > .card-body > form.card,
+    > .card-body.p-0 > form {
+        margin: 0;
+        border: 0;
+        box-shadow: none;
+        background: transparent;
+
+        > .card-body {
+            padding: 1.25rem;
+        }
+
+        > .card-footer {
+            margin: 0;
+            padding: 1rem 1.25rem;
+            background: var(--la-card-footer-bg, #f8fafc);
+            border-top: 1px solid var(--la-border, #e2e8f0);
+            border-bottom-left-radius: var(--bs-card-inner-border-radius, 9px);
+            border-bottom-right-radius: var(--bs-card-inner-border-radius, 9px);
+        }
+    }
+
+    > .card-body:not(.p-0) > form.card,
     form.card {
         margin: 0;
         box-shadow: none;
@@ -210,6 +230,21 @@
             background: transparent;
             padding: 1rem 0 0 0;
             margin: 1rem 0 0 0;
+        }
+    }
+
+    > .card-body:not(.p-0) > form:has(> .card-footer) {
+        > .card-body {
+            padding: 0;
+        }
+
+        > .card-footer {
+            margin: 1rem -1rem -1rem -1rem;
+            padding: 1rem 1.25rem;
+            background: var(--la-card-footer-bg, #f8fafc);
+            border-top: 1px solid var(--la-border, #e2e8f0);
+            border-bottom-left-radius: var(--bs-card-inner-border-radius, 9px);
+            border-bottom-right-radius: var(--bs-card-inner-border-radius, 9px);
         }
     }
 
