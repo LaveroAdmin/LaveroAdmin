@@ -13,14 +13,12 @@
     $storeUrl = route('admin.tokens.store');
     $destroyUrlTemplate = route('admin.tokens.destroy', ['id' => '__ID__']);
     $destroyAllUrl = route('admin.tokens.destroy-all');
-    $mcpEndpointUrl = url('/mcp/admin');
 @endphp
 
 <div class="card mb-0" id="la-api-tokens-card" data-tokens-initialized="0"
      data-store-url="{{ $storeUrl }}"
      data-destroy-url="{{ $destroyUrlTemplate }}"
      data-destroy-all-url="{{ $destroyAllUrl }}"
-     data-mcp-url="{{ $mcpEndpointUrl }}"
      data-confirm-text="{{ __('admin.api_token_revoke_confirm') }}"
      data-confirm-all-text="{{ __('admin.api_token_revoke_all_confirm') }}"
      data-copied-text="{{ __('admin.api_token_copied') }}"
@@ -83,8 +81,6 @@
                 <div class="col-12 d-flex flex-wrap align-items-center justify-content-between gap-2 pt-1">
                     <div class="la-ability-chips" id="la-ability-chips">
                         <button type="button" class="la-ability-chip is-active" data-ability="*">*</button>
-                        <button type="button" class="la-ability-chip" data-ability="mcp:read">mcp:read</button>
-                        <button type="button" class="la-ability-chip" data-ability="mcp:write">mcp:write</button>
                         <button type="button" class="la-ability-chip" data-ability="read">read</button>
                         <button type="button" class="la-ability-chip" data-ability="write">write</button>
                     </div>
@@ -103,18 +99,13 @@
                     <button type="button" class="btn btn-xs btn-outline-secondary" id="la-token-copy-header-btn">
                         <i class="icon-copy me-1"></i>{{ __('admin.api_token_copy_header') }}
                     </button>
-                    <button type="button" class="btn btn-xs btn-outline-primary" id="la-token-copy-mcp-btn">
-                        <i class="icon-code me-1"></i>{{ __('admin.api_token_copy_mcp_json') }}
-                    </button>
                 </div>
             </div>
             <pre class="la-code-block mb-2" id="la-token-plain-value"></pre>
-            <div class="small text-muted mb-2">
+            <div class="small text-muted mb-0">
                 {{ __('admin.api_token_auth_header_hint') }}
                 <code class="la-code" id="la-token-header-preview"></code>
             </div>
-            <div class="small fw-semibold text-muted mb-1">{{ __('admin.api_token_mcp_config') }}</div>
-            <pre class="la-console mb-0" id="la-token-mcp-json"></pre>
         </div>
 
         <div class="card-body p-0">
@@ -201,7 +192,6 @@
         var storeUrl = card.getAttribute('data-store-url');
         var destroyTpl = card.getAttribute('data-destroy-url');
         var destroyAllUrl = card.getAttribute('data-destroy-all-url');
-        var mcpUrl = card.getAttribute('data-mcp-url');
         var confirmText = card.getAttribute('data-confirm-text');
         var confirmAllText = card.getAttribute('data-confirm-all-text');
         var copiedText = card.getAttribute('data-copied-text');
@@ -221,11 +211,9 @@
         var revealBox = document.getElementById('la-token-reveal');
         var plainEl = document.getElementById('la-token-plain-value');
         var headerEl = document.getElementById('la-token-header-preview');
-        var mcpJsonEl = document.getElementById('la-token-mcp-json');
         var copyBtn = document.getElementById('la-token-copy-btn');
         var copyLabel = document.getElementById('la-token-copy-label');
         var copyHeaderBtn = document.getElementById('la-token-copy-header-btn');
-        var copyMcpBtn = document.getElementById('la-token-copy-mcp-btn');
         var submitBtn = document.getElementById('la-token-submit-btn');
         var csrfToken = (window.LA && LA.token) || (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
 
@@ -386,20 +374,9 @@
                 }
 
                 var plain = result.data.plain_text_token;
-                var mcpJson = JSON.stringify({
-                    mcpServers: {
-                        'lavero-admin': {
-                            url: mcpUrl,
-                            headers: {
-                                Authorization: 'Bearer ' + plain
-                            }
-                        }
-                    }
-                }, null, 2);
 
                 plainEl.textContent = plain;
                 headerEl.textContent = 'Authorization: Bearer ' + plain;
-                if (mcpJsonEl) mcpJsonEl.textContent = mcpJson;
                 revealBox.classList.remove('d-none');
 
                 appendRow(result.data.token);
@@ -427,11 +404,6 @@
         if (copyHeaderBtn) {
             copyHeaderBtn.addEventListener('click', function () {
                 copyToClip(headerEl.textContent || '', null);
-            });
-        }
-        if (copyMcpBtn && mcpJsonEl) {
-            copyMcpBtn.addEventListener('click', function () {
-                copyToClip(mcpJsonEl.textContent || '', null);
             });
         }
 

@@ -347,7 +347,7 @@
         </div>
     @endif
 
-    <!-- Tab Panel: API Tokens & MCP -->
+    <!-- Tab Panel: API Tokens -->
     <div id="la-setting-panel-tokens" class="{{ $activeTab === 'tokens' ? '' : 'd-none' }}" data-setting-panel="tokens">
         @include('admin::auth.setting-tokens', [
             'tokens'      => $tokens,
