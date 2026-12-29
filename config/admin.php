@@ -450,6 +450,24 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Built-in Cookie Consent
+    |--------------------------------------------------------------------------
+    |
+    | Manage public cookie notification banner, categories, and automatic
+    | integration with extensions such as laveroadmin/analytics.
+    |
+    */
+    'cookie_consent' => [
+        'enable'          => env('ADMIN_COOKIE_CONSENT', true),
+        'auto_middleware' => env('ADMIN_COOKIE_CONSENT_AUTO_MIDDLEWARE', true),
+        'cookie_name'     => 'cookie_consent',
+        'legacy_cookie'   => 'cookie_consent_accepted',
+        'cookie_days'     => 365,
+        'table'           => 'admin_cookie_consent_settings',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Settings for extensions.
     |--------------------------------------------------------------------------
     |

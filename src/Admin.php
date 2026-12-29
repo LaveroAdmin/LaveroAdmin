@@ -25,7 +25,7 @@ class Admin
      *
      * @var string
      */
-    public const VERSION = '1.2.0';
+    public const VERSION = '1.3.0';
 
     /**
      * The navbar object.
@@ -461,6 +461,8 @@ class Admin
                 $router->resource('auth/permissions', 'PermissionController')->names('admin.auth.permissions');
                 $router->resource('auth/menu', 'MenuController', ['except' => ['create']])->names('admin.auth.menu');
                 $router->resource('auth/logs', 'LogController', ['only' => ['index', 'destroy']])->names('admin.auth.logs');
+                $router->get('auth/cookie-consent', 'CookieConsentController@index')->name('admin.cookie-consent.index');
+                $router->post('auth/cookie-consent', 'CookieConsentController@save')->name('admin.cookie-consent.save');
 
                 $router->post('_handle_form_', 'HandleController@handleForm')->name('admin.handle-form');
                 $router->post('_handle_action_', 'HandleController@handleAction')->name('admin.handle-action');
@@ -548,6 +550,13 @@ class Admin
             if ($instance instanceof self) {
                 $instance->menu = [];
                 $instance->navbar = null;
+            }
+        }
+
+        if (function_exists('app') && app()->resolved('lavero.cookie_consent')) {
+            $cookieConsent = app('lavero.cookie_consent');
+            if ($cookieConsent instanceof CookieConsent\CookieConsent) {
+                $cookieConsent->reset();
             }
         }
     }

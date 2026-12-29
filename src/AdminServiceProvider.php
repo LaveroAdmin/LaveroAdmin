@@ -44,13 +44,14 @@ class AdminServiceProvider extends ServiceProvider
      * @var array
      */
     protected $routeMiddleware = [
-        'admin.auth'       => Middleware\Authenticate::class,
-        'admin.throttle'   => Middleware\Throttle::class,
-        'admin.pjax'       => Middleware\Pjax::class,
-        'admin.log'        => Middleware\LogOperation::class,
-        'admin.permission' => Middleware\Permission::class,
-        'admin.bootstrap'  => Middleware\Bootstrap::class,
-        'admin.session'    => Middleware\Session::class,
+        'admin.auth'           => Middleware\Authenticate::class,
+        'admin.throttle'       => Middleware\Throttle::class,
+        'admin.pjax'           => Middleware\Pjax::class,
+        'admin.log'            => Middleware\LogOperation::class,
+        'admin.permission'     => Middleware\Permission::class,
+        'admin.bootstrap'      => Middleware\Bootstrap::class,
+        'admin.session'        => Middleware\Session::class,
+        'admin.cookie-consent' => Middleware\CookieConsentMiddleware::class,
     ];
 
     /**
@@ -78,12 +79,15 @@ class AdminServiceProvider extends ServiceProvider
     public function boot()
     {
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'admin');
+        $this->loadTranslationsFrom(__DIR__.'/../resources/lang', 'lavero-admin');
+        $this->loadMigrationsFrom(__DIR__.'/../database/cookie_consent_migrations');
 
         if (file_exists($routes = admin_path('routes.php'))) {
             $this->loadRoutesFrom($routes);
         }
 
         $this->registerPublishing();
+        $this->registerCookieConsentMiddleware();
         $this->bladeDirectives();
 
         $this->app->terminating(function () {
@@ -94,6 +98,26 @@ class AdminServiceProvider extends ServiceProvider
             $this->app['events']->listen('\Laravel\Octane\Events\RequestTerminated', function () {
                 Admin::resetState();
             });
+        }
+    }
+
+    /**
+     * Register automatic public HTML injection middleware for built-in Cookie Consent.
+     *
+     * @return void
+     */
+    protected function registerCookieConsentMiddleware()
+    {
+        if (!config('admin.cookie_consent.enable', true) || !config('admin.cookie_consent.auto_middleware', true)) {
+            return;
+        }
+
+        $kernelContract = \Illuminate\Contracts\Http\Kernel::class;
+        if ($this->app->bound($kernelContract)) {
+            $kernel = $this->app->make($kernelContract);
+            if (method_exists($kernel, 'pushMiddleware')) {
+                $kernel->pushMiddleware(Middleware\CookieConsentMiddleware::class);
+            }
         }
     }
 
@@ -198,6 +222,11 @@ class AdminServiceProvider extends ServiceProvider
      */
     public function register()
     {
+        $this->app->singleton('lavero.cookie_consent', function () {
+            return new CookieConsent\CookieConsent();
+        });
+        $this->app->alias('lavero.cookie_consent', CookieConsent\CookieConsent::class);
+
         $this->loadAdminAuthConfig();
 
         $this->registerRouteMiddleware();
@@ -248,6 +277,25 @@ class AdminServiceProvider extends ServiceProvider
 
         Blade::directive('endbox', function ($expression) {
             return "<?php echo (new \LaveroAdmin\Admin\Widgets\Box(\$__laveroBoxTitle, ob_get_clean()))->render(); ?>";
+        });
+
+        Blade::directive('cookieConsentHead', function () {
+            return "<?php echo app('lavero.cookie_consent')->renderHead(); ?>";
+        });
+
+        Blade::directive('cookieConsentBody', function () {
+            return "<?php echo app('lavero.cookie_consent')->renderBody(); ?>";
+        });
+
+        Blade::directive('cookieBanner', function () {
+            return "<?php echo app('lavero.cookie_consent')->renderBanner(); ?>";
+        });
+
+        Blade::directive('cookieSettingsButton', function ($expression) {
+            $label = trim((string) $expression);
+            $arg = $label !== '' ? $label : 'null';
+
+            return "<?php echo app('lavero.cookie_consent')->renderTrigger({$arg}); ?>";
         });
     }
 }

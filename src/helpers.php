@@ -328,3 +328,15 @@ if (!function_exists('admin_get_route')) {
         return config('admin.route.prefix').'.'.$name;
     }
 }
+
+if (!function_exists('cookie_consent')) {
+    /**
+     * Get the built-in LaveroAdmin Cookie Consent manager instance.
+     *
+     * @return \LaveroAdmin\Admin\CookieConsent\CookieConsent
+     */
+    function cookie_consent()
+    {
+        return app('lavero.cookie_consent');
+    }
+}

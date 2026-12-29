@@ -31,6 +31,8 @@ Default credentials:
 
 The configuration file is located at `config/admin.php`.
 
+LaveroAdmin also includes a built-in **Cookie Consent** manager (`/admin/auth/cookie-consent`) with light/dark/glass themes, custom categories, Blade directives (`@cookieBanner`, `@cookieSettingsButton`, `@cookieConsentHead`, `@cookieConsentBody`), and automatic integration with `laveroadmin/analytics`. Run `php artisan migrate` on existing installations to create the `admin_cookie_consent_settings` table.
+
 ## Extensions
 
 LaveroAdmin supports official extensions:
