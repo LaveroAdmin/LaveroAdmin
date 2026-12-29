@@ -1,99 +1,125 @@
-<div class="card mt-4 border-0 shadow-sm">
-    <div class="card-header bg-transparent py-3">
-        <h5 class="card-title mb-0 d-flex align-items-center">
-            <i class="icon-shield-alt text-primary me-2 fs-5"></i>
-            {{ __('admin.two_factor_auth') }}
-        </h5>
-    </div>
-    <div class="card-body">
-        @php
-            $user = Admin::user();
-            $enabled = method_exists($user, 'hasTwoFactorEnabled') && $user->hasTwoFactorEnabled();
-            $existingCodesCount = ($enabled && is_array($user->two_factor_recovery_codes))
-            ? count($user->two_factor_recovery_codes)
-            : 0;
-        @endphp
+@php
+    $user = Admin::user();
+    $enabled = method_exists($user, 'hasTwoFactorEnabled') && $user->hasTwoFactorEnabled();
+    $existingCodesCount = ($enabled && is_array($user->two_factor_recovery_codes))
+        ? count($user->two_factor_recovery_codes)
+        : 0;
+@endphp
 
+<div class="card mb-0" id="la-2fa-card" data-2fa-initialized="0"
+     data-setup-url="{{ admin_url('auth/2fa/setup') }}"
+     data-confirm-url="{{ admin_url('auth/2fa/confirm') }}"
+     data-disable-url="{{ admin_url('auth/2fa/disable') }}"
+     data-regen-url="{{ route('admin.2fa.recovery-codes') }}"
+     data-csrf="{{ csrf_token() }}"
+     data-username="{{ $user->username }}"
+     data-copied-text="{{ __('admin.codes_copied') }}"
+     data-title-2fa="{{ __('admin.two_factor_auth') }}"
+     data-error-text="{{ __('admin.error') }}"
+     data-invalid-code="{{ __('admin.invalid_code') }}"
+     data-password-label="{{ __('admin.password') }}"
+     data-cancel-text="{{ __('admin.cancel') }}"
+     data-disable-text="{{ __('admin.disable_2fa') }}"
+     data-regen-title="{{ __('admin.setting_2fa_regenerate_codes') }}"
+     data-regen-text="{{ __('admin.setting_2fa_regenerate_confirm') }}">
+    <div class="card-header">
+        <h5 class="card-title mb-0 d-flex align-items-center gap-2">
+            <i class="icon-shield-alt text-muted"></i>
+            <span>{{ __('admin.two_factor_auth') }}</span>
+            <span class="la-badge {{ $enabled ? 'la-badge--success' : 'la-badge--neutral' }}">
+                <span class="la-dot {{ $enabled ? 'la-dot--success' : '' }}"></span>
+                {{ $enabled ? __('admin.two_factor_enabled') : __('admin.two_factor_disabled') }}
+            </span>
+        </h5>
+        <div class="small text-muted mt-1">{{ __('admin.setting_2fa_desc') }}</div>
+    </div>
+
+    <div class="card-body">
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
-            <div>
-                <div class="d-flex align-items-center gap-2 mb-1">
-                    <span class="badge {{ $enabled ? 'bg-success' : 'bg-secondary' }}">
-                        {{ $enabled ? __('admin.two_factor_enabled') : __('admin.two_factor_disabled') }}
-                    </span>
-                    @if($enabled && !empty($user->two_factor_confirmed_at))
-                        <span class="text-muted small">
-                            ({{ $user->two_factor_confirmed_at->format('d.m.Y H:i') }})
-                        </span>
-                    @endif
-                </div>
-                <p class="text-muted small mb-0">
-                    {{ __('admin.scan_qr_code') }}
-                </p>
+            <div class="small text-muted">
+                @if($enabled && !empty($user->two_factor_confirmed_at))
+                    <span class="la-tabular">{{ $user->two_factor_confirmed_at->format('d.m.Y H:i') }}</span> ·
+                @endif
+                {{ __('admin.scan_qr_code') }}
             </div>
 
-            <div>
+            <div class="d-flex flex-wrap gap-2">
                 @if(!$enabled)
-                    <button type="button" class="btn btn-primary" id="btn-start-2fa">
-                        <i class="icon-key me-1"></i> {{ __('admin.enable_2fa') }}
+                    <button type="button" class="btn btn-sm btn-primary" id="btn-start-2fa">
+                        <i class="icon-key me-1"></i>{{ __('admin.enable_2fa') }}
                     </button>
                 @else
-                    <button type="button" class="btn btn-outline-danger" id="btn-disable-2fa">
-                        <i class="icon-times me-1"></i> {{ __('admin.disable_2fa') }}
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-regen-2fa-codes">
+                        <i class="icon-sync-alt me-1"></i>{{ __('admin.setting_2fa_regenerate_codes') }}
+                    </button>
+                    <button type="button" class="btn btn-sm btn-soft-danger" id="btn-disable-2fa">
+                        <i class="icon-times me-1"></i>{{ __('admin.disable_2fa') }}
                     </button>
                 @endif
             </div>
         </div>
 
-        {{-- Existing Recovery Codes Summary (Codes are hashed after setup) --}}
         @if($enabled && $existingCodesCount > 0)
-            <div class="mt-4 pt-3 border-top">
-                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-                    <div>
-                        <span class="fw-semibold small">
-                            <i class="icon-shield-alt text-primary me-1"></i> {{ __('admin.recovery_codes') }}
-                        </span>
-                        <span class="badge bg-light text-dark border ms-1">{{ $existingCodesCount }}</span>
+            <div class="mt-3 pt-3 border-top">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="fw-semibold small">{{ __('admin.recovery_codes') }}</span>
+                        <span class="la-badge la-badge--neutral la-tabular" id="la-2fa-codes-count">{{ $existingCodesCount }}</span>
                     </div>
                     <span class="text-muted small">{{ __('admin.recovery_codes_hint') }}</span>
+                </div>
+
+                <div id="la-2fa-regen-container" class="d-none mt-3">
+                    <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 mb-2">
+                        <button type="button" class="btn btn-xs btn-outline-secondary" id="btn-copy-regen-codes">
+                            <i class="icon-copy me-1"></i><span id="label-copy-regen-codes">{{ __('admin.copy_codes') }}</span>
+                        </button>
+                        <button type="button" class="btn btn-xs btn-outline-secondary" id="btn-download-regen-codes">
+                            <i class="icon-download me-1"></i>{{ __('admin.download_codes') }}
+                        </button>
+                    </div>
+                    <div id="container-regen-codes" class="la-recovery-grid"></div>
                 </div>
             </div>
         @endif
 
-        {{-- 2FA Setup Container (Hidden until clicked) --}}
         <div id="container-2fa-setup" class="d-none mt-4 pt-3 border-top">
             <div class="row g-4 align-items-center">
                 <div class="col-md-4 text-center">
-                    <div class="p-2 border rounded bg-white d-inline-block shadow-sm">
-                        <img id="img-2fa-qr" src="" alt="2FA QR Code" width="180" height="180" class="d-block" />
+                    <div class="la-qr-frame">
+                        <img id="img-2fa-qr" src="" alt="2FA QR Code" width="176" height="176">
                     </div>
-                    <div class="mt-2 font-monospace small text-muted text-break" id="text-2fa-secret"></div>
+                    <div class="mt-2 d-inline-flex align-items-center gap-2 flex-wrap justify-content-center">
+                        <code class="la-code text-break" id="text-2fa-secret"></code>
+                        <button type="button" class="btn btn-xs btn-outline-secondary" id="btn-copy-2fa-secret" title="{{ __('admin.setting_2fa_copy_secret') }}">
+                            <i class="icon-copy"></i>
+                        </button>
+                    </div>
                 </div>
-                <div class="col-md-8">
-                    <h6 class="fw-bold mb-2">{{ __('admin.scan_qr_code') }}</h6>
-                    <p class="text-muted small mb-3">
-                        {{ __('admin.recovery_codes_hint') }}
-                    </p>
 
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <span class="fw-semibold small text-secondary">
-                            <i class="icon-shield-alt me-1"></i> {{ __('admin.recovery_codes') }}
-                        </span>
-                        <div class="btn-group btn-group-sm">
-                            <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-copy-codes" title="{{ __('admin.copy_codes') }}">
-                                <i class="icon-copy me-1"></i> <span id="label-copy-codes">{{ __('admin.copy_codes') }}</span>
+                <div class="col-md-8">
+                    <h6 class="fw-bold mb-1">{{ __('admin.scan_qr_code') }}</h6>
+                    <p class="text-muted small mb-3">{{ __('admin.recovery_codes_hint') }}</p>
+
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                        <span class="fw-semibold small text-muted">{{ __('admin.recovery_codes') }}</span>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-xs btn-outline-secondary" id="btn-copy-codes">
+                                <i class="icon-copy me-1"></i><span id="label-copy-codes">{{ __('admin.copy_codes') }}</span>
                             </button>
-                            <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-download-codes" title="{{ __('admin.download_codes') }}">
-                                <i class="icon-download me-1"></i> {{ __('admin.download_codes') }}
+                            <button type="button" class="btn btn-xs btn-outline-secondary" id="btn-download-codes">
+                                <i class="icon-download me-1"></i>{{ __('admin.download_codes') }}
                             </button>
                         </div>
                     </div>
 
-                    <div id="container-recovery-codes" class="p-3 bg-light rounded font-monospace small mb-3 row row-cols-2 row-cols-sm-4 g-2"></div>
+                    <div id="container-recovery-codes" class="la-recovery-grid mb-3"></div>
 
-                    <div class="input-group mb-3" style="max-width: 320px;">
-                        <input type="text" id="input-2fa-verify-code" class="form-control text-center font-monospace" placeholder="000000" maxlength="6" />
+                    <div class="input-group" style="max-width: 300px;">
+                        <input type="text" id="input-2fa-verify-code" class="form-control text-center font-monospace la-tabular"
+                               placeholder="000000" maxlength="6" autocomplete="one-time-code" inputmode="numeric">
                         <button type="button" class="btn btn-primary" id="btn-confirm-2fa">
-                            <i class="icon-check me-1"></i> {{ __('admin.submit') }}
+                            <i class="icon-check me-1"></i>{{ __('admin.submit') }}
                         </button>
                     </div>
                 </div>
@@ -102,247 +128,290 @@
     </div>
 </div>
 
-<script>
-;(function() {
-    let btnStart = document.getElementById('btn-start-2fa');
-    let btnDisable = document.getElementById('btn-disable-2fa');
-    let setupContainer = document.getElementById('container-2fa-setup');
-    let imgQr = document.getElementById('img-2fa-qr');
-    let textSecret = document.getElementById('text-2fa-secret');
-    let recoveryContainer = document.getElementById('container-recovery-codes');
-    let inputCode = document.getElementById('input-2fa-verify-code');
-    let btnConfirm = document.getElementById('btn-confirm-2fa');
-
-    let btnCopyCodes = document.getElementById('btn-copy-codes');
-    let btnDownloadCodes = document.getElementById('btn-download-codes');
-    let labelCopyCodes = document.getElementById('label-copy-codes');
-
-    let currentRecoveryCodes = [];
-    let currentUsername = @json(Admin::user()->username);
-
-    function copyToClipboard(codes, labelEl) {
-        if (!codes || !codes.length) return;
-        let text = codes.join('\n');
-        let done = function() {
-            if (labelEl) {
-                let original = labelEl.innerText;
-                labelEl.innerText = '{{ __('admin.codes_copied') }}';
-                setTimeout(function() { labelEl.innerText = original; }, 2000);
-            }
-        };
-
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(done).catch(function() {
-                fallbackCopy(text, done);
-            });
-        } else {
-            fallbackCopy(text, done);
+<script data-exec-on-popstate>
+(function () {
+    function initTwoFactor() {
+        var card = document.getElementById('la-2fa-card');
+        if (!card || card.getAttribute('data-2fa-initialized') === '1') {
+            return;
         }
-    }
+        card.setAttribute('data-2fa-initialized', '1');
 
-    function fallbackCopy(text, callback) {
-        let textarea = document.createElement('textarea');
-        textarea.value = text;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        try {
-            document.execCommand('copy');
-            if (callback) callback();
-        } catch(e) {}
-        document.body.removeChild(textarea);
-    }
+        var setupUrl = card.getAttribute('data-setup-url');
+        var confirmUrl = card.getAttribute('data-confirm-url');
+        var disableUrl = card.getAttribute('data-disable-url');
+        var regenUrl = card.getAttribute('data-regen-url');
+        var csrf = card.getAttribute('data-csrf');
+        var currentUsername = card.getAttribute('data-username');
+        var copiedText = card.getAttribute('data-copied-text');
+        var title2fa = card.getAttribute('data-title-2fa');
+        var errorText = card.getAttribute('data-error-text');
+        var invalidCodeText = card.getAttribute('data-invalid-code');
+        var passwordLabel = card.getAttribute('data-password-label');
+        var cancelText = card.getAttribute('data-cancel-text');
+        var disableText = card.getAttribute('data-disable-text');
+        var regenTitle = card.getAttribute('data-regen-title');
+        var regenText = card.getAttribute('data-regen-text');
 
-    function downloadAsTextFile(codes, username) {
-        if (!codes || !codes.length) return;
-        let content = "# {{ config('admin.name', 'Lavero Admin') }} 2FA Recovery Codes\n" +
-                      "# User: " + username + "\n" +
-                      "# Date: " + new Date().toLocaleString() + "\n" +
-                      "# Store these codes safely. Each code can be used only once.\n\n" +
-                      codes.join('\n') + "\n";
-        let blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-        let url = URL.createObjectURL(blob);
-        let a = document.createElement('a');
-        a.href = url;
-        a.download = '2fa-recovery-codes-' + username + '.txt';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-    }
+        var btnStart = document.getElementById('btn-start-2fa');
+        var btnDisable = document.getElementById('btn-disable-2fa');
+        var btnRegen = document.getElementById('btn-regen-2fa-codes');
+        var setupContainer = document.getElementById('container-2fa-setup');
+        var imgQr = document.getElementById('img-2fa-qr');
+        var textSecret = document.getElementById('text-2fa-secret');
+        var btnCopySecret = document.getElementById('btn-copy-2fa-secret');
+        var recoveryContainer = document.getElementById('container-recovery-codes');
+        var inputCode = document.getElementById('input-2fa-verify-code');
+        var btnConfirm = document.getElementById('btn-confirm-2fa');
+        var btnCopyCodes = document.getElementById('btn-copy-codes');
+        var btnDownloadCodes = document.getElementById('btn-download-codes');
+        var labelCopyCodes = document.getElementById('label-copy-codes');
 
-    if (btnCopyCodes) {
-        btnCopyCodes.addEventListener('click', function() {
-            copyToClipboard(currentRecoveryCodes, labelCopyCodes);
-        });
-    }
+        var regenContainer = document.getElementById('la-2fa-regen-container');
+        var regenGrid = document.getElementById('container-regen-codes');
+        var btnCopyRegen = document.getElementById('btn-copy-regen-codes');
+        var btnDownloadRegen = document.getElementById('btn-download-regen-codes');
+        var labelCopyRegen = document.getElementById('label-copy-regen-codes');
+        var countBadge = document.getElementById('la-2fa-codes-count');
 
-    if (btnDownloadCodes) {
-        btnDownloadCodes.addEventListener('click', function() {
-            downloadAsTextFile(currentRecoveryCodes, currentUsername);
-        });
-    }
+        var currentRecoveryCodes = [];
+        var regenRecoveryCodes = [];
 
-    if (btnStart) {
-        btnStart.addEventListener('click', function() {
-            btnStart.disabled = true;
-            fetch('{{ admin_url('auth/2fa/setup') }}', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+        function copyText(text, labelEl) {
+            if (!text) return;
+            var done = function () {
+                if (labelEl) {
+                    var orig = labelEl.textContent;
+                    labelEl.textContent = copiedText;
+                    setTimeout(function () { labelEl.textContent = orig; }, 1800);
+                } else if (window.admin && admin.toastr) {
+                    admin.toastr.success(copiedText);
                 }
-            })
-            .then(res => res.json())
-            .then(data => {
-                btnStart.disabled = false;
-                if (data.status) {
-                    currentRecoveryCodes = data.recovery_codes;
-                    imgQr.src = data.qr_url;
-                    textSecret.innerText = data.secret;
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done).catch(done);
+            } else {
+                done();
+            }
+        }
 
-                    recoveryContainer.innerHTML = '';
-                    data.recovery_codes.forEach(code => {
-                        let div = document.createElement('div');
-                        div.className = 'col text-center p-2 bg-white rounded border';
-                        div.innerText = code;
-                        recoveryContainer.appendChild(div);
-                    });
-
-                    setupContainer.classList.remove('d-none');
-                    inputCode.focus();
-                } else {
-                    Swal.fire({
-                        icon: 'error',
-                        title: '{{ __('admin.error') }}',
-                        text: data.message || 'Error setting up 2FA',
-                        confirmButtonColor: '#12161f'
-                    });
-                }
-            })
-            .catch(() => {
-                btnStart.disabled = false;
+        function renderCodes(container, codes) {
+            container.innerHTML = '';
+            codes.forEach(function (code) {
+                var div = document.createElement('div');
+                div.className = 'la-recovery-code';
+                div.textContent = code;
+                container.appendChild(div);
             });
-        });
-    }
+        }
 
-    if (btnConfirm) {
-        btnConfirm.addEventListener('click', function() {
-            let code = inputCode.value.trim();
-            if (!code || code.length !== 6) {
+        function downloadCodes(codes) {
+            if (!codes || !codes.length) return;
+            var content = '# LaveroAdmin 2FA Recovery Codes\n# User: ' + currentUsername + '\n# Date: ' + new Date().toLocaleString() + '\n\n' + codes.join('\n') + '\n';
+            var blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = '2fa-recovery-codes-' + currentUsername + '.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        if (btnCopySecret && textSecret) {
+            btnCopySecret.addEventListener('click', function () {
+                copyText(textSecret.textContent || '', null);
+            });
+        }
+        if (btnCopyCodes) {
+            btnCopyCodes.addEventListener('click', function () {
+                copyText(currentRecoveryCodes.join('\n'), labelCopyCodes);
+            });
+        }
+        if (btnDownloadCodes) {
+            btnDownloadCodes.addEventListener('click', function () {
+                downloadCodes(currentRecoveryCodes);
+            });
+        }
+        if (btnCopyRegen) {
+            btnCopyRegen.addEventListener('click', function () {
+                copyText(regenRecoveryCodes.join('\n'), labelCopyRegen);
+            });
+        }
+        if (btnDownloadRegen) {
+            btnDownloadRegen.addEventListener('click', function () {
+                downloadCodes(regenRecoveryCodes);
+            });
+        }
+
+        if (btnStart) {
+            btnStart.addEventListener('click', function () {
+                btnStart.disabled = true;
+                fetch(setupUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf }
+                })
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    btnStart.disabled = false;
+                    if (data.status) {
+                        currentRecoveryCodes = data.recovery_codes || [];
+                        imgQr.src = data.qr_url;
+                        textSecret.textContent = data.secret;
+                        renderCodes(recoveryContainer, currentRecoveryCodes);
+                        setupContainer.classList.remove('d-none');
+                        if (inputCode) inputCode.focus();
+                    } else if (window.Swal) {
+                        Swal.fire({ icon: 'error', title: errorText, text: data.message || errorText, confirmButtonColor: '#0f172a' });
+                    }
+                })
+                .catch(function () { btnStart.disabled = false; });
+            });
+        }
+
+        function submitConfirm() {
+            var code = (inputCode.value || '').trim();
+            if (code.length !== 6) {
                 inputCode.classList.add('is-invalid');
                 return;
             }
             inputCode.classList.remove('is-invalid');
             btnConfirm.disabled = true;
 
-            fetch('{{ admin_url('auth/2fa/confirm') }}', {
+            fetch(confirmUrl, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                },
-                body: JSON.stringify({
-                    code: code
-                })
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                body: JSON.stringify({ code: code })
             })
-            .then(res => res.json())
-            .then(data => {
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
                 btnConfirm.disabled = false;
                 if (data.status) {
-                    Swal.fire({
-                        icon: 'success',
-                        title: '{{ __('admin.two_factor_auth') }}',
-                        text: data.message || '2FA enabled successfully!',
-                        confirmButtonColor: '#12161f',
-                        timer: 1500,
-                        showConfirmButton: false
-                    }).then(function() {
+                    if (window.Swal) {
+                        Swal.fire({ icon: 'success', title: title2fa, text: data.message, timer: 1400, showConfirmButton: false })
+                            .then(function () { window.location.reload(); });
+                    } else {
                         window.location.reload();
-                    });
-                } else {
-                    Swal.fire({
-                        icon: 'error',
-                        title: '{{ __('admin.error') }}',
-                        text: data.message || '{{ __('admin.invalid_code') }}',
-                        confirmButtonColor: '#12161f'
-                    });
+                    }
+                } else if (window.Swal) {
+                    Swal.fire({ icon: 'error', title: errorText, text: data.message || invalidCodeText, confirmButtonColor: '#0f172a' });
                 }
             })
-            .catch(() => {
-                btnConfirm.disabled = false;
+            .catch(function () { btnConfirm.disabled = false; });
+        }
+
+        if (btnConfirm) {
+            btnConfirm.addEventListener('click', submitConfirm);
+        }
+        if (inputCode) {
+            inputCode.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    submitConfirm();
+                }
             });
-        });
-    }
+        }
 
-    if (btnDisable) {
-        btnDisable.addEventListener('click', function() {
-            Swal.fire({
-                title: '{{ __('admin.disable_2fa') }}?',
-                input: 'password',
-                inputLabel: '{{ __('admin.password') }}',
-                inputPlaceholder: '{{ __('admin.password') }}',
-                inputAttributes: {
-                    autocapitalize: 'off',
-                    autocomplete: 'current-password'
-                },
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#dc3545',
-                cancelButtonColor: '#6c757d',
-                confirmButtonText: '{{ __('admin.disable_2fa') }}',
-                cancelButtonText: '{{ __('admin.cancel') }}',
-                preConfirm: function(password) {
-                    if (!password) {
-                        Swal.showValidationMessage('{{ __('admin.password') }}');
-                        return false;
+        if (btnDisable) {
+            btnDisable.addEventListener('click', function () {
+                if (!window.Swal) return;
+                Swal.fire({
+                    title: disableText + '?',
+                    input: 'password',
+                    inputLabel: passwordLabel,
+                    inputPlaceholder: passwordLabel,
+                    inputAttributes: { autocapitalize: 'off', autocomplete: 'current-password' },
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc2626',
+                    cancelButtonColor: '#64748b',
+                    confirmButtonText: disableText,
+                    cancelButtonText: cancelText,
+                    preConfirm: function (password) {
+                        if (!password) {
+                            Swal.showValidationMessage(passwordLabel);
+                            return false;
+                        }
+                        return password;
                     }
-                    return password;
-                }
-            }).then(function(result) {
-                if (!result.isConfirmed && !result.value) {
-                    return;
-                }
-                btnDisable.disabled = true;
-
-                fetch('{{ admin_url('auth/2fa/disable') }}', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                    },
-                    body: JSON.stringify({
-                        password: result.value
+                }).then(function (result) {
+                    if (!result.isConfirmed || !result.value) return;
+                    btnDisable.disabled = true;
+                    fetch(disableUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                        body: JSON.stringify({ password: result.value })
                     })
-                })
-                .then(res => res.json())
-                .then(data => {
-                    btnDisable.disabled = false;
-                    if (data.status) {
-                        Swal.fire({
-                            icon: 'success',
-                            title: '{{ __('admin.two_factor_auth') }}',
-                            text: data.message,
-                            timer: 1500,
-                            showConfirmButton: false
-                        }).then(function() {
-                            window.location.reload();
-                        });
-                    } else {
-                        Swal.fire({
-                            icon: 'error',
-                            title: '{{ __('admin.error') }}',
-                            text: data.message || 'Error disabling 2FA',
-                            confirmButtonColor: '#12161f'
-                        });
-                    }
-                })
-                .catch(() => {
-                    btnDisable.disabled = false;
+                    .then(function (res) { return res.json(); })
+                    .then(function (data) {
+                        btnDisable.disabled = false;
+                        if (data.status) {
+                            Swal.fire({ icon: 'success', title: title2fa, text: data.message, timer: 1400, showConfirmButton: false })
+                                .then(function () { window.location.reload(); });
+                        } else {
+                            Swal.fire({ icon: 'error', title: errorText, text: data.message || errorText, confirmButtonColor: '#0f172a' });
+                        }
+                    })
+                    .catch(function () { btnDisable.disabled = false; });
                 });
             });
-        });
+        }
+
+        if (btnRegen) {
+            btnRegen.addEventListener('click', function () {
+                if (!window.Swal) return;
+                Swal.fire({
+                    title: regenTitle,
+                    text: regenText,
+                    input: 'password',
+                    inputLabel: passwordLabel,
+                    inputPlaceholder: passwordLabel,
+                    inputAttributes: { autocapitalize: 'off', autocomplete: 'current-password' },
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#0f172a',
+                    cancelButtonColor: '#64748b',
+                    confirmButtonText: regenTitle,
+                    cancelButtonText: cancelText,
+                    preConfirm: function (password) {
+                        if (!password) {
+                            Swal.showValidationMessage(passwordLabel);
+                            return false;
+                        }
+                        return password;
+                    }
+                }).then(function (result) {
+                    if (!result.isConfirmed || !result.value) return;
+                    btnRegen.disabled = true;
+                    fetch(regenUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                        body: JSON.stringify({ password: result.value })
+                    })
+                    .then(function (res) { return res.json(); })
+                    .then(function (data) {
+                        btnRegen.disabled = false;
+                        if (data.status && Array.isArray(data.recovery_codes)) {
+                            regenRecoveryCodes = data.recovery_codes;
+                            renderCodes(regenGrid, regenRecoveryCodes);
+                            if (regenContainer) regenContainer.classList.remove('d-none');
+                            if (countBadge) countBadge.textContent = String(regenRecoveryCodes.length);
+                            if (window.admin && admin.toastr && data.message) admin.toastr.success(data.message);
+                        } else {
+                            Swal.fire({ icon: 'error', title: errorText, text: data.message || errorText, confirmButtonColor: '#0f172a' });
+                        }
+                    })
+                    .catch(function () { btnRegen.disabled = false; });
+                });
+            });
+        }
+    }
+
+    initTwoFactor();
+    if (!window.__laTwoFactorPjaxBound) {
+        window.__laTwoFactorPjaxBound = true;
+        document.addEventListener('pjax:end', initTwoFactor);
     }
 })();
 </script>

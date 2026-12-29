@@ -25,7 +25,7 @@ class Admin
      *
      * @var string
      */
-    public const VERSION = '1.7.1';
+    public const VERSION = '1.8.0';
 
     /**
      * The navbar object.
@@ -478,14 +478,17 @@ class Admin
             $router->post('auth/logout', $authController . '@postLogout')->name('admin.logout');
             $router->get('auth/setting', $authController . '@getSetting')->name('admin.setting');
             $router->put('auth/setting', $authController . '@putSetting');
+            $router->put('auth/setting/password', $authController . '@updatePassword')->name('admin.setting.password');
 
             $router->get('auth/2fa', $authController . '@get2FaChallenge')->name('admin.2fa.challenge');
             $router->post('auth/2fa', $authController . '@post2FaChallenge');
             $router->post('auth/2fa/setup', $authController . '@setup2Fa')->name('admin.2fa.setup');
             $router->post('auth/2fa/confirm', $authController . '@confirm2Fa')->name('admin.2fa.confirm');
             $router->post('auth/2fa/disable', $authController . '@disable2Fa')->name('admin.2fa.disable');
+            $router->post('auth/2fa/recovery-codes', $authController . '@regenerate2FaRecoveryCodes')->name('admin.2fa.recovery-codes');
 
             $router->post('auth/tokens', $authController . '@createApiToken')->name('admin.tokens.store');
+            $router->delete('auth/tokens', $authController . '@revokeAllApiTokens')->name('admin.tokens.destroy-all');
             $router->delete('auth/tokens/{id}', $authController . '@revokeApiToken')->name('admin.tokens.destroy');
         });
     }

@@ -9,7 +9,10 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use LaveroAdmin\Admin\Auth\Database\OperationLog;
 use LaveroAdmin\Admin\Auth\TwoFactor\RecoveryCodes;
 use LaveroAdmin\Admin\Auth\TwoFactor\TwoFactorAuthenticator;
 use LaveroAdmin\Admin\Facades\Admin;
@@ -142,28 +145,68 @@ class AuthController extends Controller
     }
 
     /**
-     * User setting page.
+     * Render the redesigned tabbed account settings page.
      *
-     * @param Content $content
+     * @param Content $content Layout content builder.
      *
      * @return Content
      */
     public function getSetting(Content $content)
     {
-        $form = $this->settingForm();
-        $form->tools(
-            function (Form\Tools $tools) {
-                $tools->disableList();
-                $tools->disableDelete();
-                $tools->disableView();
-            }
-        );
+        $user = Admin::user();
+        $connection = config('admin.database.connection') ?: config('database.default');
+
+        $roles = method_exists($user, 'roles') ? $user->roles()->get() : collect();
+        $permissions = method_exists($user, 'allPermissions') ? $user->allPermissions() : collect();
+
+        $apiTokensTable = config('admin.database.api_tokens_table', 'admin_api_tokens');
+        $apiTokensTableExists = Schema::connection($connection)->hasTable($apiTokensTable);
+        $tokens = ($apiTokensTableExists && method_exists($user, 'apiTokens'))
+            ? $user->apiTokens()->latest('id')->get()
+            : collect();
+
+        $operationLogEnabled = (bool) config('admin.operation_log.enable', true);
+        $operationLogTable = config('admin.database.operation_log_table', 'admin_operation_log');
+        $operationLogExists = $operationLogEnabled && Schema::connection($connection)->hasTable($operationLogTable);
+        $recentLogs = $operationLogExists
+            ? OperationLog::query()
+                ->where('user_id', $user->getAuthIdentifier())
+                ->latest('id')
+                ->limit(15)
+                ->get()
+            : collect();
+
+        $allowedTabs = $operationLogEnabled
+            ? ['profile', 'security', 'tokens', 'activity']
+            : ['profile', 'security', 'tokens'];
+
+        $activeTab = (string) request()->query('tab', 'profile');
+        $errors = session('errors');
+        if ($errors && method_exists($errors, 'hasBag') && $errors->hasBag('password')) {
+            $activeTab = 'security';
+        }
+        if (!in_array($activeTab, $allowedTabs, true)) {
+            $activeTab = 'profile';
+        }
+
+        $rawAvatar = method_exists($user, 'getRawOriginal')
+            ? $user->getRawOriginal('avatar')
+            : ($user->getAttributes()['avatar'] ?? null);
 
         return $content
             ->title(trans('admin.user_setting'))
-            ->body($form->edit(Admin::user()->id))
-            ->body(view('admin::auth.setting-2fa'))
-            ->body(view('admin::auth.setting-tokens'));
+            ->body(view('admin::auth.setting', [
+                'user'                 => $user,
+                'hasCustomAvatar'      => !empty($rawAvatar),
+                'roles'                => $roles,
+                'permissions'          => $permissions,
+                'tokens'               => $tokens,
+                'apiTokensTableExists' => $apiTokensTableExists,
+                'operationLogEnabled'  => $operationLogEnabled,
+                'operationLogExists'   => $operationLogExists,
+                'recentLogs'           => $recentLogs,
+                'activeTab'            => $activeTab,
+            ]));
     }
 
     /**
@@ -376,6 +419,45 @@ class AuthController extends Controller
     }
 
     /**
+     * Regenerate 2FA recovery codes after confirming the user's current password.
+     *
+     * @param Request $request Incoming request.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function regenerate2FaRecoveryCodes(Request $request)
+    {
+        $request->validate([
+            'password' => 'required|string',
+        ]);
+
+        $user = Admin::user();
+        if (!$user || !Hash::check((string) $request->input('password'), (string) $user->password)) {
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.setting_current_password_invalid'),
+            ], 422);
+        }
+
+        if (!method_exists($user, 'hasTwoFactorEnabled') || !$user->hasTwoFactorEnabled()) {
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.two_factor_disabled'),
+            ], 422);
+        }
+
+        $codes = RecoveryCodes::generate(8);
+        $user->two_factor_recovery_codes = RecoveryCodes::hashAll($codes);
+        $user->save();
+
+        return response()->json([
+            'status'         => true,
+            'message'        => trans('admin.two_factor_recovery_regenerated'),
+            'recovery_codes' => $codes,
+        ]);
+    }
+
+    /**
      * Create a new personal API token for the authenticated administrator.
      *
      * @param Request $request Incoming request.
@@ -387,7 +469,7 @@ class AuthController extends Controller
         $tableName = config('admin.database.api_tokens_table', 'admin_api_tokens');
         $connection = config('admin.database.connection') ?: config('database.default');
 
-        if (!\Illuminate\Support\Facades\Schema::connection($connection)->hasTable($tableName)) {
+        if (!Schema::connection($connection)->hasTable($tableName)) {
             return response()->json([
                 'status'  => false,
                 'message' => trans('admin.api_tokens_migration_missing'),
@@ -428,6 +510,34 @@ class AuthController extends Controller
     }
 
     /**
+     * Revoke (delete) all personal API tokens owned by the authenticated administrator.
+     *
+     * @param Request $request Incoming request.
+     *
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function revokeAllApiTokens(Request $request)
+    {
+        $tableName = config('admin.database.api_tokens_table', 'admin_api_tokens');
+        $connection = config('admin.database.connection') ?: config('database.default');
+
+        if (!Schema::connection($connection)->hasTable($tableName)) {
+            return response()->json([
+                'status'  => false,
+                'message' => trans('admin.api_tokens_migration_missing'),
+            ], 503);
+        }
+
+        $deleted = Admin::user()->apiTokens()->delete();
+
+        return response()->json([
+            'status'  => true,
+            'deleted' => (int) $deleted,
+            'message' => trans('admin.api_tokens_revoked_all'),
+        ]);
+    }
+
+    /**
      * Revoke (delete) a personal API token owned by the authenticated administrator.
      *
      * @param Request $request Incoming request.
@@ -440,7 +550,7 @@ class AuthController extends Controller
         $tableName = config('admin.database.api_tokens_table', 'admin_api_tokens');
         $connection = config('admin.database.connection') ?: config('database.default');
 
-        if (!\Illuminate\Support\Facades\Schema::connection($connection)->hasTable($tableName)) {
+        if (!Schema::connection($connection)->hasTable($tableName)) {
             return response()->json([
                 'status'  => false,
                 'message' => trans('admin.api_tokens_migration_missing'),
@@ -464,13 +574,91 @@ class AuthController extends Controller
     }
 
     /**
-     * Update user setting.
+     * Update user profile settings or delegate to legacy settingForm().
+     *
+     * @param Request $request Incoming request.
      *
      * @return \Symfony\Component\HttpFoundation\Response
      */
-    public function putSetting()
+    public function putSetting(Request $request)
     {
-        return $this->settingForm()->update(Admin::user()->id);
+        if ($request->input('_section') !== 'profile') {
+            return $this->settingForm()->update(Admin::user()->id);
+        }
+
+        $validated = $request->validate([
+            'name'          => 'required|string|max:255',
+            'avatar'        => 'nullable|image|max:4096',
+            'remove_avatar' => 'nullable|boolean',
+        ]);
+
+        $user = Admin::user();
+        $user->name = trim((string) $validated['name']);
+
+        $diskName = (string) config('admin.upload.disk', 'admin');
+        $disks = (array) config('filesystems.disks', []);
+        $hasDisk = $diskName !== '' && array_key_exists($diskName, $disks);
+        $rawAvatar = method_exists($user, 'getRawOriginal')
+            ? (string) $user->getRawOriginal('avatar')
+            : (string) ($user->getAttributes()['avatar'] ?? '');
+
+        if ($request->boolean('remove_avatar')) {
+            if ($hasDisk && $rawAvatar !== '' && !url()->isValidUrl($rawAvatar)) {
+                Storage::disk($diskName)->delete($rawAvatar);
+            }
+            $user->avatar = null;
+        } elseif ($request->hasFile('avatar') && $hasDisk) {
+            $directory = trim((string) config('admin.upload.directory.image', 'images'), '/');
+            $storedPath = Storage::disk($diskName)->putFile($directory, $request->file('avatar'));
+
+            if ($storedPath) {
+                if ($rawAvatar !== '' && !url()->isValidUrl($rawAvatar)) {
+                    Storage::disk($diskName)->delete($rawAvatar);
+                }
+                $user->avatar = $storedPath;
+            }
+        }
+
+        $user->save();
+
+        admin_toastr(trans('admin.update_succeeded'));
+
+        return redirect(admin_url('auth/setting?tab=profile'));
+    }
+
+    /**
+     * Update the authenticated administrator password after verifying current password.
+     *
+     * @param Request $request Incoming request.
+     *
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function updatePassword(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'current_password' => 'required|string',
+            'password'         => 'required|string|min:6|confirmed',
+        ]);
+
+        if ($validator->fails()) {
+            return redirect(admin_url('auth/setting?tab=security'))
+                ->withErrors($validator, 'password');
+        }
+
+        $user = Admin::user();
+        if (!$user || !Hash::check((string) $request->input('current_password'), (string) $user->password)) {
+            return redirect(admin_url('auth/setting?tab=security'))
+                ->withErrors([
+                    'current_password' => trans('admin.setting_current_password_invalid'),
+                ], 'password');
+        }
+
+        $user->password = Hash::make((string) $request->input('password'));
+        $user->save();
+
+        admin_toastr(trans('admin.setting_password_updated'));
+
+        return redirect(admin_url('auth/setting?tab=security'));
     }
 
     /**
