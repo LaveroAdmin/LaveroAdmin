@@ -401,12 +401,14 @@ ul.dropdown-menu.user-menu {
     }
 
     table {
-        .form-label {
+        .form-label,
+        .control-label {
             text-align: left;
         }
     }
 
-    .form-label {
+    .form-label,
+    .control-label {
         padding-top: 0.3rem;
         margin-bottom: 0;
         text-align: right;
@@ -421,7 +423,8 @@ ul.dropdown-menu.user-menu {
     }
 
     .form-horizontal {
-        .form-label {
+        .form-label,
+        .control-label {
             text-align: left;
         }
     }
