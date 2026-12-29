@@ -5,6 +5,10 @@
     ) ?: '{}';
     $hideLabel = htmlspecialchars($texts['hide_settings'], ENT_QUOTES, 'UTF-8');
     $customizeLabel = htmlspecialchars($texts['customize'], ENT_QUOTES, 'UTF-8');
+    $shadowMode = (string) ($styleConfig['shadow'] ?? 'medium');
+    $hasBackdrop = !empty($styleConfig['backdrop']);
+    $inlineStyle = (string) ($styleConfig['inline_style'] ?? '');
+    $customCss = trim((string) ($styleConfig['custom_css'] ?? ''));
 @endphp
 <style id="lavero-cookie-consent-styles">
     .lavero-cookie-banner {
@@ -23,17 +27,20 @@
         --lcc-badge-text: #047857;
         --lcc-switch-off: #cbd5e1;
         --lcc-switch-on: #111827;
+        --lcc-max-width: 680px;
+        --lcc-radius: 16px;
+        --lcc-btn-radius: 9px;
         --lcc-shadow: 0 18px 42px rgba(15, 23, 42, 0.18), 0 2px 8px rgba(15, 23, 42, 0.06);
 
         position: fixed;
         bottom: calc(16px + env(safe-area-inset-bottom, 0px));
         z-index: 1080;
         width: calc(100% - 24px);
-        max-width: 680px;
+        max-width: var(--lcc-max-width);
         background: var(--lcc-bg);
         color: var(--lcc-text);
         border: 1px solid var(--lcc-border);
-        border-radius: 16px;
+        border-radius: var(--lcc-radius);
         box-shadow: var(--lcc-shadow);
         padding: 16px 18px;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -45,6 +52,39 @@
         transform: translateY(18px);
         transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
         box-sizing: border-box;
+    }
+
+    .lavero-cookie-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 1079;
+        background: rgba(15, 23, 42, 0.42);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .lavero-cookie-backdrop.is-visible {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    .lavero-cookie-banner--shadow-none {
+        --lcc-shadow: none;
+    }
+
+    .lavero-cookie-banner--shadow-soft {
+        --lcc-shadow: 0 6px 18px rgba(15, 23, 42, 0.09);
+    }
+
+    .lavero-cookie-banner--shadow-medium {
+        --lcc-shadow: 0 18px 42px rgba(15, 23, 42, 0.18), 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    .lavero-cookie-banner--shadow-strong {
+        --lcc-shadow: 0 24px 60px rgba(0, 0, 0, 0.34), 0 6px 16px rgba(0, 0, 0, 0.16);
     }
 
     .lavero-cookie-banner *,
@@ -70,6 +110,32 @@
         right: 16px;
     }
 
+    .lavero-cookie-banner--bottom-bar {
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        max-width: none;
+        border-radius: 0;
+        border-left: 0;
+        border-right: 0;
+        border-bottom: 0;
+        padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        transform: translateY(100%);
+    }
+
+    .lavero-cookie-banner--bottom-bar .lavero-cookie-banner__body {
+        max-width: var(--lcc-max-width);
+        margin: 0 auto;
+    }
+
+    .lavero-cookie-banner--top-bar {
+        top: calc(16px + env(safe-area-inset-top, 0px));
+        bottom: auto;
+        left: 50%;
+        transform: translate(-50%, -18px);
+    }
+
     .lavero-cookie-banner.is-visible {
         opacity: 1;
         visibility: visible;
@@ -77,8 +143,13 @@
     }
 
     .lavero-cookie-banner--bottom-left.is-visible,
-    .lavero-cookie-banner--bottom-right.is-visible {
+    .lavero-cookie-banner--bottom-right.is-visible,
+    .lavero-cookie-banner--bottom-bar.is-visible {
         transform: translateY(0);
+    }
+
+    .lavero-cookie-banner--top-bar.is-visible {
+        transform: translate(-50%, 0);
     }
 
     .lavero-cookie-banner--dark {
@@ -326,7 +397,7 @@
     .lavero-cookie-banner__btn {
         appearance: none;
         border: 1px solid transparent;
-        border-radius: 9px;
+        border-radius: var(--lcc-btn-radius);
         padding: 8px 14px;
         font-size: 13px;
         font-weight: 600;
@@ -413,6 +484,24 @@
             transform: translateY(0);
         }
 
+        .lavero-cookie-banner--top-bar {
+            top: calc(12px + env(safe-area-inset-top, 0px));
+            bottom: auto;
+            transform: translateY(-18px);
+        }
+
+        .lavero-cookie-banner--top-bar.is-visible {
+            transform: translateY(0);
+        }
+
+        .lavero-cookie-banner--bottom-bar {
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 0;
+            padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        }
+
         .lavero-cookie-banner__actions {
             flex-direction: column;
             align-items: stretch;
@@ -434,8 +523,17 @@
     }
 </style>
 
+@if($customCss !== '')
+<style id="lavero-cookie-consent-custom-styles">{!! $customCss !!}</style>
+@endif
+
+@if($hasBackdrop)
+<div id="laveroCookieBackdrop" class="lavero-cookie-backdrop" hidden></div>
+@endif
+
 <div id="laveroCookieBanner"
-     class="lavero-cookie-banner lavero-cookie-banner--{{ $position }} lavero-cookie-banner--{{ $theme }}"
+     class="lavero-cookie-banner lavero-cookie-banner--{{ $position }} lavero-cookie-banner--{{ $theme }} lavero-cookie-banner--shadow-{{ $shadowMode }}"
+     style="{{ $inlineStyle }}"
      role="dialog"
      aria-live="polite"
      aria-label="{{ $texts['aria_label'] }}"
@@ -667,17 +765,31 @@
         var current = parseStoredState(cfg) || cfg.state || {};
         syncCheckboxes(banner, current);
         setSettingsExpanded(banner, Boolean(openSettings));
+        var backdrop = document.getElementById('laveroCookieBackdrop');
+        if (backdrop) {
+            backdrop.hidden = false;
+        }
         banner.hidden = false;
         window.requestAnimationFrame(function () {
             banner.classList.add('is-visible');
+            if (backdrop) {
+                backdrop.classList.add('is-visible');
+            }
         });
     }
 
     function hideBanner(banner) {
+        var backdrop = document.getElementById('laveroCookieBackdrop');
         banner.classList.remove('is-visible');
+        if (backdrop) {
+            backdrop.classList.remove('is-visible');
+        }
         window.setTimeout(function () {
             if (!banner.classList.contains('is-visible')) {
                 banner.hidden = true;
+                if (backdrop) {
+                    backdrop.hidden = true;
+                }
             }
         }, 260);
     }
@@ -831,6 +943,17 @@
     }
 
     document.addEventListener('click', function (e) {
+        if (e.target && e.target.id === 'laveroCookieBackdrop') {
+            var bdBanner = getBanner();
+            if (bdBanner && !bdBanner.hidden) {
+                var bdCfg = readConfig(bdBanner);
+                if (bdCfg.decided || parseStoredState(bdCfg)) {
+                    hideBanner(bdBanner);
+                }
+            }
+            return;
+        }
+
         var trigger = e.target && e.target.closest
             ? e.target.closest('#openCookieSettingsBtn, [data-cookie-consent-open]')
             : null;

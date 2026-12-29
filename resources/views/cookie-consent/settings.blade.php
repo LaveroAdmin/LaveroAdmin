@@ -4,6 +4,24 @@
     $analyticsActiveCount = count(array_filter($analyticsProviders, static function ($p) {
         return !empty($p['is_active']);
     }));
+
+    $curPosition = (string) ($settings['position'] ?? 'bottom-center');
+    $curTheme = (string) ($settings['theme'] ?? 'auto');
+    $curShadow = (string) ($settings['style_shadow'] ?? 'medium');
+    $curMaxWidth = max(320, min(1200, (int) ($settings['style_max_width'] ?? 680)));
+    $curRadius = max(0, min(32, (int) ($settings['style_border_radius'] ?? 16)));
+    $curBtnRadius = max(0, min(32, (int) ($settings['style_button_radius'] ?? 9)));
+    $curBackdrop = ($settings['style_backdrop'] ?? '0') === '1';
+
+    $colorFields = [
+        ['key' => 'style_bg_color', 'label' => 'color_bg', 'fallback' => '#ffffff', 'cssVar' => '--lcc-prev-bg'],
+        ['key' => 'style_text_color', 'label' => 'color_text', 'fallback' => '#1e293b', 'cssVar' => '--lcc-prev-text'],
+        ['key' => 'style_border_color', 'label' => 'color_border', 'fallback' => '#e2e8f0', 'cssVar' => '--lcc-prev-border'],
+        ['key' => 'style_primary_color', 'label' => 'color_primary', 'fallback' => '#111827', 'cssVar' => '--lcc-prev-primary'],
+        ['key' => 'style_primary_text_color', 'label' => 'color_primary_text', 'fallback' => '#ffffff', 'cssVar' => '--lcc-prev-primary-text'],
+        ['key' => 'style_secondary_bg_color', 'label' => 'color_secondary_bg', 'fallback' => '#f1f5f9', 'cssVar' => '--lcc-prev-sec-bg'],
+        ['key' => 'style_secondary_text_color', 'label' => 'color_secondary_text', 'fallback' => '#0f172a', 'cssVar' => '--lcc-prev-sec-text'],
+    ];
 @endphp
 
 <style>
@@ -16,7 +34,7 @@
     .lcc-status-bar {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.65rem;
+        gap: 0.6rem;
         align-items: center;
     }
 
@@ -24,11 +42,11 @@
         display: inline-flex;
         align-items: center;
         gap: 0.4rem;
-        padding: 0.35rem 0.75rem;
+        padding: 0.34rem 0.78rem;
         border-radius: 999px;
         font-size: 0.8rem;
         font-weight: 600;
-        border: 1px solid var(--border-color, rgba(0, 0, 0, 0.1));
+        border: 1px solid var(--border-color, #e2e8f0);
         background: var(--card-bg, #ffffff);
         color: var(--text-color, #1e293b);
     }
@@ -51,29 +69,50 @@
         border-color: rgba(59, 130, 246, 0.28);
     }
 
-    [data-bs-theme="dark"] .lcc-pill--ok {
-        background: rgba(52, 211, 153, 0.16);
-        color: #6ee7b7;
-        border-color: rgba(52, 211, 153, 0.32);
+    .lcc-service-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.16rem 0.52rem;
+        border-radius: 999px;
+        font-size: 0.74rem;
+        font-weight: 600;
+        background: rgba(16, 185, 129, 0.14);
+        color: #047857;
+        border: 1px solid rgba(16, 185, 129, 0.32);
     }
 
-    [data-bs-theme="dark"] .lcc-pill--muted {
-        background: rgba(148, 163, 184, 0.14);
-        color: #cbd5e1;
-        border-color: rgba(148, 163, 184, 0.28);
+    .lcc-card-header {
+        padding: 0.75rem 1.25rem 0;
+        border-bottom: 1px solid var(--border-color, #e2e8f0);
+        background: transparent;
     }
 
-    [data-bs-theme="dark"] .lcc-pill--info {
-        background: rgba(96, 165, 250, 0.16);
-        color: #93c5fd;
-        border-color: rgba(96, 165, 250, 0.32);
+    .lcc-nav-tabs {
+        border-bottom: 0;
+        gap: 0.25rem;
+    }
+
+    .lcc-nav-tabs .nav-link {
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+        font-weight: 500;
+        font-size: 0.88rem;
+        color: var(--text-muted, #64748b);
+        padding: 0.6rem 0.95rem;
+        white-space: nowrap;
+    }
+
+    .lcc-nav-tabs .nav-link.active {
+        color: var(--text-color, #0f172a);
+        background: var(--card-bg, #ffffff);
+        border-color: var(--border-color, #e2e8f0) var(--border-color, #e2e8f0) var(--card-bg, #ffffff);
     }
 
     .lcc-section-card {
-        border: 1px solid var(--border-color, rgba(0, 0, 0, 0.08));
+        border: 1px solid var(--border-color, #e2e8f0);
         border-radius: 12px;
         background: var(--card-bg, #ffffff);
-        padding: 1.15rem;
+        padding: 1.15rem 1.25rem;
         margin-bottom: 1rem;
     }
 
@@ -99,14 +138,14 @@
     }
 
     .lcc-provider-box--empty {
-        border-color: var(--border-color, rgba(0, 0, 0, 0.16));
+        border-color: var(--border-color, #cbd5e1);
         background: rgba(100, 116, 139, 0.05);
     }
 
     .lcc-details {
-        border: 1px solid var(--border-color, rgba(0, 0, 0, 0.1));
+        border: 1px solid var(--border-color, #e2e8f0);
         border-radius: 10px;
-        background: var(--body-bg, rgba(0, 0, 0, 0.015));
+        background: var(--code-bg, rgba(15, 23, 42, 0.02));
     }
 
     .lcc-details summary {
@@ -115,58 +154,182 @@
         font-weight: 600;
         font-size: 0.875rem;
         list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
     }
 
     .lcc-details summary::-webkit-details-marker {
         display: none;
     }
 
+    .lcc-details summary::after {
+        content: "+";
+        font-weight: 700;
+        color: var(--text-muted, #64748b);
+    }
+
+    .lcc-details[open] summary::after {
+        content: "−";
+    }
+
     .lcc-details-body {
-        padding: 0.85rem 0.9rem 0.95rem;
-        border-top: 1px solid var(--border-color, rgba(0, 0, 0, 0.08));
+        padding: 0.9rem 0.95rem 1rem;
+        border-top: 1px solid var(--border-color, #e2e8f0);
+    }
+
+    .lcc-color-row {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+    }
+
+    .lcc-color-row input[type="color"] {
+        width: 36px;
+        height: 31px;
+        padding: 2px;
+        border: 1px solid var(--border-color, #cbd5e1);
+        border-radius: 6px;
+        background: transparent;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .lcc-preview-sticky {
+        position: sticky;
+        top: 76px;
     }
 
     .lcc-preview-stage {
-        border: 1px dashed var(--border-color, rgba(0, 0, 0, 0.18));
+        position: relative;
+        border: 1px dashed var(--border-color, #cbd5e1);
         border-radius: 12px;
-        padding: 1.5rem 1rem;
-        background: linear-gradient(135deg, rgba(148, 163, 184, 0.08), rgba(59, 130, 246, 0.05));
+        padding: 1.25rem 1rem;
+        background: linear-gradient(135deg, rgba(148, 163, 184, 0.1), rgba(59, 130, 246, 0.06));
         display: flex;
         align-items: flex-end;
-        min-height: 185px;
+        justify-content: center;
+        min-height: 240px;
+        transition: background 0.2s ease;
     }
 
+    .lcc-preview-stage--backdrop::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 11px;
+        background: rgba(15, 23, 42, 0.36);
+        pointer-events: none;
+    }
+
+    .lcc-preview-stage--left { justify-content: flex-start; align-items: flex-end; }
+    .lcc-preview-stage--center { justify-content: center; align-items: flex-end; }
+    .lcc-preview-stage--right { justify-content: flex-end; align-items: flex-end; }
+    .lcc-preview-stage--top { justify-content: center; align-items: flex-start; }
+    .lcc-preview-stage--bar { justify-content: stretch; align-items: flex-end; padding-left: 0; padding-right: 0; padding-bottom: 0; }
+
     .lcc-preview-card {
+        position: relative;
+        z-index: 1;
         width: 100%;
-        max-width: 560px;
-        border-radius: 14px;
+        --lcc-prev-bg: #ffffff;
+        --lcc-prev-text: #1e293b;
+        --lcc-prev-border: rgba(15, 23, 42, 0.12);
+        --lcc-prev-primary: #111827;
+        --lcc-prev-primary-text: #ffffff;
+        --lcc-prev-sec-bg: #f1f5f9;
+        --lcc-prev-sec-text: #0f172a;
+        --lcc-prev-radius: 16px;
+        --lcc-prev-btn-radius: 9px;
+        max-width: 100%;
+        border-radius: var(--lcc-prev-radius);
         padding: 14px 16px;
-        border: 1px solid rgba(15, 23, 42, 0.12);
-        background: #ffffff;
-        color: #1e293b;
-        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+        border: 1px solid var(--lcc-prev-border);
+        background: var(--lcc-prev-bg);
+        color: var(--lcc-prev-text);
+        box-shadow: 0 18px 42px rgba(15, 23, 42, 0.18), 0 2px 8px rgba(15, 23, 42, 0.06);
         transition: all 0.2s ease;
     }
 
-    .lcc-preview-stage--left { justify-content: flex-start; }
-    .lcc-preview-stage--center { justify-content: center; }
-    .lcc-preview-stage--right { justify-content: flex-end; }
+    .lcc-preview-card--bar {
+        border-radius: 0 !important;
+        border-left: 0;
+        border-right: 0;
+        border-bottom: 0;
+    }
+
+    .lcc-preview-card--shadow-none { box-shadow: none; }
+    .lcc-preview-card--shadow-soft { box-shadow: 0 6px 18px rgba(15, 23, 42, 0.09); }
+    .lcc-preview-card--shadow-medium { box-shadow: 0 18px 42px rgba(15, 23, 42, 0.18), 0 2px 8px rgba(15, 23, 42, 0.06); }
+    .lcc-preview-card--shadow-strong { box-shadow: 0 24px 60px rgba(0, 0, 0, 0.34), 0 6px 16px rgba(0, 0, 0, 0.16); }
 
     .lcc-preview-card--dark {
-        background: #111827;
-        color: #f8fafc;
-        border-color: rgba(255, 255, 255, 0.15);
+        --lcc-prev-bg: #111827;
+        --lcc-prev-text: #f8fafc;
+        --lcc-prev-border: rgba(255, 255, 255, 0.14);
+        --lcc-prev-primary: #facc15;
+        --lcc-prev-primary-text: #111827;
+        --lcc-prev-sec-bg: rgba(255, 255, 255, 0.09);
+        --lcc-prev-sec-text: #f8fafc;
     }
 
     .lcc-preview-card--glass {
-        background: rgba(255, 255, 255, 0.72);
-        backdrop-filter: blur(12px);
+        --lcc-prev-bg: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
     }
 
-    [data-bs-theme="dark"] .lcc-preview-card--auto {
-        background: #111827;
-        color: #f8fafc;
-        border-color: rgba(255, 255, 255, 0.15);
+    .lcc-preview-cats {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--lcc-prev-border);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .lcc-preview-cats[hidden] {
+        display: none !important;
+    }
+
+    .lcc-preview-cat-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 7px 9px;
+        border-radius: 8px;
+        border: 1px solid var(--lcc-prev-border);
+        background: rgba(148, 163, 184, 0.08);
+        font-size: 12px;
+    }
+
+    .lcc-preview-switch {
+        width: 30px;
+        height: 16px;
+        border-radius: 999px;
+        background: #cbd5e1;
+        position: relative;
+        flex-shrink: 0;
+    }
+
+    .lcc-preview-switch::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #ffffff;
+    }
+
+    .lcc-preview-switch.on {
+        background: var(--lcc-prev-primary);
+    }
+
+    .lcc-preview-switch.on::after {
+        left: 16px;
     }
 
     .lcc-preview-actions {
@@ -179,75 +342,103 @@
     }
 
     .lcc-preview-btn {
-        border-radius: 8px;
+        border-radius: var(--lcc-prev-btn-radius);
         padding: 5px 11px;
         font-size: 12px;
         font-weight: 600;
-        border: 1px solid rgba(100, 116, 139, 0.28);
+        border: 1px solid var(--lcc-prev-border);
         background: transparent;
-        color: inherit;
+        color: var(--lcc-prev-text);
+    }
+
+    .lcc-preview-btn--secondary {
+        background: var(--lcc-prev-sec-bg);
+        color: var(--lcc-prev-sec-text);
     }
 
     .lcc-preview-btn--primary {
-        background: #111827;
-        color: #ffffff;
-        border-color: #111827;
-    }
-
-    .lcc-preview-card--dark .lcc-preview-btn--primary {
-        background: #facc15;
-        color: #111827;
-        border-color: #facc15;
-    }
-
-    [data-bs-theme="dark"] .lcc-preview-card--auto .lcc-preview-btn--primary {
-        background: #facc15;
-        color: #111827;
-        border-color: #facc15;
+        background: var(--lcc-prev-primary);
+        color: var(--lcc-prev-primary-text);
+        border-color: transparent;
     }
 
     .lcc-code-block {
-        position: relative;
-        background: rgba(15, 23, 42, 0.04);
-        border: 1px solid var(--border-color, rgba(0, 0, 0, 0.1));
+        background: var(--code-bg, #f8fafc);
+        border: 1px solid var(--border-color, #e2e8f0);
         border-radius: 10px;
-        padding: 0.75rem 0.9rem;
+        padding: 0.85rem 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .lcc-code-block pre {
+        margin: 0;
+        font-size: 0.82rem;
+        line-height: 1.5;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: var(--text-color, #0f172a);
+    }
+
+    .lcc-custom-row {
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 10px;
+        padding: 1rem;
         margin-bottom: 0.85rem;
+        background: var(--code-bg, rgba(15, 23, 42, 0.015));
+    }
+
+    [data-bs-theme="dark"] .lcc-pill--ok,
+    [data-bs-theme="dark"] .lcc-service-badge {
+        background: rgba(52, 211, 153, 0.16);
+        color: #6ee7b7;
+        border-color: rgba(52, 211, 153, 0.32);
+    }
+
+    [data-bs-theme="dark"] .lcc-pill--muted {
+        background: rgba(148, 163, 184, 0.14);
+        color: #cbd5e1;
+        border-color: rgba(148, 163, 184, 0.28);
+    }
+
+    [data-bs-theme="dark"] .lcc-pill--info {
+        background: rgba(96, 165, 250, 0.16);
+        color: #93c5fd;
+        border-color: rgba(96, 165, 250, 0.32);
+    }
+
+    [data-bs-theme="dark"] .lcc-preview-card--auto {
+        --lcc-prev-bg: #111827;
+        --lcc-prev-text: #f8fafc;
+        --lcc-prev-border: rgba(255, 255, 255, 0.14);
+        --lcc-prev-primary: #facc15;
+        --lcc-prev-primary-text: #111827;
+        --lcc-prev-sec-bg: rgba(255, 255, 255, 0.09);
+        --lcc-prev-sec-text: #f8fafc;
     }
 
     [data-bs-theme="dark"] .lcc-code-block {
         background: rgba(0, 0, 0, 0.28);
     }
 
-    .lcc-code-block pre {
-        margin: 0;
-        font-size: 0.8rem;
-        white-space: pre-wrap;
-        word-break: break-word;
-    }
-
-    .lcc-custom-row {
-        border: 1px solid var(--border-color, rgba(0, 0, 0, 0.12));
-        border-radius: 10px;
-        padding: 1rem;
-        margin-bottom: 0.85rem;
-        background: var(--body-bg, rgba(0, 0, 0, 0.01));
-    }
-
     @media (max-width: 767.98px) {
+        .lcc-preview-sticky {
+            position: static;
+        }
         .lcc-preview-stage {
             justify-content: center;
             padding: 1rem 0.75rem;
         }
-
         .lcc-section-card {
             padding: 0.95rem;
         }
-
+        .lcc-card-header {
+            padding: 0.65rem 0.9rem 0;
+        }
         .lcc-nav-tabs {
             flex-wrap: nowrap;
             overflow-x: auto;
-            white-space: nowrap;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
         }
     }
 </style>
@@ -296,11 +487,16 @@
     <form method="POST" action="{{ route('admin.cookie-consent.save') }}" class="card">
         @csrf
 
-        <div class="card-header pb-0 border-bottom-0">
-            <ul class="nav nav-tabs card-header-tabs lcc-nav-tabs" role="tablist">
+        <div class="lcc-card-header">
+            <ul class="nav nav-tabs lcc-nav-tabs" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#lcc-tab-general" type="button" role="tab">
                         <i class="icon-sliders me-1"></i>{{ trans('lavero-admin::cookie-consent.tab_general') }}
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#lcc-tab-styles" type="button" role="tab">
+                        <i class="icon-eye me-1"></i>{{ trans('lavero-admin::cookie-consent.tab_styles') }}
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
@@ -318,67 +514,31 @@
 
         <div class="card-body">
             <div class="tab-content">
-                {{-- TAB 1: General & Appearance --}}
+                {{-- TAB 1: General --}}
                 <div class="tab-pane fade show active" id="lcc-tab-general" role="tabpanel">
                     <div class="row g-3">
                         <div class="col-12 col-lg-7">
-                            <div class="lcc-section-card">
+                            <div class="lcc-section-card h-100">
                                 <div class="d-flex flex-column gap-3">
                                     <div class="form-check form-switch mb-0">
-                                        <input class="form-check-input" type="checkbox" name="enabled" id="lcc_enabled" value="1" @checked($isEnabled)>
+                                        <input class="form-check-input" type="checkbox" name="enabled" id="lcc_enabled" value="1" {{ $isEnabled ? 'checked' : '' }}>
                                         <label class="form-check-label fw-semibold" for="lcc_enabled">{{ trans('lavero-admin::cookie-consent.field_enabled') }}</label>
                                         <div class="form-text">{{ trans('lavero-admin::cookie-consent.field_enabled_help') }}</div>
                                     </div>
                                     <div class="form-check form-switch mb-0">
-                                        <input class="form-check-input" type="checkbox" name="auto_inject" id="lcc_auto_inject" value="1" @checked($isAutoInject)>
+                                        <input class="form-check-input" type="checkbox" name="auto_inject" id="lcc_auto_inject" value="1" {{ $isAutoInject ? 'checked' : '' }}>
                                         <label class="form-check-label fw-semibold" for="lcc_auto_inject">{{ trans('lavero-admin::cookie-consent.field_auto_inject') }}</label>
                                         <div class="form-text">{{ trans('lavero-admin::cookie-consent.field_auto_inject_help') }}</div>
                                     </div>
                                     <div class="form-check form-switch mb-0">
-                                        <input class="form-check-input" type="checkbox" name="reload_on_change" id="lcc_reload" value="1" @checked(($settings['reload_on_change'] ?? '1') === '1')>
+                                        <input class="form-check-input" type="checkbox" name="reload_on_change" id="lcc_reload" value="1" {{ ($settings['reload_on_change'] ?? '1') === '1' ? 'checked' : '' }}>
                                         <label class="form-check-label" for="lcc_reload">{{ trans('lavero-admin::cookie-consent.field_reload_on_change') }}</label>
                                         <div class="form-text">{{ trans('lavero-admin::cookie-consent.field_reload_on_change_help') }}</div>
                                     </div>
                                     <div class="form-check form-switch mb-0">
-                                        <input class="form-check-input" type="checkbox" name="show_detected_services" id="lcc_show_services" value="1" @checked(($settings['show_detected_services'] ?? '1') === '1')>
+                                        <input class="form-check-input" type="checkbox" name="show_detected_services" id="lcc_show_services" value="1" {{ ($settings['show_detected_services'] ?? '1') === '1' ? 'checked' : '' }}>
                                         <label class="form-check-label" for="lcc_show_services">{{ trans('lavero-admin::cookie-consent.field_show_detected_services') }}</label>
                                         <div class="form-text">{{ trans('lavero-admin::cookie-consent.field_show_detected_help') }}</div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="lcc-section-card">
-                                <div class="row g-3">
-                                    <div class="col-12 col-sm-6">
-                                        <label class="form-label small fw-semibold" for="lcc_position">{{ trans('lavero-admin::cookie-consent.field_position') }}</label>
-                                        <select name="position" id="lcc_position" class="form-select">
-                                            <option value="bottom-center" @selected(($settings['position'] ?? 'bottom-center') === 'bottom-center')>{{ trans('lavero-admin::cookie-consent.pos_bottom_center') }}</option>
-                                            <option value="bottom-left" @selected(($settings['position'] ?? '') === 'bottom-left')>{{ trans('lavero-admin::cookie-consent.pos_bottom_left') }}</option>
-                                            <option value="bottom-right" @selected(($settings['position'] ?? '') === 'bottom-right')>{{ trans('lavero-admin::cookie-consent.pos_bottom_right') }}</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <label class="form-label small fw-semibold" for="lcc_theme">{{ trans('lavero-admin::cookie-consent.field_theme') }}</label>
-                                        <select name="theme" id="lcc_theme" class="form-select">
-                                            <option value="auto" @selected(($settings['theme'] ?? 'auto') === 'auto')>{{ trans('lavero-admin::cookie-consent.theme_auto') }}</option>
-                                            <option value="light" @selected(($settings['theme'] ?? '') === 'light')>{{ trans('lavero-admin::cookie-consent.theme_light') }}</option>
-                                            <option value="dark" @selected(($settings['theme'] ?? '') === 'dark')>{{ trans('lavero-admin::cookie-consent.theme_dark') }}</option>
-                                            <option value="glass" @selected(($settings['theme'] ?? '') === 'glass')>{{ trans('lavero-admin::cookie-consent.theme_glass') }}</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-12 col-sm-4">
-                                        <label class="form-label small fw-semibold" for="lcc_cookie_days">{{ trans('lavero-admin::cookie-consent.field_cookie_days') }}</label>
-                                        <input type="number" min="1" max="730" name="cookie_days" id="lcc_cookie_days" class="form-control" value="{{ $settings['cookie_days'] ?? '365' }}">
-                                    </div>
-                                    <div class="col-12 col-sm-8">
-                                        <label class="form-label small fw-semibold" for="lcc_privacy_url">{{ trans('lavero-admin::cookie-consent.field_privacy_url') }}</label>
-                                        <input type="text" name="privacy_url" id="lcc_privacy_url" class="form-control" placeholder="/privacy" value="{{ $settings['privacy_url'] ?? '' }}">
-                                        <div class="form-text">{{ trans('lavero-admin::cookie-consent.field_privacy_url_help') }}</div>
-                                    </div>
-                                    <div class="col-12">
-                                        <label class="form-label small fw-semibold" for="lcc_exclude_paths">{{ trans('lavero-admin::cookie-consent.field_exclude_paths') }}</label>
-                                        <textarea name="exclude_paths" id="lcc_exclude_paths" rows="3" class="form-control font-monospace small">{{ $settings['exclude_paths'] ?? '' }}</textarea>
-                                        <div class="form-text">{{ trans('lavero-admin::cookie-consent.field_exclude_paths_help') }}</div>
                                     </div>
                                 </div>
                             </div>
@@ -386,22 +546,175 @@
 
                         <div class="col-12 col-lg-5">
                             <div class="lcc-section-card h-100">
-                                <div class="d-flex align-items-center gap-2 mb-1">
-                                    <i class="icon-eye text-muted"></i>
-                                    <h6 class="mb-0 fw-semibold">{{ trans('lavero-admin::cookie-consent.preview_title') }}</h6>
+                                <div class="row g-3">
+                                    <div class="col-12 col-sm-5">
+                                        <label class="form-label small fw-semibold" for="lcc_cookie_days">{{ trans('lavero-admin::cookie-consent.field_cookie_days') }}</label>
+                                        <input type="number" min="1" max="730" name="cookie_days" id="lcc_cookie_days" class="form-control" value="{{ $settings['cookie_days'] ?? '365' }}">
+                                    </div>
+                                    <div class="col-12 col-sm-7">
+                                        <label class="form-label small fw-semibold" for="lcc_privacy_url">{{ trans('lavero-admin::cookie-consent.field_privacy_url') }}</label>
+                                        <input type="text" name="privacy_url" id="lcc_privacy_url" class="form-control" placeholder="/privacy" value="{{ $settings['privacy_url'] ?? '' }}">
+                                        <div class="form-text">{{ trans('lavero-admin::cookie-consent.field_privacy_url_help') }}</div>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label small fw-semibold" for="lcc_exclude_paths">{{ trans('lavero-admin::cookie-consent.field_exclude_paths') }}</label>
+                                        <textarea name="exclude_paths" id="lcc_exclude_paths" rows="4" class="form-control font-monospace small">{{ $settings['exclude_paths'] ?? '' }}</textarea>
+                                        <div class="form-text">{{ trans('lavero-admin::cookie-consent.field_exclude_paths_help') }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- TAB 2: Appearance & Window Styles --}}
+                <div class="tab-pane fade" id="lcc-tab-styles" role="tabpanel">
+                    <div class="row g-3">
+                        <div class="col-12 col-lg-7">
+                            <div class="lcc-section-card">
+                                <h6 class="fw-semibold mb-3">{{ trans('lavero-admin::cookie-consent.style_layout_title') }}</h6>
+                                <div class="row g-3">
+                                    <div class="col-12 col-sm-6">
+                                        <label class="form-label small fw-semibold" for="lcc_position">{{ trans('lavero-admin::cookie-consent.field_position') }}</label>
+                                        <select name="position" id="lcc_position" class="form-select">
+                                            <option value="bottom-center" {{ $curPosition === 'bottom-center' ? 'selected' : '' }}>{{ trans('lavero-admin::cookie-consent.pos_bottom_center') }}</option>
+                                            <option value="bottom-left" {{ $curPosition === 'bottom-left' ? 'selected' : '' }}>{{ trans('lavero-admin::cookie-consent.pos_bottom_left') }}</option>
+                                            <option value="bottom-right" {{ $curPosition === 'bottom-right' ? 'selected' : '' }}>{{ trans('lavero-admin::cookie-consent.pos_bottom_right') }}</option>
+                                            <option value="bottom-bar" {{ $curPosition === 'bottom-bar' ? 'selected' : '' }}>{{ trans('lavero-admin::cookie-consent.pos_bottom_bar') }}</option>
+                                            <option value="top-bar" {{ $curPosition === 'top-bar' ? 'selected' : '' }}>{{ trans('lavero-admin::cookie-consent.pos_top_bar') }}</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12 col-sm-6">
+                                        <label class="form-label small fw-semibold" for="lcc_theme">{{ trans('lavero-admin::cookie-consent.field_theme') }}</label>
+                                        <select name="theme" id="lcc_theme" class="form-select">
+                                            <option value="auto" {{ $curTheme === 'auto' ? 'selected' : '' }}>{{ trans('lavero-admin::cookie-consent.theme_auto') }}</option>
+                                            <option value="light" {{ $curTheme === 'light' ? 'selected' : '' }}>{{ trans('lavero-admin::cookie-consent.theme_light') }}</option>
+                                            <option value="dark" {{ $curTheme === 'dark' ? 'selected' : '' }}>{{ trans('lavero-admin::cookie-consent.theme_dark') }}</option>
+                                            <option value="glass" {{ $curTheme === 'glass' ? 'selected' : '' }}>{{ trans('lavero-admin::cookie-consent.theme_glass') }}</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12 col-sm-6">
+                                        <label class="form-label small fw-semibold" for="lcc_shadow">{{ trans('lavero-admin::cookie-consent.style_shadow') }}</label>
+                                        <select name="style_shadow" id="lcc_shadow" class="form-select">
+                                            <option value="none" {{ $curShadow === 'none' ? 'selected' : '' }}>{{ trans('lavero-admin::cookie-consent.shadow_none') }}</option>
+                                            <option value="soft" {{ $curShadow === 'soft' ? 'selected' : '' }}>{{ trans('lavero-admin::cookie-consent.shadow_soft') }}</option>
+                                            <option value="medium" {{ $curShadow === 'medium' ? 'selected' : '' }}>{{ trans('lavero-admin::cookie-consent.shadow_medium') }}</option>
+                                            <option value="strong" {{ $curShadow === 'strong' ? 'selected' : '' }}>{{ trans('lavero-admin::cookie-consent.shadow_strong') }}</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12 col-sm-6 d-flex align-items-end">
+                                        <div class="form-check form-switch mb-2">
+                                            <input class="form-check-input" type="checkbox" name="style_backdrop" id="lcc_backdrop" value="1" {{ $curBackdrop ? 'checked' : '' }}>
+                                            <label class="form-check-label" for="lcc_backdrop">{{ trans('lavero-admin::cookie-consent.style_backdrop') }}</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 col-sm-4">
+                                        <label class="form-label small fw-semibold d-flex justify-content-between" for="lcc_max_width">
+                                            <span>{{ trans('lavero-admin::cookie-consent.style_max_width') }}</span>
+                                            <code id="lcc_max_width_val">{{ $curMaxWidth }}px</code>
+                                        </label>
+                                        <input type="range" class="form-range" min="320" max="1200" step="10" id="lcc_max_width_range" value="{{ $curMaxWidth }}">
+                                        <input type="number" class="form-control form-control-sm mt-1" min="320" max="1200" name="style_max_width" id="lcc_max_width" value="{{ $curMaxWidth }}">
+                                    </div>
+                                    <div class="col-12 col-sm-4">
+                                        <label class="form-label small fw-semibold d-flex justify-content-between" for="lcc_border_radius">
+                                            <span>{{ trans('lavero-admin::cookie-consent.style_border_radius') }}</span>
+                                            <code id="lcc_border_radius_val">{{ $curRadius }}px</code>
+                                        </label>
+                                        <input type="range" class="form-range" min="0" max="32" step="1" id="lcc_border_radius_range" value="{{ $curRadius }}">
+                                        <input type="number" class="form-control form-control-sm mt-1" min="0" max="32" name="style_border_radius" id="lcc_border_radius" value="{{ $curRadius }}">
+                                    </div>
+                                    <div class="col-12 col-sm-4">
+                                        <label class="form-label small fw-semibold d-flex justify-content-between" for="lcc_button_radius">
+                                            <span>{{ trans('lavero-admin::cookie-consent.style_button_radius') }}</span>
+                                            <code id="lcc_button_radius_val">{{ $curBtnRadius }}px</code>
+                                        </label>
+                                        <input type="range" class="form-range" min="0" max="32" step="1" id="lcc_button_radius_range" value="{{ $curBtnRadius }}">
+                                        <input type="number" class="form-control form-control-sm mt-1" min="0" max="32" name="style_button_radius" id="lcc_button_radius" value="{{ $curBtnRadius }}">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="lcc-section-card">
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                                    <div>
+                                        <h6 class="fw-semibold mb-0">{{ trans('lavero-admin::cookie-consent.style_colors_title') }}</h6>
+                                        <div class="text-muted small">{{ trans('lavero-admin::cookie-consent.style_colors_hint') }}</div>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" id="lcc-reset-colors">
+                                        <i class="icon-times me-1"></i>{{ trans('lavero-admin::cookie-consent.style_reset_colors') }}
+                                    </button>
+                                </div>
+
+                                <div class="row g-3">
+                                    @foreach($colorFields as $cf)
+                                        @php
+                                            $storedHex = (string) ($settings[$cf['key']] ?? '');
+                                            $pickerVal = preg_match('/^#[0-9a-fA-F]{6}$/', $storedHex) === 1 ? $storedHex : $cf['fallback'];
+                                        @endphp
+                                        <div class="col-12 col-sm-6">
+                                            <label class="form-label small fw-semibold mb-1" for="lcc_{{ $cf['key'] }}">{{ trans('lavero-admin::cookie-consent.' . $cf['label']) }}</label>
+                                            <div class="lcc-color-row">
+                                                <input type="color" value="{{ $pickerVal }}" data-lcc-picker-for="lcc_{{ $cf['key'] }}">
+                                                <input type="text"
+                                                       class="form-control form-control-sm font-monospace"
+                                                       name="{{ $cf['key'] }}"
+                                                       id="lcc_{{ $cf['key'] }}"
+                                                       value="{{ $storedHex }}"
+                                                       placeholder="{{ $cf['fallback'] }}"
+                                                       data-lcc-color-var="{{ $cf['cssVar'] }}">
+                                                <button type="button" class="btn btn-sm btn-outline-secondary px-2" data-lcc-clear-color="lcc_{{ $cf['key'] }}" title="{{ trans('lavero-admin::cookie-consent.style_clear_color') }}">&times;</button>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+
+                            <details class="lcc-details">
+                                <summary><span><i class="icon-code me-2 text-muted"></i>{{ trans('lavero-admin::cookie-consent.style_custom_css') }}</span></summary>
+                                <div class="lcc-details-body">
+                                    <textarea name="style_custom_css" id="lcc_custom_css" rows="4" class="form-control font-monospace small" placeholder=".lavero-cookie-banner { /* custom styles */ }">{{ $settings['style_custom_css'] ?? '' }}</textarea>
+                                    <div class="form-text">{{ trans('lavero-admin::cookie-consent.style_custom_css_help') }}</div>
+                                </div>
+                            </details>
+                        </div>
+
+                        <div class="col-12 col-lg-5">
+                            <div class="lcc-section-card lcc-preview-sticky">
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="icon-eye text-muted"></i>
+                                        <h6 class="mb-0 fw-semibold">{{ trans('lavero-admin::cookie-consent.preview_title') }}</h6>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" id="lcc-prev-toggle-cats" style="font-size:0.78rem;">
+                                        {{ trans('lavero-admin::cookie-consent.preview_toggle_cats') }}
+                                    </button>
                                 </div>
                                 <p class="text-muted small mb-3">{{ trans('lavero-admin::cookie-consent.preview_hint') }}</p>
 
                                 <div id="lcc-preview-stage" class="lcc-preview-stage lcc-preview-stage--center">
-                                    <div id="lcc-preview-card" class="lcc-preview-card lcc-preview-card--auto">
+                                    <div id="lcc-preview-card" class="lcc-preview-card lcc-preview-card--auto lcc-preview-card--shadow-medium">
                                         <div class="small mb-1">
                                             <span id="lcc-prev-message">{{ ($settings['custom_message'] ?? '') !== '' ? $settings['custom_message'] : $defaultTexts['message'] }}</span>
                                             <a href="#preview" class="fw-semibold text-decoration-underline ms-1" id="lcc-prev-privacy" style="color:inherit;" onclick="return false;">{{ ($settings['custom_privacy_label'] ?? '') !== '' ? $settings['custom_privacy_label'] : $defaultTexts['privacy_link'] }}</a>
                                         </div>
+
+                                        <div class="lcc-preview-cats" id="lcc-prev-cats" hidden>
+                                            <div class="lcc-preview-cat-item">
+                                                <span class="fw-semibold">{{ $defaultTexts['necessary_title'] }}</span>
+                                                <span class="lcc-preview-switch on" style="opacity:0.65;"></span>
+                                            </div>
+                                            <div class="lcc-preview-cat-item">
+                                                <span class="fw-semibold">{{ $defaultTexts['analytics_title'] }}</span>
+                                                <span class="lcc-preview-switch on"></span>
+                                            </div>
+                                        </div>
+
                                         <div class="lcc-preview-actions">
                                             <span class="lcc-preview-btn" id="lcc-prev-customize">{{ ($settings['custom_customize_label'] ?? '') !== '' ? $settings['custom_customize_label'] : $defaultTexts['customize'] }}</span>
                                             <div class="d-flex gap-1">
-                                                <span class="lcc-preview-btn" id="lcc-prev-reject">{{ ($settings['custom_reject_label'] ?? '') !== '' ? $settings['custom_reject_label'] : $defaultTexts['reject_optional'] }}</span>
+                                                <span class="lcc-preview-btn lcc-preview-btn--secondary" id="lcc-prev-reject">{{ ($settings['custom_reject_label'] ?? '') !== '' ? $settings['custom_reject_label'] : $defaultTexts['reject_optional'] }}</span>
                                                 <span class="lcc-preview-btn lcc-preview-btn--primary" id="lcc-prev-accept">{{ ($settings['custom_accept_label'] ?? '') !== '' ? $settings['custom_accept_label'] : $defaultTexts['accept_all'] }}</span>
                                             </div>
                                         </div>
@@ -412,7 +725,7 @@
                     </div>
                 </div>
 
-                {{-- TAB 2: Categories & Integrations --}}
+                {{-- TAB 3: Categories & Integrations --}}
                 <div class="tab-pane fade" id="lcc-tab-categories" role="tabpanel">
                     {{-- Necessary --}}
                     <div class="lcc-section-card">
@@ -441,6 +754,7 @@
                             <div class="small fw-semibold mb-2">{{ trans('lavero-admin::cookie-consent.detected_integrations') }}</div>
                             @if(!empty($analyticsProviders))
                                 @foreach($analyticsProviders as $provider)
+                                    @php $displayServices = !empty($provider['admin_services']) ? $provider['admin_services'] : ($provider['services'] ?? []); @endphp
                                     <div class="lcc-provider-box {{ !empty($provider['is_active']) ? '' : 'lcc-provider-box--empty' }}">
                                         <div class="d-flex flex-wrap align-items-start justify-content-between gap-2">
                                             <div>
@@ -458,12 +772,15 @@
                                                 @if(!empty($provider['description']))
                                                     <div class="text-muted small mt-1">{{ $provider['description'] }}</div>
                                                 @endif
-                                                @if(!empty($provider['services']))
-                                                    <div class="small mt-2">
-                                                        <span class="text-muted">{{ trans('lavero-admin::cookie-consent.active_services_label') }}:</span>
-                                                        @foreach($provider['services'] as $service)
-                                                            <span class="badge bg-success-subtle text-success border border-success-subtle ms-1">{{ $service }}</span>
+                                                @if(!empty($displayServices))
+                                                    <div class="small mt-2 d-flex flex-wrap align-items-center gap-1">
+                                                        <span class="text-muted me-1">{{ trans('lavero-admin::cookie-consent.active_services_label') }}:</span>
+                                                        @foreach($displayServices as $service)
+                                                            <span class="lcc-service-badge">{{ $service }}</span>
                                                         @endforeach
+                                                    </div>
+                                                    <div class="text-muted" style="font-size:0.76rem;margin-top:0.35rem;">
+                                                        <i class="icon-shield me-1"></i>{{ trans('lavero-admin::cookie-consent.public_ids_hidden_note') }}
                                                     </div>
                                                 @endif
                                             </div>
@@ -483,12 +800,12 @@
                         </div>
 
                         <div class="form-check form-switch mb-3">
-                            <input class="form-check-input" type="checkbox" name="show_analytics_category" id="lcc_show_analytics" value="1" @checked(($settings['show_analytics_category'] ?? '1') === '1')>
+                            <input class="form-check-input" type="checkbox" name="show_analytics_category" id="lcc_show_analytics" value="1" {{ ($settings['show_analytics_category'] ?? '1') === '1' ? 'checked' : '' }}>
                             <label class="form-check-label" for="lcc_show_analytics">{{ trans('lavero-admin::cookie-consent.show_analytics_category') }}</label>
                         </div>
 
                         <details class="lcc-details">
-                            <summary><i class="icon-code me-2 text-muted"></i>{{ trans('lavero-admin::cookie-consent.analytics_scripts_summary') }}</summary>
+                            <summary><span><i class="icon-code me-2 text-muted"></i>{{ trans('lavero-admin::cookie-consent.analytics_scripts_summary') }}</span></summary>
                             <div class="lcc-details-body">
                                 <div class="mb-3">
                                     <label class="form-label small fw-semibold" for="lcc_analytics_head">{{ trans('lavero-admin::cookie-consent.scripts_head_label') }}</label>
@@ -512,12 +829,12 @@
                         </div>
 
                         <div class="form-check form-switch mb-3">
-                            <input class="form-check-input" type="checkbox" name="show_advertising_category" id="lcc_show_ads" value="1" @checked(($settings['show_advertising_category'] ?? '0') === '1')>
+                            <input class="form-check-input" type="checkbox" name="show_advertising_category" id="lcc_show_ads" value="1" {{ ($settings['show_advertising_category'] ?? '0') === '1' ? 'checked' : '' }}>
                             <label class="form-check-label" for="lcc_show_ads">{{ trans('lavero-admin::cookie-consent.show_advertising_category') }}</label>
                         </div>
 
                         <details class="lcc-details">
-                            <summary><i class="icon-code me-2 text-muted"></i>{{ trans('lavero-admin::cookie-consent.advertising_scripts_summary') }}</summary>
+                            <summary><span><i class="icon-code me-2 text-muted"></i>{{ trans('lavero-admin::cookie-consent.advertising_scripts_summary') }}</span></summary>
                             <div class="lcc-details-body">
                                 <div class="mb-3">
                                     <label class="form-label small fw-semibold" for="lcc_ads_head">{{ trans('lavero-admin::cookie-consent.scripts_head_label') }}</label>
@@ -562,7 +879,7 @@
                                         </div>
                                         <div class="col-6 col-sm-2">
                                             <div class="form-check form-switch mb-1">
-                                                <input class="form-check-input" type="checkbox" name="custom_categories[{{ $idx }}][enabled]" value="1" @checked(!isset($cat['enabled']) || !empty($cat['enabled']))>
+                                                <input class="form-check-input" type="checkbox" name="custom_categories[{{ $idx }}][enabled]" value="1" {{ (!isset($cat['enabled']) || !empty($cat['enabled'])) ? 'checked' : '' }}>
                                                 <label class="form-check-label small">{{ trans('lavero-admin::cookie-consent.cat_enabled') }}</label>
                                             </div>
                                         </div>
@@ -596,7 +913,7 @@
                     </div>
                 </div>
 
-                {{-- TAB 3: Texts & Snippets --}}
+                {{-- TAB 4: Texts & Snippets --}}
                 <div class="tab-pane fade" id="lcc-tab-texts" role="tabpanel">
                     <div class="lcc-section-card">
                         <p class="text-muted small mb-3">{{ trans('lavero-admin::cookie-consent.texts_override_hint') }}</p>
@@ -657,22 +974,22 @@
 
                         <div class="d-flex justify-content-between align-items-center mb-1">
                             <span class="small fw-semibold">{{ trans('lavero-admin::cookie-consent.snippets_blade') }}</span>
-                            <button type="button" class="btn btn-xs btn-outline-secondary" data-lcc-copy="#lcc-snip-blade"><i class="icon-copy me-1"></i>{{ trans('lavero-admin::cookie-consent.copy') }}</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size:0.78rem;" data-lcc-copy="#lcc-snip-blade"><i class="icon-copy me-1"></i>{{ trans('lavero-admin::cookie-consent.copy') }}</button>
                         </div>
                         <div class="lcc-code-block"><pre id="lcc-snip-blade">&lt;head&gt;
-    @cookieConsentHead
+    @@cookieConsentHead
 &lt;/head&gt;
 &lt;body&gt;
-    @cookieConsentBody
+    @@cookieConsentBody
     &lt;footer&gt;
-        @cookieSettingsButton
+        @@cookieSettingsButton
     &lt;/footer&gt;
-    @cookieBanner
+    @@cookieBanner
 &lt;/body&gt;</pre></div>
 
                         <div class="d-flex justify-content-between align-items-center mb-1">
                             <span class="small fw-semibold">{{ trans('lavero-admin::cookie-consent.snippets_php') }}</span>
-                            <button type="button" class="btn btn-xs btn-outline-secondary" data-lcc-copy="#lcc-snip-php"><i class="icon-copy me-1"></i>{{ trans('lavero-admin::cookie-consent.copy') }}</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size:0.78rem;" data-lcc-copy="#lcc-snip-php"><i class="icon-copy me-1"></i>{{ trans('lavero-admin::cookie-consent.copy') }}</button>
                         </div>
                         <div class="lcc-code-block"><pre id="lcc-snip-php">use LaveroAdmin\Admin\Facades\CookieConsent;
 
@@ -683,7 +1000,7 @@ $state = CookieConsent::parse(); // ['decided' =&gt; bool, 'necessary' =&gt; tru
 
                         <div class="d-flex justify-content-between align-items-center mb-1">
                             <span class="small fw-semibold">{{ trans('lavero-admin::cookie-consent.snippets_js') }}</span>
-                            <button type="button" class="btn btn-xs btn-outline-secondary" data-lcc-copy="#lcc-snip-js"><i class="icon-copy me-1"></i>{{ trans('lavero-admin::cookie-consent.copy') }}</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size:0.78rem;" data-lcc-copy="#lcc-snip-js"><i class="icon-copy me-1"></i>{{ trans('lavero-admin::cookie-consent.copy') }}</button>
                         </div>
                         <div class="lcc-code-block"><pre id="lcc-snip-js">window.addEventListener('cookie-consent-updated', function (e) {
     console.log('Consent updated:', e.detail);
@@ -692,7 +1009,7 @@ window.LaveroCookieConsent.open(true); // Re-open settings panel</pre></div>
 
                         <div class="d-flex justify-content-between align-items-center mb-1">
                             <span class="small fw-semibold">{{ trans('lavero-admin::cookie-consent.snippets_encrypt') }}</span>
-                            <button type="button" class="btn btn-xs btn-outline-secondary" data-lcc-copy="#lcc-snip-enc"><i class="icon-copy me-1"></i>{{ trans('lavero-admin::cookie-consent.copy') }}</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size:0.78rem;" data-lcc-copy="#lcc-snip-enc"><i class="icon-copy me-1"></i>{{ trans('lavero-admin::cookie-consent.copy') }}</button>
                         </div>
                         <div class="lcc-code-block mb-0"><pre id="lcc-snip-enc">protected $except = [
     '{{ $cookieName }}',
@@ -704,7 +1021,7 @@ window.LaveroCookieConsent.open(true); // Re-open settings panel</pre></div>
         </div>
 
         <div class="card-footer d-flex justify-content-end gap-2">
-            <button type="submit" class="btn btn-primary" @if(!$tableExists) disabled @endif>
+            <button type="submit" class="btn btn-primary" {{ !$tableExists ? 'disabled' : '' }}>
                 <i class="icon-save me-1"></i>{{ trans('lavero-admin::cookie-consent.save_settings') }}
             </button>
         </div>
@@ -768,9 +1085,32 @@ window.LaveroCookieConsent.open(true); // Re-open settings panel</pre></div>
         var card = document.getElementById('lcc-preview-card');
         var posSelect = document.getElementById('lcc_position');
         var themeSelect = document.getElementById('lcc_theme');
+        var shadowSelect = document.getElementById('lcc_shadow');
+        var backdropCheck = document.getElementById('lcc_backdrop');
         var defaults = @json($defaultTexts);
         var copiedText = @json(trans('lavero-admin::cookie-consent.copied'));
         var copyText = @json(trans('lavero-admin::cookie-consent.copy'));
+
+        function bindRangePair(rangeId, numId, labelId) {
+            var r = document.getElementById(rangeId);
+            var n = document.getElementById(numId);
+            var lbl = document.getElementById(labelId);
+            if (!r || !n) return;
+            r.addEventListener('input', function () {
+                n.value = r.value;
+                if (lbl) lbl.textContent = r.value + 'px';
+                syncPreview();
+            });
+            n.addEventListener('input', function () {
+                r.value = n.value;
+                if (lbl) lbl.textContent = n.value + 'px';
+                syncPreview();
+            });
+        }
+
+        function isHex(val) {
+            return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test((val || '').trim());
+        }
 
         function syncPreview() {
             if (!stage || !card || !posSelect || !themeSelect) {
@@ -780,10 +1120,41 @@ window.LaveroCookieConsent.open(true); // Re-open settings panel</pre></div>
             stage.className = 'lcc-preview-stage';
             if (pos === 'bottom-left') stage.classList.add('lcc-preview-stage--left');
             else if (pos === 'bottom-right') stage.classList.add('lcc-preview-stage--right');
+            else if (pos === 'top-bar') stage.classList.add('lcc-preview-stage--top');
+            else if (pos === 'bottom-bar') stage.classList.add('lcc-preview-stage--bar');
             else stage.classList.add('lcc-preview-stage--center');
 
+            if (backdropCheck && backdropCheck.checked) {
+                stage.classList.add('lcc-preview-stage--backdrop');
+            }
+
             var theme = themeSelect.value || 'auto';
-            card.className = 'lcc-preview-card lcc-preview-card--' + theme;
+            var shadow = shadowSelect ? (shadowSelect.value || 'medium') : 'medium';
+            card.className = 'lcc-preview-card lcc-preview-card--' + theme + ' lcc-preview-card--shadow-' + shadow;
+            if (pos === 'bottom-bar') {
+                card.classList.add('lcc-preview-card--bar');
+            }
+
+            var radiusInput = document.getElementById('lcc_border_radius');
+            var btnRadiusInput = document.getElementById('lcc_button_radius');
+            var widthInput = document.getElementById('lcc_max_width');
+            card.style.setProperty('--lcc-prev-radius', (radiusInput ? radiusInput.value : 16) + 'px');
+            card.style.setProperty('--lcc-prev-btn-radius', (btnRadiusInput ? btnRadiusInput.value : 9) + 'px');
+            if (widthInput && pos !== 'bottom-bar') {
+                var pct = Math.max(55, Math.min(100, Math.round((Number(widthInput.value || 680) / 760) * 100)));
+                card.style.maxWidth = pct + '%';
+            } else {
+                card.style.maxWidth = '100%';
+            }
+
+            root.querySelectorAll('[data-lcc-color-var]').forEach(function (inp) {
+                var cssVar = inp.getAttribute('data-lcc-color-var');
+                var val = (inp.value || '').trim();
+                if (cssVar) {
+                    if (isHex(val)) card.style.setProperty(cssVar, val);
+                    else card.style.removeProperty(cssVar);
+                }
+            });
 
             var msgInput = document.getElementById('lcc_custom_message');
             var privInput = document.getElementById('lcc_custom_privacy_label');
@@ -808,6 +1179,44 @@ window.LaveroCookieConsent.open(true); // Re-open settings panel</pre></div>
             if (prevCust) prevCust.textContent = (custInput && custInput.value.trim()) ? custInput.value.trim() : defaults.customize;
         }
 
+        bindRangePair('lcc_max_width_range', 'lcc_max_width', 'lcc_max_width_val');
+        bindRangePair('lcc_border_radius_range', 'lcc_border_radius', 'lcc_border_radius_val');
+        bindRangePair('lcc_button_radius_range', 'lcc_button_radius', 'lcc_button_radius_val');
+
+        root.querySelectorAll('[data-lcc-picker-for]').forEach(function (picker) {
+            var targetId = picker.getAttribute('data-lcc-picker-for');
+            var textInp = targetId ? document.getElementById(targetId) : null;
+            if (!textInp) return;
+            picker.addEventListener('input', function () {
+                textInp.value = picker.value;
+                syncPreview();
+            });
+            textInp.addEventListener('input', function () {
+                if (/^#[0-9a-fA-F]{6}$/.test(textInp.value.trim())) {
+                    picker.value = textInp.value.trim();
+                }
+                syncPreview();
+            });
+        });
+
+        var resetColorsBtn = document.getElementById('lcc-reset-colors');
+        if (resetColorsBtn) {
+            resetColorsBtn.addEventListener('click', function () {
+                root.querySelectorAll('[data-lcc-color-var]').forEach(function (inp) {
+                    inp.value = '';
+                });
+                syncPreview();
+            });
+        }
+
+        var toggleCatsBtn = document.getElementById('lcc-prev-toggle-cats');
+        var prevCats = document.getElementById('lcc-prev-cats');
+        if (toggleCatsBtn && prevCats) {
+            toggleCatsBtn.addEventListener('click', function () {
+                prevCats.hidden = !prevCats.hidden;
+            });
+        }
+
         root.addEventListener('input', syncPreview);
         root.addEventListener('change', syncPreview);
         syncPreview();
@@ -829,6 +1238,17 @@ window.LaveroCookieConsent.open(true); // Re-open settings panel</pre></div>
         }
 
         root.addEventListener('click', function (e) {
+            var clearColorBtn = e.target.closest('[data-lcc-clear-color]');
+            if (clearColorBtn) {
+                var cid = clearColorBtn.getAttribute('data-lcc-clear-color');
+                var cinp = cid ? document.getElementById(cid) : null;
+                if (cinp) {
+                    cinp.value = '';
+                    syncPreview();
+                }
+                return;
+            }
+
             var removeBtn = e.target.closest('[data-lcc-remove-row]');
             if (removeBtn) {
                 var row = removeBtn.closest('[data-lcc-row]');

@@ -376,6 +376,16 @@ class CookieConsent
                     return trim($item) !== '';
                 }));
 
+                $adminServices = isset($definition['admin_services'])
+                    ? $this->resolveValue($definition['admin_services'], $services)
+                    : $services;
+                if (!is_array($adminServices)) {
+                    $adminServices = $services;
+                }
+                $adminServices = array_values(array_filter(array_map('strval', $adminServices), static function (string $item): bool {
+                    return trim($item) !== '';
+                }));
+
                 $patterns = $this->resolveValue($definition['cookie_patterns'] ?? [], []);
                 if (!is_array($patterns)) {
                     $patterns = [];
@@ -391,6 +401,7 @@ class CookieConsent
                     'description'        => (string) $this->resolveValue($definition['description'] ?? '', ''),
                     'is_active'          => (bool) $this->resolveValue($definition['active'] ?? false, false),
                     'services'           => $services,
+                    'admin_services'     => $adminServices,
                     'cookie_patterns'    => $patterns,
                     'settings_url'       => (string) $this->resolveValue($definition['settings_url'] ?? '', ''),
                     'respecting_consent' => (bool) $this->resolveValue($definition['respecting_consent'] ?? true, true),
@@ -635,7 +646,7 @@ class CookieConsent
         $settings = CookieConsentSetting::allCached();
 
         $position = (string) ($settings['position'] ?? 'bottom-center');
-        if (!in_array($position, ['bottom-center', 'bottom-left', 'bottom-right'], true)) {
+        if (!in_array($position, ['bottom-center', 'bottom-left', 'bottom-right', 'bottom-bar', 'top-bar'], true)) {
             $position = 'bottom-center';
         }
 
@@ -643,6 +654,57 @@ class CookieConsent
         if (!in_array($theme, ['auto', 'light', 'dark', 'glass'], true)) {
             $theme = 'auto';
         }
+
+        $shadow = (string) ($settings['style_shadow'] ?? 'medium');
+        if (!in_array($shadow, ['none', 'soft', 'medium', 'strong'], true)) {
+            $shadow = 'medium';
+        }
+
+        $maxWidth = max(320, min(1200, (int) ($settings['style_max_width'] ?? 680)));
+        $borderRadius = max(0, min(32, (int) ($settings['style_border_radius'] ?? 16)));
+        $buttonRadius = max(0, min(32, (int) ($settings['style_button_radius'] ?? 9)));
+        $backdrop = in_array(strtolower(trim((string) ($settings['style_backdrop'] ?? '0'))), ['1', 'true', 'yes', 'on'], true);
+
+        $colorMap = [
+            'bg_color'           => '--lcc-bg',
+            'text_color'         => '--lcc-text',
+            'border_color'       => '--lcc-border',
+            'primary_color'      => '--lcc-primary',
+            'primary_text_color' => '--lcc-primary-text',
+            'secondary_bg_color' => '--lcc-secondary-bg',
+            'secondary_text_color' => '--lcc-secondary-text',
+        ];
+
+        $inlineVars = [
+            '--lcc-max-width: ' . $maxWidth . 'px',
+            '--lcc-radius: ' . $borderRadius . 'px',
+            '--lcc-btn-radius: ' . $buttonRadius . 'px',
+        ];
+
+        $validatedColors = [];
+        foreach ($colorMap as $shortKey => $cssVar) {
+            $hex = static::sanitizeHexColor((string) ($settings['style_' . $shortKey] ?? ''));
+            $validatedColors[$shortKey] = $hex;
+            if ($hex !== '') {
+                $inlineVars[] = $cssVar . ': ' . $hex;
+                if ($shortKey === 'primary_color') {
+                    $inlineVars[] = '--lcc-switch-on: ' . $hex;
+                    $inlineVars[] = '--lcc-primary-hover: ' . $hex;
+                }
+            }
+        }
+
+        $customCss = static::sanitizeCustomCss((string) ($settings['style_custom_css'] ?? ''));
+
+        $styleConfig = array_merge([
+            'max_width'     => $maxWidth,
+            'border_radius' => $borderRadius,
+            'button_radius' => $buttonRadius,
+            'shadow'        => $shadow,
+            'backdrop'      => $backdrop,
+            'custom_css'    => $customCss,
+            'inline_style'  => implode('; ', $inlineVars) . ';',
+        ], $validatedColors);
 
         $cookieDays = max(1, min(730, CookieConsentSetting::getInt('cookie_days', 365)));
         $privacyUrl = trim((string) ($settings['privacy_url'] ?? ''));
@@ -667,6 +729,7 @@ class CookieConsent
             'cookieMaxAge'     => $cookieDays * 86400,
             'decided'          => (bool) ($state['decided'] ?? false),
             'reloadOnChange'   => CookieConsentSetting::getBool('reload_on_change', true),
+            'backdrop'         => $backdrop,
             'categories'       => $categoryMeta,
             'state'            => $state,
         ];
@@ -688,6 +751,7 @@ class CookieConsent
             'state'                => $state,
             'position'             => $position,
             'theme'                => $theme,
+            'styleConfig'          => $styleConfig,
             'privacyUrl'           => $privacyUrl,
             'showDetectedServices' => CookieConsentSetting::getBool('show_detected_services', true),
             'texts'                => $texts,
@@ -768,6 +832,34 @@ class CookieConsent
         }
 
         return $html;
+    }
+
+    /**
+     * Validate a CSS hex color (`#rgb` or `#rrggbb`) and return empty string when invalid.
+     *
+     * @param string $value Raw color string.
+     *
+     * @return string
+     */
+    public static function sanitizeHexColor(string $value): string
+    {
+        $trimmed = trim($value);
+
+        return preg_match('/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/', $trimmed) === 1 ? strtolower($trimmed) : '';
+    }
+
+    /**
+     * Sanitize user-provided CSS to prevent breaking out of a `<style>` tag.
+     *
+     * @param string $css Raw CSS string.
+     *
+     * @return string
+     */
+    public static function sanitizeCustomCss(string $css): string
+    {
+        $cleaned = preg_replace('/<\/?\s*style[^>]*>/i', '', $css);
+
+        return trim($cleaned ?? '');
     }
 
     /**

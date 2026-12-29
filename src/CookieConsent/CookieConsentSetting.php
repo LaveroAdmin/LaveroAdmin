@@ -94,6 +94,19 @@ class CookieConsentSetting extends Model
             'custom_analytics_desc'     => '',
             'custom_advertising_title'  => '',
             'custom_advertising_desc'   => '',
+            'style_max_width'           => '680',
+            'style_border_radius'       => '16',
+            'style_button_radius'       => '9',
+            'style_shadow'              => 'medium',
+            'style_backdrop'            => '0',
+            'style_bg_color'            => '',
+            'style_text_color'          => '',
+            'style_border_color'        => '',
+            'style_primary_color'       => '',
+            'style_primary_text_color'  => '',
+            'style_secondary_bg_color'  => '',
+            'style_secondary_text_color'=> '',
+            'style_custom_css'          => '',
         ];
     }
 

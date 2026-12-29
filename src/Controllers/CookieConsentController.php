@@ -97,6 +97,7 @@ class CookieConsentController extends Controller
             'show_detected_services',
             'show_analytics_category',
             'show_advertising_category',
+            'style_backdrop',
         ];
 
         $texts = [
@@ -122,6 +123,18 @@ class CookieConsentController extends Controller
             'custom_analytics_desc',
             'custom_advertising_title',
             'custom_advertising_desc',
+            'style_max_width',
+            'style_border_radius',
+            'style_button_radius',
+            'style_shadow',
+            'style_bg_color',
+            'style_text_color',
+            'style_border_color',
+            'style_primary_color',
+            'style_primary_text_color',
+            'style_secondary_bg_color',
+            'style_secondary_text_color',
+            'style_custom_css',
         ];
 
         $values = [];
@@ -135,13 +148,36 @@ class CookieConsentController extends Controller
             }
         }
 
-        if (!in_array($values['position'] ?? 'bottom-center', ['bottom-center', 'bottom-left', 'bottom-right'], true)) {
+        if (!in_array($values['position'] ?? 'bottom-center', ['bottom-center', 'bottom-left', 'bottom-right', 'bottom-bar', 'top-bar'], true)) {
             $values['position'] = 'bottom-center';
         }
 
         if (!in_array($values['theme'] ?? 'auto', ['auto', 'light', 'dark', 'glass'], true)) {
             $values['theme'] = 'auto';
         }
+
+        if (!in_array($values['style_shadow'] ?? 'medium', ['none', 'soft', 'medium', 'strong'], true)) {
+            $values['style_shadow'] = 'medium';
+        }
+
+        $values['style_max_width'] = (string) max(320, min(1200, (int) ($values['style_max_width'] ?? 680)));
+        $values['style_border_radius'] = (string) max(0, min(32, (int) ($values['style_border_radius'] ?? 16)));
+        $values['style_button_radius'] = (string) max(0, min(32, (int) ($values['style_button_radius'] ?? 9)));
+
+        $colorKeys = [
+            'style_bg_color',
+            'style_text_color',
+            'style_border_color',
+            'style_primary_color',
+            'style_primary_text_color',
+            'style_secondary_bg_color',
+            'style_secondary_text_color',
+        ];
+        foreach ($colorKeys as $colorKey) {
+            $values[$colorKey] = CookieConsent::sanitizeHexColor((string) ($values[$colorKey] ?? ''));
+        }
+
+        $values['style_custom_css'] = CookieConsent::sanitizeCustomCss((string) ($values['style_custom_css'] ?? ''));
 
         $days = (int) ($values['cookie_days'] ?? 365);
         $values['cookie_days'] = (string) max(1, min(730, $days > 0 ? $days : 365));
