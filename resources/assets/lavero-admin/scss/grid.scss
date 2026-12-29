@@ -436,8 +436,8 @@ body .table.allow-wrap tr td {
 
 .ie-wrap > a:hover {
     text-decoration: none;
-    background-color: #d7dbe8;
-    color: var(--table-color);
+    background-color: var(--la-surface-subtle);
+    color: var(--la-text-strong);
 }
 
 .ie-wrap > a:hover i {

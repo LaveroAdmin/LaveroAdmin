@@ -20,10 +20,8 @@ class Divider extends Field
         }
 
         return <<<HTML
-<div style="height: 20px; border-bottom: 1px solid rgba(0,0,0,.05); text-align: center;margin-top: 20px;margin-bottom: 20px;">
-  <span style="font-size: 18px; background-color: #ffffff; padding: 0 10px;">
-    {$this->title}
-  </span>
+<div class="la-form-divider">
+    <span>{$this->title}</span>
 </div>
 HTML;
     }

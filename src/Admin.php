@@ -25,7 +25,7 @@ class Admin
      *
      * @var string
      */
-    public const VERSION = '1.11.3';
+    public const VERSION = '1.11.4';
 
     /**
      * The navbar object.
