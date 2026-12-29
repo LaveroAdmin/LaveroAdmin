@@ -5,11 +5,16 @@
     ) ?: '{}';
     $hideLabel = htmlspecialchars($texts['hide_settings'], ENT_QUOTES, 'UTF-8');
     $customizeLabel = htmlspecialchars($texts['customize'], ENT_QUOTES, 'UTF-8');
+    $styleEnabled = isset($styleEnabled) ? (bool) $styleEnabled : (bool) ($styleConfig['enabled'] ?? true);
     $shadowMode = (string) ($styleConfig['shadow'] ?? 'medium');
-    $hasBackdrop = !empty($styleConfig['backdrop']);
-    $inlineStyle = (string) ($styleConfig['inline_style'] ?? '');
-    $customCss = trim((string) ($styleConfig['custom_css'] ?? ''));
+    $hasBackdrop = $styleEnabled && !empty($styleConfig['backdrop']);
+    $inlineStyle = $styleEnabled ? (string) ($styleConfig['inline_style'] ?? '') : '';
+    $customCss = $styleEnabled ? trim((string) ($styleConfig['custom_css'] ?? '')) : '';
+    $bannerClasses = $styleEnabled
+        ? 'lavero-cookie-banner lavero-cookie-banner--' . $position . ' lavero-cookie-banner--' . $theme . ' lavero-cookie-banner--shadow-' . $shadowMode
+        : 'lavero-cookie-banner';
 @endphp
+@if($styleEnabled)
 <style id="lavero-cookie-consent-styles">
     .lavero-cookie-banner {
         --lcc-bg: #ffffff;
@@ -526,14 +531,15 @@
 @if($customCss !== '')
 <style id="lavero-cookie-consent-custom-styles">{!! $customCss !!}</style>
 @endif
+@endif
 
 @if($hasBackdrop)
 <div id="laveroCookieBackdrop" class="lavero-cookie-backdrop" hidden></div>
 @endif
 
 <div id="laveroCookieBanner"
-     class="lavero-cookie-banner lavero-cookie-banner--{{ $position }} lavero-cookie-banner--{{ $theme }} lavero-cookie-banner--shadow-{{ $shadowMode }}"
-     style="{{ $inlineStyle }}"
+     class="{{ $bannerClasses }}"
+     @if($inlineStyle !== '') style="{{ $inlineStyle }}" @endif
      role="dialog"
      aria-live="polite"
      aria-label="{{ $texts['aria_label'] }}"

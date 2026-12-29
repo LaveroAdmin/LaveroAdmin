@@ -97,6 +97,7 @@ class CookieConsentController extends Controller
             'show_detected_services',
             'show_analytics_category',
             'show_advertising_category',
+            'style_enabled',
             'style_backdrop',
         ];
 

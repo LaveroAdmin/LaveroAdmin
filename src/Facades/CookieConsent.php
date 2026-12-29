@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Facade;
  * Facade for LaveroAdmin built-in Cookie Consent manager.
  *
  * @method static bool isEnabled()
+ * @method static bool isStylesEnabled()
  * @method static bool shouldDisplay(\Illuminate\Http\Request|null $request = null)
  * @method static array parse(\Illuminate\Http\Request|null $request = null)
  * @method static bool hasDecided(\Illuminate\Http\Request|null $request = null)

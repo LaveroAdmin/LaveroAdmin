@@ -7,6 +7,7 @@
 
     $curPosition = (string) ($settings['position'] ?? 'bottom-center');
     $curTheme = (string) ($settings['theme'] ?? 'auto');
+    $isStyleEnabled = ($settings['style_enabled'] ?? '1') === '1';
     $curShadow = (string) ($settings['style_shadow'] ?? 'medium');
     $curMaxWidth = max(320, min(1200, (int) ($settings['style_max_width'] ?? 680)));
     $curRadius = max(0, min(32, (int) ($settings['style_border_radius'] ?? 16)));
@@ -114,6 +115,41 @@
         background: var(--card-bg, #ffffff);
         padding: 1.15rem 1.25rem;
         margin-bottom: 1rem;
+    }
+
+    .lcc-styles-disabled {
+        opacity: 0.45;
+        pointer-events: none;
+        user-select: none;
+        transition: opacity 0.2s ease;
+    }
+
+    .lcc-external-css-note {
+        border: 1px dashed rgba(59, 130, 246, 0.42);
+        background: rgba(59, 130, 246, 0.06);
+        border-radius: 10px;
+        padding: 0.85rem 1rem;
+        margin-top: 0.85rem;
+    }
+
+    .lcc-external-css-note[hidden] {
+        display: none !important;
+    }
+
+    .lcc-external-css-selectors {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        margin-top: 0.55rem;
+    }
+
+    .lcc-external-css-selectors code {
+        font-size: 0.76rem;
+        padding: 0.14rem 0.42rem;
+        border-radius: 5px;
+        background: var(--card-bg, #ffffff);
+        border: 1px solid var(--border-color, #cbd5e1);
+        color: var(--text-color, #0f172a);
     }
 
     .lcc-section-card:last-child {
@@ -420,6 +456,11 @@
         background: rgba(0, 0, 0, 0.28);
     }
 
+    [data-bs-theme="dark"] .lcc-external-css-note {
+        border-color: rgba(96, 165, 250, 0.42);
+        background: rgba(96, 165, 250, 0.1);
+    }
+
     @media (max-width: 767.98px) {
         .lcc-preview-sticky {
             position: static;
@@ -473,6 +514,10 @@
         <span class="lcc-pill {{ ($autoMiddleware && $isAutoInject) ? 'lcc-pill--info' : 'lcc-pill--muted' }}">
             <i class="icon-code"></i>
             {{ ($autoMiddleware && $isAutoInject) ? trans('lavero-admin::cookie-consent.status_auto_inject') : trans('lavero-admin::cookie-consent.status_manual_inject') }}
+        </span>
+        <span class="lcc-pill {{ $isStyleEnabled ? 'lcc-pill--info' : 'lcc-pill--muted' }}">
+            <i class="icon-eye"></i>
+            {{ $isStyleEnabled ? trans('lavero-admin::cookie-consent.status_styles_builtin') : trans('lavero-admin::cookie-consent.status_styles_external') }}
         </span>
         <span class="lcc-pill {{ $analyticsActiveCount > 0 ? 'lcc-pill--ok' : 'lcc-pill--muted' }}">
             <i class="icon-chart-bar"></i>
@@ -569,7 +614,40 @@
 
                 {{-- TAB 2: Appearance & Window Styles --}}
                 <div class="tab-pane fade" id="lcc-tab-styles" role="tabpanel">
-                    <div class="row g-3">
+                    <div class="lcc-section-card">
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" name="style_enabled" id="lcc_style_enabled" value="1" {{ $isStyleEnabled ? 'checked' : '' }}>
+                            <label class="form-check-label fw-semibold" for="lcc_style_enabled">{{ trans('lavero-admin::cookie-consent.field_style_enabled') }}</label>
+                            <div class="form-text">{{ trans('lavero-admin::cookie-consent.field_style_enabled_help') }}</div>
+                        </div>
+
+                        <div id="lcc-external-css-note" class="lcc-external-css-note" {{ $isStyleEnabled ? 'hidden' : '' }}>
+                            <div class="fw-semibold small mb-1">
+                                <i class="icon-code me-1"></i>{{ trans('lavero-admin::cookie-consent.external_css_title') }}
+                            </div>
+                            <div class="text-muted small">{{ trans('lavero-admin::cookie-consent.external_css_desc') }}</div>
+                            <div class="lcc-external-css-selectors">
+                                <code>.lavero-cookie-banner</code>
+                                <code>.lavero-cookie-banner.is-visible</code>
+                                <code>.lavero-cookie-banner__body</code>
+                                <code>.lavero-cookie-banner__text</code>
+                                <code>.lavero-cookie-banner__link</code>
+                                <code>.lavero-cookie-banner__settings</code>
+                                <code>.lavero-cookie-banner__option</code>
+                                <code>.lavero-cookie-switch</code>
+                                <code>.lavero-cookie-banner__actions</code>
+                                <code>.lavero-cookie-banner__buttons</code>
+                                <code>.lavero-cookie-banner__btn</code>
+                                <code>.lavero-cookie-banner__btn--primary</code>
+                                <code>.lavero-cookie-banner__btn--secondary</code>
+                                <code>.lavero-cookie-banner__btn--ghost</code>
+                                <code>.cookie-settings-trigger</code>
+                            </div>
+                            <div class="text-muted small mt-2">{{ trans('lavero-admin::cookie-consent.external_css_hint') }}</div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 {{ $isStyleEnabled ? '' : 'lcc-styles-disabled' }}" id="lcc-style-controls-wrap" aria-disabled="{{ $isStyleEnabled ? 'false' : 'true' }}">
                         <div class="col-12 col-lg-7">
                             <div class="lcc-section-card">
                                 <h6 class="fw-semibold mb-3">{{ trans('lavero-admin::cookie-consent.style_layout_title') }}</h6>
@@ -1216,6 +1294,26 @@ window.LaveroCookieConsent.open(true); // Re-open settings panel</pre></div>
                 prevCats.hidden = !prevCats.hidden;
             });
         }
+
+        var styleEnabledCheck = document.getElementById('lcc_style_enabled');
+        var styleControlsWrap = document.getElementById('lcc-style-controls-wrap');
+        var externalCssNote = document.getElementById('lcc-external-css-note');
+
+        function syncStyleMode() {
+            var enabled = !styleEnabledCheck || styleEnabledCheck.checked;
+            if (styleControlsWrap) {
+                styleControlsWrap.classList.toggle('lcc-styles-disabled', !enabled);
+                styleControlsWrap.setAttribute('aria-disabled', enabled ? 'false' : 'true');
+            }
+            if (externalCssNote) {
+                externalCssNote.hidden = enabled;
+            }
+        }
+
+        if (styleEnabledCheck) {
+            styleEnabledCheck.addEventListener('change', syncStyleMode);
+        }
+        syncStyleMode();
 
         root.addEventListener('input', syncPreview);
         root.addEventListener('change', syncPreview);

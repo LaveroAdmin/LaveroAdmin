@@ -184,6 +184,16 @@ class CookieConsent
     }
 
     /**
+     * Determine whether built-in and admin-configured banner styles are enabled.
+     *
+     * @return bool
+     */
+    public function isStylesEnabled(): bool
+    {
+        return CookieConsentSetting::getBool('style_enabled', true);
+    }
+
+    /**
      * Determine whether head snippets were already rendered during this request.
      *
      * @return bool
@@ -645,66 +655,81 @@ class CookieConsent
         $state = $this->parse($request);
         $settings = CookieConsentSetting::allCached();
 
-        $position = (string) ($settings['position'] ?? 'bottom-center');
-        if (!in_array($position, ['bottom-center', 'bottom-left', 'bottom-right', 'bottom-bar', 'top-bar'], true)) {
-            $position = 'bottom-center';
-        }
-
-        $theme = (string) ($settings['theme'] ?? 'auto');
-        if (!in_array($theme, ['auto', 'light', 'dark', 'glass'], true)) {
-            $theme = 'auto';
-        }
-
-        $shadow = (string) ($settings['style_shadow'] ?? 'medium');
-        if (!in_array($shadow, ['none', 'soft', 'medium', 'strong'], true)) {
-            $shadow = 'medium';
-        }
-
-        $maxWidth = max(320, min(1200, (int) ($settings['style_max_width'] ?? 680)));
-        $borderRadius = max(0, min(32, (int) ($settings['style_border_radius'] ?? 16)));
-        $buttonRadius = max(0, min(32, (int) ($settings['style_button_radius'] ?? 9)));
-        $backdrop = in_array(strtolower(trim((string) ($settings['style_backdrop'] ?? '0'))), ['1', 'true', 'yes', 'on'], true);
-
-        $colorMap = [
-            'bg_color'           => '--lcc-bg',
-            'text_color'         => '--lcc-text',
-            'border_color'       => '--lcc-border',
-            'primary_color'      => '--lcc-primary',
-            'primary_text_color' => '--lcc-primary-text',
-            'secondary_bg_color' => '--lcc-secondary-bg',
-            'secondary_text_color' => '--lcc-secondary-text',
+        $styleEnabled = $this->isStylesEnabled();
+        $position = 'bottom-center';
+        $theme = 'auto';
+        $backdrop = false;
+        $styleConfig = [
+            'enabled'      => $styleEnabled,
+            'shadow'       => 'medium',
+            'backdrop'     => false,
+            'custom_css'   => '',
+            'inline_style' => '',
         ];
 
-        $inlineVars = [
-            '--lcc-max-width: ' . $maxWidth . 'px',
-            '--lcc-radius: ' . $borderRadius . 'px',
-            '--lcc-btn-radius: ' . $buttonRadius . 'px',
-        ];
+        if ($styleEnabled) {
+            $position = (string) ($settings['position'] ?? 'bottom-center');
+            if (!in_array($position, ['bottom-center', 'bottom-left', 'bottom-right', 'bottom-bar', 'top-bar'], true)) {
+                $position = 'bottom-center';
+            }
 
-        $validatedColors = [];
-        foreach ($colorMap as $shortKey => $cssVar) {
-            $hex = static::sanitizeHexColor((string) ($settings['style_' . $shortKey] ?? ''));
-            $validatedColors[$shortKey] = $hex;
-            if ($hex !== '') {
-                $inlineVars[] = $cssVar . ': ' . $hex;
-                if ($shortKey === 'primary_color') {
-                    $inlineVars[] = '--lcc-switch-on: ' . $hex;
-                    $inlineVars[] = '--lcc-primary-hover: ' . $hex;
+            $theme = (string) ($settings['theme'] ?? 'auto');
+            if (!in_array($theme, ['auto', 'light', 'dark', 'glass'], true)) {
+                $theme = 'auto';
+            }
+
+            $shadow = (string) ($settings['style_shadow'] ?? 'medium');
+            if (!in_array($shadow, ['none', 'soft', 'medium', 'strong'], true)) {
+                $shadow = 'medium';
+            }
+
+            $maxWidth = max(320, min(1200, (int) ($settings['style_max_width'] ?? 680)));
+            $borderRadius = max(0, min(32, (int) ($settings['style_border_radius'] ?? 16)));
+            $buttonRadius = max(0, min(32, (int) ($settings['style_button_radius'] ?? 9)));
+            $backdrop = in_array(strtolower(trim((string) ($settings['style_backdrop'] ?? '0'))), ['1', 'true', 'yes', 'on'], true);
+
+            $colorMap = [
+                'bg_color'             => '--lcc-bg',
+                'text_color'           => '--lcc-text',
+                'border_color'         => '--lcc-border',
+                'primary_color'        => '--lcc-primary',
+                'primary_text_color'   => '--lcc-primary-text',
+                'secondary_bg_color'   => '--lcc-secondary-bg',
+                'secondary_text_color' => '--lcc-secondary-text',
+            ];
+
+            $inlineVars = [
+                '--lcc-max-width: ' . $maxWidth . 'px',
+                '--lcc-radius: ' . $borderRadius . 'px',
+                '--lcc-btn-radius: ' . $buttonRadius . 'px',
+            ];
+
+            $validatedColors = [];
+            foreach ($colorMap as $shortKey => $cssVar) {
+                $hex = static::sanitizeHexColor((string) ($settings['style_' . $shortKey] ?? ''));
+                $validatedColors[$shortKey] = $hex;
+                if ($hex !== '') {
+                    $inlineVars[] = $cssVar . ': ' . $hex;
+                    if ($shortKey === 'primary_color') {
+                        $inlineVars[] = '--lcc-switch-on: ' . $hex;
+                        $inlineVars[] = '--lcc-primary-hover: ' . $hex;
+                    }
                 }
             }
+
+            $customCss = static::sanitizeCustomCss((string) ($settings['style_custom_css'] ?? ''));
+
+            $styleConfig = array_merge([
+                'enabled'       => true,
+                'max_width'     => $maxWidth,
+                'border_radius' => $borderRadius,
+                'button_radius' => $buttonRadius,
+                'shadow'        => $shadow,
+                'backdrop'      => $backdrop,
+                'custom_css'    => $customCss,
+                'inline_style'  => implode('; ', $inlineVars) . ';',
+            ], $validatedColors);
         }
-
-        $customCss = static::sanitizeCustomCss((string) ($settings['style_custom_css'] ?? ''));
-
-        $styleConfig = array_merge([
-            'max_width'     => $maxWidth,
-            'border_radius' => $borderRadius,
-            'button_radius' => $buttonRadius,
-            'shadow'        => $shadow,
-            'backdrop'      => $backdrop,
-            'custom_css'    => $customCss,
-            'inline_style'  => implode('; ', $inlineVars) . ';',
-        ], $validatedColors);
 
         $cookieDays = max(1, min(730, CookieConsentSetting::getInt('cookie_days', 365)));
         $privacyUrl = trim((string) ($settings['privacy_url'] ?? ''));
@@ -751,6 +776,7 @@ class CookieConsent
             'state'                => $state,
             'position'             => $position,
             'theme'                => $theme,
+            'styleEnabled'         => $styleEnabled,
             'styleConfig'          => $styleConfig,
             'privacyUrl'           => $privacyUrl,
             'showDetectedServices' => CookieConsentSetting::getBool('show_detected_services', true),

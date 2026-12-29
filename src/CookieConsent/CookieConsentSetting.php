@@ -94,6 +94,7 @@ class CookieConsentSetting extends Model
             'custom_analytics_desc'     => '',
             'custom_advertising_title'  => '',
             'custom_advertising_desc'   => '',
+            'style_enabled'             => '1',
             'style_max_width'           => '680',
             'style_border_radius'       => '16',
             'style_button_radius'       => '9',
