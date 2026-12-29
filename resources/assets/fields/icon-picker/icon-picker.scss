@@ -2,18 +2,17 @@ $dropdown-width: 324px;
 $dropdown-height: 400px;
 $item-width: 50px;
 $item-height: 50px;
-$item-border: 1px solid #b2b2b273;
-$selected-color: #fff;
 
 .iconpicker-dropdown {
     visibility: hidden;
     opacity: 0;
-    background: #fff;
+    background: var(--la-surface);
+    color: var(--la-text);
+    border: 1px solid var(--la-border);
     z-index: 999;
     border-radius: 8px !important;
-    background: #fff;
     left: 2.5rem !important;
-    box-shadow: 0 0px 16px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--la-shadow-lg);
     position: absolute;
 
     &::before {
@@ -29,7 +28,7 @@ $selected-color: #fff;
         position: relative;
         width: $dropdown-width;
         height: $dropdown-height;
-        background: #fff;
+        background: var(--la-surface);
         overflow: auto;
         z-index: 999;
         left: 0;
@@ -44,23 +43,25 @@ $selected-color: #fff;
             height: $item-height;
             line-height: $item-height;
             text-align: center;
-            border: $item-border;
+            border: 1px solid var(--la-border);
             border-radius: $border-radius;
+            color: var(--la-text);
             cursor: pointer;
             margin-right: 0.5rem;
             margin-bottom: 0.5rem;
             font-size: 1.3rem;
 
             &.selected {
-                background-color: $primary;
-                color: $selected-color;
+                background-color: var(--la-primary);
+                border-color: var(--la-primary-active);
+                color: var(--la-primary-ink);
             }
 
             &.hidden {
                 display: none;
             }
             &:hover {
-                background: $light;
+                background: var(--la-surface-subtle);
             }
         }
     }
