@@ -320,4 +320,8 @@ return [
     'session_method_2fa'         => '2FA',
     'session_method_passkey'     => 'Passkey',
     'session_method_session'     => 'Сессия',
+    'theme_switch'               => 'Переключить тему',
+    'theme_light'                => 'Светлая',
+    'theme_dark'                 => 'Тёмная',
+    'theme_auto'                 => 'Системная',
 ];

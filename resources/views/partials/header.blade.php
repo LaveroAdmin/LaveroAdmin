@@ -23,6 +23,40 @@
         <ul class="nav ms-auto d-flex align-items-center gap-2 pe-2 pe-md-3 header-right-nav">
             {!! Admin::getNavbar()->render() !!}
 
+            @if(config('admin.theme_switcher', true))
+            <li class="nav-item dropdown la-theme-switcher">
+                <button type="button"
+                        class="header-action-btn"
+                        id="la-theme-toggle"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                        title="{{ trans('admin.theme_switch') }}"
+                        aria-label="{{ trans('admin.theme_switch') }}">
+                    <i class="icon-sun" data-la-theme-icon></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end la-theme-menu" aria-labelledby="la-theme-toggle">
+                    <li>
+                        <button type="button" class="dropdown-item" data-la-theme-value="light" aria-pressed="false">
+                            <span class="la-theme-item-label"><i class="icon-sun"></i>{{ trans('admin.theme_light') }}</span>
+                            <i class="icon-check la-theme-check"></i>
+                        </button>
+                    </li>
+                    <li>
+                        <button type="button" class="dropdown-item" data-la-theme-value="dark" aria-pressed="false">
+                            <span class="la-theme-item-label"><i class="icon-moon"></i>{{ trans('admin.theme_dark') }}</span>
+                            <i class="icon-check la-theme-check"></i>
+                        </button>
+                    </li>
+                    <li>
+                        <button type="button" class="dropdown-item" data-la-theme-value="auto" aria-pressed="false">
+                            <span class="la-theme-item-label"><i class="icon-desktop"></i>{{ trans('admin.theme_auto') }}</span>
+                            <i class="icon-check la-theme-check"></i>
+                        </button>
+                    </li>
+                </ul>
+            </li>
+            @endif
+
             <li class="nav-item">
                 <a href="javascript:void(0);" class="header-action-btn" onclick="if (window.admin && admin.ajax) { admin.ajax.reload(); } else { window.location.reload(); }" title="{{ trans('admin.refresh') }}" aria-label="{{ trans('admin.refresh') }}">
                     <i class="icon-sync-alt"></i>
@@ -40,7 +74,7 @@
                     <span class="bg-light inline rounded-circle user-image">
                         <img src="{{ Admin::user()->avatar }}" alt="User Image">
                     </span>
-                    <span class="d-none d-md-inline fw-semibold text-dark small">{{ Admin::user()->name }}</span>
+                    <span class="d-none d-md-inline fw-semibold user-menu-name small">{{ Admin::user()->name }}</span>
                     <i class="icon-chevron-down d-none d-md-inline text-muted" style="font-size: 0.7rem;"></i>
                 </div>
                 <ul class="dropdown-menu dropdown-menu-end user-menu" aria-labelledby="user-menu-link">
@@ -51,7 +85,7 @@
                         <div class="fw-bold text-white fs-6">{{ Admin::user()->name }}</div>
                         <small class="d-block mt-1" style="color: #94a3b8; font-size: 0.75rem;">{{ Admin::user()->created_at }}</small>
                     </li>
-                    <li class="user-footer p-2 d-flex align-items-center justify-content-between gap-2 bg-white">
+                    <li class="user-footer p-2 d-flex align-items-center justify-content-between gap-2">
                         <a href="{{ admin_url('auth/setting') }}" class="btn btn-sm btn-outline-secondary flex-fill">
                             <i class="icon-cog me-1"></i>{{ __('admin.setting') }}
                         </a>

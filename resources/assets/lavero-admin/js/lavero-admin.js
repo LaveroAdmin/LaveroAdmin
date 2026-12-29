@@ -12,6 +12,7 @@ admin.grid = admin.grid || {}; // grid / lister
 admin.action = admin.action || {}; // actions
 
 admin.menu = admin.menu || {}; // menu
+admin.theme = admin.theme || {}; // theme switcher
 
 // Direct post/get shortcuts on admin
 admin.post = function (url, data, callback) {
@@ -41,6 +42,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 admin.init = function () {
     admin._collectLoadedScripts();
+    admin.theme.init();
     admin.menu.init();
     admin.ajax.init();
     admin.pages.init();
@@ -62,6 +64,117 @@ admin._collectLoadedScripts = function () {
             admin._loadedScripts.add(admin._normalizeScriptUrl(s));
         }
     });
+};
+
+/*-------------------------------------------------*/
+/* theme */
+/*-------------------------------------------------*/
+
+admin.theme = {
+    STORAGE_KEY: 'lavero-admin-theme',
+    _initialized: false,
+    _mediaQuery: null,
+
+    getPreference: function () {
+        try {
+            var stored = window.localStorage.getItem(this.STORAGE_KEY);
+            if (stored === 'light' || stored === 'dark' || stored === 'auto') {
+                return stored;
+            }
+        } catch (e) {}
+
+        var attr = document.documentElement.getAttribute('data-la-theme-pref');
+        if (attr === 'light' || attr === 'dark' || attr === 'auto') {
+            return attr;
+        }
+
+        return 'light';
+    },
+
+    resolve: function (pref) {
+        if (pref === 'auto') {
+            return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+        }
+
+        return pref === 'dark' ? 'dark' : 'light';
+    },
+
+    apply: function (pref, persist) {
+        if (pref !== 'light' && pref !== 'dark' && pref !== 'auto') {
+            pref = 'light';
+        }
+
+        var resolved = this.resolve(pref);
+        document.documentElement.setAttribute('data-bs-theme', resolved);
+        document.documentElement.setAttribute('data-la-theme-pref', pref);
+
+        if (persist !== false) {
+            try {
+                window.localStorage.setItem(this.STORAGE_KEY, pref);
+            } catch (e) {}
+        }
+
+        this.syncUI(pref, resolved);
+        document.dispatchEvent(new CustomEvent('lavero:theme-change', {
+            detail: { preference: pref, theme: resolved },
+        }));
+    },
+
+    syncUI: function (pref, resolved) {
+        var iconClass = pref === 'dark' ? 'icon-moon' : (pref === 'auto' ? 'icon-desktop' : 'icon-sun');
+
+        document.querySelectorAll('[data-la-theme-icon]').forEach(function (icon) {
+            icon.className = iconClass;
+        });
+
+        document.querySelectorAll('[data-la-theme-value]').forEach(function (btn) {
+            var isActive = btn.getAttribute('data-la-theme-value') === pref;
+            btn.classList.toggle('active', isActive);
+            btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        });
+    },
+
+    toggle: function () {
+        var current = this.resolve(this.getPreference());
+        this.apply(current === 'dark' ? 'light' : 'dark', true);
+    },
+
+    init: function () {
+        this.apply(this.getPreference(), false);
+
+        if (this._initialized) {
+            return;
+        }
+        this._initialized = true;
+
+        document.addEventListener('click', function (event) {
+            var btn = event.target.closest ? event.target.closest('[data-la-theme-value]') : null;
+            if (!btn) {
+                return;
+            }
+            admin.theme.apply(btn.getAttribute('data-la-theme-value'), true);
+        });
+
+        if (window.matchMedia) {
+            this._mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+            var onSystemChange = function () {
+                if (admin.theme.getPreference() === 'auto') {
+                    admin.theme.apply('auto', false);
+                }
+            };
+            if (typeof this._mediaQuery.addEventListener === 'function') {
+                this._mediaQuery.addEventListener('change', onSystemChange);
+            } else if (typeof this._mediaQuery.addListener === 'function') {
+                this._mediaQuery.addListener(onSystemChange);
+            }
+        }
+
+        window.addEventListener('storage', function (event) {
+            if (event.key === admin.theme.STORAGE_KEY) {
+                admin.theme.apply(admin.theme.getPreference(), false);
+            }
+        });
+    },
 };
 
 /*-------------------------------------------------*/

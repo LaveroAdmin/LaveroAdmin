@@ -12,6 +12,28 @@
     <link rel="shortcut icon" href="{{$favicon}}">
     @endif
 
+    <script>
+        (function () {
+            var key = 'lavero-admin-theme';
+            var fallback = @json(config('admin.theme', 'light'));
+            var pref = fallback;
+            try {
+                var stored = window.localStorage.getItem(key);
+                if (stored === 'light' || stored === 'dark' || stored === 'auto') {
+                    pref = stored;
+                }
+            } catch (e) {}
+            if (pref !== 'light' && pref !== 'dark' && pref !== 'auto') {
+                pref = 'light';
+            }
+            var resolved = pref === 'auto'
+                ? ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light')
+                : pref;
+            document.documentElement.setAttribute('data-bs-theme', resolved);
+            document.documentElement.setAttribute('data-la-theme-pref', pref);
+        })();
+    </script>
+
     {!! Admin::css() !!}
     {!! Admin::headerJs() !!}
     {!! Admin::js() !!}

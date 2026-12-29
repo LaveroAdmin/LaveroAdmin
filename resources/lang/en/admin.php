@@ -320,4 +320,8 @@ return [
     'session_method_2fa'         => '2FA',
     'session_method_passkey'     => 'Passkey',
     'session_method_session'     => 'Session',
+    'theme_switch'               => 'Switch theme',
+    'theme_light'                => 'Light',
+    'theme_dark'                 => 'Dark',
+    'theme_auto'                 => 'System',
 ];

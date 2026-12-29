@@ -353,6 +353,27 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Default Color Theme
+    |--------------------------------------------------------------------------
+    |
+    | Supported: "light", "dark", "auto" (follows OS prefers-color-scheme).
+    | Users can override this in the browser via the header theme switcher.
+    |
+    */
+    'theme' => 'light',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Header Theme Switcher
+    |--------------------------------------------------------------------------
+    |
+    | Show the Light / Dark / System theme toggle in the top navigation bar.
+    |
+    */
+    'theme_switcher' => true,
+
+    /*
+    |--------------------------------------------------------------------------
     | Application layout
     |--------------------------------------------------------------------------
     |
