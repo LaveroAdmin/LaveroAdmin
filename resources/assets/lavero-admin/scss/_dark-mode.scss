@@ -2,28 +2,6 @@
 /* Dark Mode System for Lavero Admin */
 /*-------------------------------------------------------*/
 
-:root, [data-bs-theme="light"] {
-    --main-bg: #f8fafc;
-    --card-bg: #ffffff;
-    --card-border: #e2e8f0;
-    --text-color: #1e293b;
-    --text-muted: #64748b;
-    --navbar-bg: #ffffff;
-    --navbar-border: #e2e8f0;
-    --border-color: #e2e8f0;
-    --table-color: #1e293b;
-    --table-border-color: #eef1f5;
-    --input-bg: #ffffff;
-    --input-border: #cbd5e1;
-    --input-color: #1e293b;
-    --dropdown-bg: #ffffff;
-    --dropdown-border: #e2e8f0;
-    --dropdown-text: #1e293b;
-    --modal-bg: #ffffff;
-    --modal-border: #e2e8f0;
-    --code-bg: #f1f5f9;
-}
-
 [data-bs-theme="dark"] {
     --main-bg: #090d14;
     --card-bg: #111724;
@@ -66,6 +44,15 @@
 
             &:hover {
                 color: #ffffff !important;
+            }
+        }
+
+        .menu-toggle-btn {
+            color: var(--la-text-muted);
+
+            &:hover {
+                background: var(--la-surface-hover);
+                color: var(--la-text-strong);
             }
         }
 
@@ -151,6 +138,26 @@
 
     .text-dark {
         color: #f1f5f9 !important;
+    }
+
+    .border-light {
+        border-color: var(--la-border) !important;
+    }
+
+    .list-group-item {
+        background-color: var(--la-surface);
+        border-color: var(--la-border);
+        color: var(--la-text);
+    }
+
+    .list-group-item-action {
+        color: var(--la-text);
+
+        &:hover,
+        &:focus {
+            background-color: var(--la-surface-hover);
+            color: var(--la-text-strong);
+        }
     }
 
     /* Tables */
@@ -335,6 +342,14 @@
         }
     }
 
+    .dropdown-menu.la-theme-menu {
+        .dropdown-item.active,
+        .dropdown-item:active {
+            background-color: var(--la-surface-subtle);
+            color: var(--la-text-strong);
+        }
+    }
+
     /* Modals */
     .modal-content {
         background-color: var(--modal-bg);
@@ -499,6 +514,39 @@
     }
 
     /* Badges */
+    .badge {
+        &.bg-default,
+        &.bg-secondary {
+            background-color: var(--la-surface-subtle) !important;
+            color: var(--la-text-secondary) !important;
+            border-color: var(--la-border-strong) !important;
+        }
+
+        &.bg-info {
+            background-color: var(--la-info-soft-bg) !important;
+            color: var(--la-info-soft-text) !important;
+            border-color: var(--la-info-soft-border) !important;
+        }
+
+        &.bg-success {
+            background-color: var(--la-success-soft-bg) !important;
+            color: var(--la-success-soft-text) !important;
+            border-color: var(--la-success-soft-border) !important;
+        }
+
+        &.bg-warning {
+            background-color: var(--la-warning-soft-bg) !important;
+            color: var(--la-warning-soft-text) !important;
+            border-color: var(--la-warning-soft-border) !important;
+        }
+
+        &.bg-danger {
+            background-color: var(--la-danger-soft-bg) !important;
+            color: var(--la-danger-soft-text) !important;
+            border-color: var(--la-danger-soft-border) !important;
+        }
+    }
+
     .badge.bg-light {
         background-color: #1e293b !important;
         color: #f1f5f9 !important;

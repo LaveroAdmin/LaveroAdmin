@@ -2,7 +2,7 @@
 /* colors */
 /*-------------------------------------------------------*/
 
-    :root, .skin-lemon {
+    :root {
         --sidebar-width: 280px;
         --primary-color: #bef264;
         --primary-hover: #a3e635;
@@ -15,10 +15,6 @@
         --menu-width: 280px;
         --menu-closed-width: 55px;
         --negative-menu-width: -280px;
-        --main-bg: #f8fafc;
-        --text-color: #1e293b;
-        --table-color: var(--text-color);
-        --field-border-color: #cbd5e1;
     }
 
     .badge {

@@ -1,6 +1,6 @@
 .grid-column-selector {
     .btn {
-        border: 1px solid #cbd5e1 !important;
+        border: 1px solid var(--la-border-strong) !important;
         border-radius: 6px !important;
     }
 
@@ -62,7 +62,7 @@
     .card-footer {
         margin-top: 0.25rem;
         padding: 0.8rem 0 1.5rem 0.75rem;
-        background: #fff;
+        background: var(--la-card-footer-bg);
 
         .row {
             margin-bottom: 0;

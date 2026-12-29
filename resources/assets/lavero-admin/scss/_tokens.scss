@@ -3,7 +3,6 @@
 /*-------------------------------------------------------*/
 
 :root,
-.skin-lemon,
 [data-bs-theme="light"] {
     /* Brand Lemon Accent */
     --la-primary: #bef264;
@@ -209,6 +208,7 @@
     --code-bg: var(--la-code-bg);
     --input-bg: var(--la-input-bg);
     --input-border: var(--la-input-border);
+    --field-border-color: var(--la-input-border);
     --input-color: #f8fafc;
     --table-color: var(--la-text);
     --table-border-color: var(--la-border);

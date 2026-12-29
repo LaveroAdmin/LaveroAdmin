@@ -97,6 +97,24 @@ button[type="reset"].btn-warning.text-white {
     }
 }
 
+/* Light (adapts to surface in dark mode) */
+.btn-light {
+    background-color: var(--la-surface-elevated);
+    border-color: var(--la-border);
+    color: var(--la-text);
+    font-weight: 500;
+
+    &:hover,
+    &:focus,
+    &:active,
+    &.active,
+    &[aria-expanded="true"] {
+        background-color: var(--la-surface-subtle);
+        border-color: var(--la-border-strong);
+        color: var(--la-text-strong);
+    }
+}
+
 /* Dark */
 .btn-dark {
     background-color: var(--la-dark);
