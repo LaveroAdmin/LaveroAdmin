@@ -160,11 +160,11 @@
     font-size: 0.74rem;
     letter-spacing: 0.05em;
     text-transform: uppercase;
-    color: #64748b;
-    background: #f8fafc;
+    color: var(--la-text-muted);
+    background: var(--la-table-head-bg);
     white-space: nowrap;
-    border-top: 1px solid #e2e8f0;
-    border-bottom: 1px solid #e2e8f0;
+    border-top: 1px solid var(--la-border);
+    border-bottom: 1px solid var(--la-border);
     padding: 0.75rem 1rem !important;
 
     .form-check-input {
@@ -187,7 +187,7 @@
 }
 
 .table tr th a {
-    color: #64748b;
+    color: var(--la-text-muted);
     text-decoration: none;
     font-size: 0.85rem;
     display: inline-flex;
@@ -195,21 +195,21 @@
     transition: color 0.15s ease-in-out;
 
     &:hover {
-        color: #0f172a;
+        color: var(--la-text-strong);
     }
 
     &.icon-sort {
-        color: #94a3b8;
+        color: var(--la-text-subtle);
 
         &:hover {
-            color: #0f172a;
+            color: var(--la-text-strong);
         }
     }
 
     &.icon-sort-amount-down,
     &.icon-sort-amount-up,
     &.active {
-        color: #0f172a;
+        color: var(--la-text-strong);
         font-weight: bold;
     }
 }
@@ -234,7 +234,7 @@
     vertical-align: middle !important;
     height: 3.1rem;
     font-weight: 400;
-    color: #1e293b;
+    color: var(--la-text);
 }
 
 .table tr td {
@@ -246,7 +246,7 @@ body .table.allow-wrap tr td {
 }
 
 .table > :not(:first-child) {
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid var(--la-border);
 }
 
 .table tr {
