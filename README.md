@@ -47,7 +47,7 @@ LaveroAdmin supports official extensions:
 - [laveroadmin/media-manager](https://github.com/LaveroAdmin/media-manager) - Media library & file manager
 - [laveroadmin/reporter](https://github.com/LaveroAdmin/reporter) - Application exception tracker & reporter
 - [laveroadmin/scheduling](https://github.com/LaveroAdmin/scheduling) - Cron task scheduling manager
-- [laveroadmin/config](https://github.com/LaveroAdmin/config) - Database configuration settings manager
+- [laveroadmin/config](https://github.com/LaveroAdmin/config) - Visual Form Builder studio, 21 field types, presets, JSON import/export & cached database settings manager
 - [laveroadmin/ckeditor](https://github.com/LaveroAdmin/ckeditor) - Rich text CKEditor 5 integration
 - [laveroadmin/grid-sortable](https://github.com/LaveroAdmin/grid-sortable) - Drag & drop sortable grid rows
 - [laveroadmin/wafu](https://github.com/LaveroAdmin/wafu) - Web application firewall, security center, rule management & IP access rules manager
