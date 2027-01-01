@@ -22,7 +22,7 @@
 
             Swal.fire({
                 title: __('delete_confirm'),
-                type: "warning",
+                icon: "warning",
                 showCancelButton: true,
                 confirmButtonColor: "#DD6B55",
                 confirmButtonText: __('confirm'),
@@ -55,8 +55,14 @@
         },
 
         default_swal_response : function(result) {
+            if (!result || !result.isConfirmed) {
+                return;
+            }
             let data = result.value;
-            if (typeof data === 'object') {
+            if (data && typeof data.data === 'object') {
+                data = data.data;
+            }
+            if (typeof data === 'object' && data !== null && typeof data.message === 'string') {
                 if (data.status) {
                     Swal.fire(data.message, '', 'success');
                 } else {

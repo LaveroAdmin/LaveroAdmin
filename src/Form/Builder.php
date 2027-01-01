@@ -539,13 +539,13 @@ document.querySelector('form.{$this->formClass} button[type=submit]').addEventLi
     var form = e.target.closest('form');
     Swal.fire({
         title: "$message",
-        type: "warning",
+        icon: "warning",
         showCancelButton: true,
         confirmButtonColor: "#DD6B55",
         confirmButtonText: "{$trans['confirm']}",
         cancelButtonText: "{$trans['cancel']}",
     }).then(function (result) {
-        if (result.value == true) {
+        if (result.isConfirmed) {
             if (admin.form.validate(form)){
                 form.dispatchEvent(new Event('submit', { cancelable: true }));
             }

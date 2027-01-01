@@ -168,7 +168,7 @@ class AdminServiceProvider extends ServiceProvider
                 $assetsPath.'/lavero-admin/gfx'               => $publicAssets.'/lavero-admin/gfx',
                 $assetsPath.'/lavero-admin/js'                => $publicAssets.'/lavero-admin/js',
                 $assetsPath.'/leaflet'                        => $publicAssets.'/leaflet',
-                $assetsPath.'/nprogress'                      => $publicAssets.'/nprogress',
+                $assetsPath.'/bprogress'                      => $publicAssets.'/bprogress',
                 $assetsPath.'/sortablejs'                     => $publicAssets.'/sortablejs',
                 $assetsPath.'/sweetalert2'                    => $publicAssets.'/sweetalert2',
                 $assetsPath.'/toastify-js'                    => $publicAssets.'/toastify-js',

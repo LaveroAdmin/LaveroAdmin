@@ -427,7 +427,7 @@ class Form implements Renderable
         ];
 
         $settings = [
-            'type'                => 'question',
+            'icon'                => 'question',
             'showCancelButton'    => true,
             'confirmButtonText'   => $trans['submit'],
             'cancelButtonText'    => $trans['cancel'],
@@ -444,7 +444,7 @@ class Form implements Renderable
 
             var form = e.target.closest('form');
             Swal.fire($settings).then(function (result) {
-                if (result.value == true) {
+                if (result.isConfirmed) {
                     if (admin.form.validate(form)){
                         form.dispatchEvent(new Event('submit', { cancelable: true }));
                     }

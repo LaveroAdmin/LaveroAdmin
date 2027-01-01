@@ -1072,8 +1072,16 @@ main#main footer.fixed-bottom {
 /* main styles  */
 /*-----------------------------------------------------*/
 
-#nprogress,
-.nprogress-custom-parent #nprogress {
+:root {
+    --bprogress-color: var(--primary-color, #bef264);
+    --bprogress-height: 3px;
+    --bprogress-z-index: 2070;
+    --bprogress-spinner-top: 68px;
+    --bprogress-spinner-right: 16px;
+}
+
+.bprogress,
+.bprogress-custom-parent .bprogress {
     .bar {
         position: fixed !important;
         top: 56px !important;
@@ -1100,7 +1108,7 @@ main#main footer.fixed-bottom {
 
 #main {
 
-    // nprogress
+    // bprogress
     .spinner {
         margin: 17px 5px 0 0;
         padding: 0 10px 0 20px;
@@ -1127,8 +1135,8 @@ main#main footer .pagination {
         display: none !important;
     }
 
-    #nprogress,
-    .nprogress-custom-parent #nprogress {
+    .bprogress,
+    .bprogress-custom-parent .bprogress {
         .bar {
             top: 0 !important;
         }

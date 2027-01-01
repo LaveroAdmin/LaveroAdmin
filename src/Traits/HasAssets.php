@@ -62,7 +62,7 @@ trait HasAssets
      */
     public static $baseCss = [
         // first libraries
-        'vendor/lavero-admin/nprogress/nprogress.css',
+        'vendor/lavero-admin/bprogress/bprogress.min.css',
         'vendor/lavero-admin/sweetalert2/sweetalert2.min.css',
         'vendor/lavero-admin/toastify-js/toastify.css',
         'vendor/lavero-admin/flatpickr/flatpicker-custom.css',
@@ -79,7 +79,7 @@ trait HasAssets
      */
     public static $baseJs = [
         'vendor/lavero-admin/bootstrap5/bootstrap.bundle.min.js',
-        'vendor/lavero-admin/nprogress/nprogress.js',
+        'vendor/lavero-admin/bprogress/bprogress.min.js',
         'vendor/lavero-admin/axios/axios.min.js',
         'vendor/lavero-admin/sweetalert2/sweetalert2.min.js',
         'vendor/lavero-admin/toastify-js/toastify.js',
@@ -87,7 +87,6 @@ trait HasAssets
         'vendor/lavero-admin/choicesjs/scripts/choices.min.js',
         'vendor/lavero-admin/sortablejs/Sortable.min.js',
 
-        'vendor/lavero-admin/lavero-admin/js/polyfills.js',
         'vendor/lavero-admin/lavero-admin/js/helpers.js',
         'vendor/lavero-admin/lavero-admin/js/lavero-admin.js',
         'vendor/lavero-admin/lavero-admin/js/lavero-admin-actions.js',

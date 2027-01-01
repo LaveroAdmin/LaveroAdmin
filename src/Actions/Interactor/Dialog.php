@@ -89,10 +89,10 @@ class Dialog extends Interactor
      *
      * @return $this
      */
-    protected function addSettings($title, $type, $text = '', $options = [])
+    protected function addSettings($title, $icon, $text = '', $options = [])
     {
         $this->settings = array_merge(
-            compact('title', 'text', 'type'),
+            compact('title', 'text', 'icon'),
             $options
         );
 
@@ -110,7 +110,7 @@ class Dialog extends Interactor
         ];
 
         return [
-            'type'                => 'question',
+            'icon'                => 'question',
             'showCancelButton'    => true,
             'showLoaderOnConfirm' => true,
             'confirmButtonText'   => $trans['submit'],

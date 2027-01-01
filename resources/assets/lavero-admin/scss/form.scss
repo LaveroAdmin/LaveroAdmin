@@ -363,7 +363,7 @@ body .choices {
 
     $state: "valid";
     $icon: none;
-    $color: $input-border-color;
+    $color: $light-elements;
     @include form-validation-state(
         $state,
         $color,

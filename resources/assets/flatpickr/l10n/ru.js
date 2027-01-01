@@ -10,7 +10,6 @@
           l10ns: {},
       };
   var Russian = {
-      firstDayOfWeek: 1,
       weekdays: {
           shorthand: ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"],
           longhand: [
@@ -30,8 +29,8 @@
               "Март",
               "Апр",
               "Май",
-              "Июн",
-              "Июл",
+              "Июнь",
+              "Июль",
               "Авг",
               "Сен",
               "Окт",
@@ -53,7 +52,16 @@
               "Декабрь",
           ],
       },
+      firstDayOfWeek: 1,
+      ordinal: function () {
+          return "";
+      },
       rangeSeparator: " — ",
+      weekAbbreviation: "Нед.",
+      scrollTitle: "Прокрутите для увеличения",
+      toggleTitle: "Нажмите для переключения",
+      amPM: ["ДП", "ПП"],
+      yearAriaLabel: "Год",
       time_24hr: true,
   };
   fp.l10ns.ru = Russian;

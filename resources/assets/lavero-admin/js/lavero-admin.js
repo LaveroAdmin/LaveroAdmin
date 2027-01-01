@@ -498,7 +498,7 @@ admin.ajax = {
             false
         );
 
-        NProgress.configure({ parent: '#main' });
+        BProgress.configure({ parent: '#main' });
     },
 
     // use navigate when you want history working
@@ -542,7 +542,7 @@ admin.ajax = {
             obj = {};
         }
 
-        NProgress.start();
+        BProgress.start();
 
         obj.url = url;
         let axios_obj = merge_default(this.defaults, obj);
@@ -552,11 +552,11 @@ admin.ajax = {
             .then(function (response) {
                 if (typeof result_function === 'function') {
                     result_function(response);
-                    NProgress.done();
+                    BProgress.done();
                     return null;
                 }
                 return Promise.resolve(admin.ajax.done(response)).then(function () {
-                    NProgress.done();
+                    BProgress.done();
                     if (isPageNavigation) {
                         admin.pages.init();
                         admin.ajax._dispatchPjaxEvents(response);
@@ -565,7 +565,7 @@ admin.ajax = {
             })
             .catch(function (error) {
                 admin.ajax.error(error);
-                NProgress.done();
+                BProgress.done();
             });
     },
 
