@@ -32,6 +32,19 @@
         : $settings;
     $translatableFields = \LaveroAdmin\Admin\CookieConsent\CookieConsent::TRANSLATABLE_FIELDS;
     $totalTransFields = count($translatableFields);
+    $localeOrder = array_keys($contentLocales);
+    $localeNames = [];
+    foreach ($contentLocales as $locCode => $locMeta) {
+        $localeNames[$locCode] = (string) ($locMeta['native_name'] ?? $locMeta['name'] ?? '');
+    }
+    $langI18n = [
+        'copy_from_locale' => trans('lavero-admin::cookie-consent.translations_copy_from_locale'),
+        'copy_confirm'     => trans('lavero-admin::cookie-consent.translations_copy_confirm'),
+        'copied_notice'    => trans('lavero-admin::cookie-consent.translations_copied_notice'),
+        'no_source'        => trans('lavero-admin::cookie-consent.translations_no_source'),
+        'clear_confirm'    => trans('lavero-admin::cookie-consent.translations_clear_confirm'),
+        'filled_summary'   => trans('lavero-admin::cookie-consent.translations_filled_summary'),
+    ];
 
     $colorFields = [
         ['key' => 'style_bg_color', 'label' => 'color_bg', 'fallback' => '#ffffff', 'cssVar' => '--lcc-prev-bg'],
@@ -1464,19 +1477,10 @@ window.LaveroCookieConsent.open(true); // Re-open settings panel</pre></div>
         var defaultTextsByLocale = @json($defaultTextsByLocale);
         var multilingualEnabled = @json($multilingualEnabled);
         var activeLocale = @json($defaultLocale);
-        var localeOrder = @json(array_keys($contentLocales));
-        var localeNames = @json(array_map(static function ($m) {
-            return (string) ($m['native_name'] ?? $m['name'] ?? '');
-        }, $contentLocales));
+        var localeOrder = @json($localeOrder);
+        var localeNames = @json($localeNames);
         var totalTransFields = @json($totalTransFields);
-        var langI18n = @json([
-            'copy_from_locale' => trans('lavero-admin::cookie-consent.translations_copy_from_locale'),
-            'copy_confirm'     => trans('lavero-admin::cookie-consent.translations_copy_confirm'),
-            'copied_notice'    => trans('lavero-admin::cookie-consent.translations_copied_notice'),
-            'no_source'        => trans('lavero-admin::cookie-consent.translations_no_source'),
-            'clear_confirm'    => trans('lavero-admin::cookie-consent.translations_clear_confirm'),
-            'filled_summary'   => trans('lavero-admin::cookie-consent.translations_filled_summary'),
-        ]);
+        var langI18n = @json($langI18n);
         var hasAnalyticsProvider = @json($analyticsActiveCount > 0);
         var hasAdvertisingProvider = @json($advertisingActiveCount > 0);
         var copiedText = @json(trans('lavero-admin::cookie-consent.copied'));
