@@ -144,36 +144,35 @@ class AdminServiceProvider extends ServiceProvider
      */
     protected function registerPublishing()
     {
-        if ($this->app->runningInConsole()) {
-            $langPath = function_exists('lang_path') ? lang_path() : resource_path('lang');
-            $assetsPath = __DIR__.'/../resources/assets';
-            $publicAssets = public_path('vendor/lavero-admin');
+        $langPath = function_exists('lang_path') ? lang_path() : resource_path('lang');
+        $assetsPath = __DIR__.'/../resources/assets';
+        $publicAssets = public_path('vendor/lavero-admin');
 
-            $this->publishes([__DIR__.'/../config' => config_path()], 'lavero-admin-config');
-            $this->publishes([__DIR__.'/../resources/lang' => $langPath], 'lavero-admin-lang');
-            $this->publishes([__DIR__.'/../database/migrations' => database_path('migrations')], 'lavero-admin-migrations');
-            $this->publishes([
-                $assetsPath.'/axios'                          => $publicAssets.'/axios',
-                $assetsPath.'/bootstrap5/bootstrap.bundle.min.js' => $publicAssets.'/bootstrap5/bootstrap.bundle.min.js',
-                $assetsPath.'/bootstrap5/plugins'             => $publicAssets.'/bootstrap5/plugins',
-                $assetsPath.'/choicesjs'                      => $publicAssets.'/choicesjs',
-                $assetsPath.'/coloris'                        => $publicAssets.'/coloris',
-                $assetsPath.'/dual-listbox'                   => $publicAssets.'/dual-listbox',
-                $assetsPath.'/fields'                         => $publicAssets.'/fields',
-                $assetsPath.'/flatpickr'                      => $publicAssets.'/flatpickr',
-                $assetsPath.'/fontawesome/webfonts'           => $publicAssets.'/fontawesome/webfonts',
-                $assetsPath.'/inputmask'                      => $publicAssets.'/inputmask',
-                $assetsPath.'/lavero-admin/css'               => $publicAssets.'/lavero-admin/css',
-                $assetsPath.'/lavero-admin/fonts'             => $publicAssets.'/lavero-admin/fonts',
-                $assetsPath.'/lavero-admin/gfx'               => $publicAssets.'/lavero-admin/gfx',
-                $assetsPath.'/lavero-admin/js'                => $publicAssets.'/lavero-admin/js',
-                $assetsPath.'/leaflet'                        => $publicAssets.'/leaflet',
-                $assetsPath.'/bprogress'                      => $publicAssets.'/bprogress',
-                $assetsPath.'/sortablejs'                     => $publicAssets.'/sortablejs',
-                $assetsPath.'/sweetalert2'                    => $publicAssets.'/sweetalert2',
-                $assetsPath.'/toastify-js'                    => $publicAssets.'/toastify-js',
-            ], 'lavero-admin-assets');
-        }
+        $this->publishes([__DIR__.'/../config' => config_path()], 'lavero-admin-config');
+        $this->publishes([__DIR__.'/../resources/views' => resource_path('views/vendor/admin')], 'lavero-admin-views');
+        $this->publishes([__DIR__.'/../resources/lang' => $langPath], 'lavero-admin-lang');
+        $this->publishes([__DIR__.'/../database/migrations' => database_path('migrations')], 'lavero-admin-migrations');
+        $this->publishes([
+            $assetsPath.'/axios'                              => $publicAssets.'/axios',
+            $assetsPath.'/bootstrap5/bootstrap.bundle.min.js' => $publicAssets.'/bootstrap5/bootstrap.bundle.min.js',
+            $assetsPath.'/bootstrap5/plugins'                 => $publicAssets.'/bootstrap5/plugins',
+            $assetsPath.'/choicesjs'                          => $publicAssets.'/choicesjs',
+            $assetsPath.'/coloris'                            => $publicAssets.'/coloris',
+            $assetsPath.'/dual-listbox'                       => $publicAssets.'/dual-listbox',
+            $assetsPath.'/fields'                             => $publicAssets.'/fields',
+            $assetsPath.'/flatpickr'                          => $publicAssets.'/flatpickr',
+            $assetsPath.'/fontawesome/webfonts'               => $publicAssets.'/fontawesome/webfonts',
+            $assetsPath.'/inputmask'                          => $publicAssets.'/inputmask',
+            $assetsPath.'/lavero-admin/css'                   => $publicAssets.'/lavero-admin/css',
+            $assetsPath.'/lavero-admin/fonts'                 => $publicAssets.'/lavero-admin/fonts',
+            $assetsPath.'/lavero-admin/gfx'                   => $publicAssets.'/lavero-admin/gfx',
+            $assetsPath.'/lavero-admin/js'                    => $publicAssets.'/lavero-admin/js',
+            $assetsPath.'/leaflet'                            => $publicAssets.'/leaflet',
+            $assetsPath.'/bprogress'                          => $publicAssets.'/bprogress',
+            $assetsPath.'/sortablejs'                         => $publicAssets.'/sortablejs',
+            $assetsPath.'/sweetalert2'                        => $publicAssets.'/sweetalert2',
+            $assetsPath.'/toastify-js'                        => $publicAssets.'/toastify-js',
+        ], 'lavero-admin-assets');
     }
 
     /**

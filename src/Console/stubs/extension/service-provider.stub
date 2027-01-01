@@ -11,23 +11,83 @@ class :class_nameServiceProvider extends ServiceProvider
      */
     public function boot(:class_name $extension)
     {
-        if (! :class_name::boot()) {
-            return ;
-        }
+        $langNamespace = 'lavero-admin-:base_package';
 
         if ($views = $extension->views()) {
-            $this->loadViewsFrom($views, ':base_package');
+            $this->loadViewsFrom($views, $langNamespace);
         }
 
-        if ($this->app->runningInConsole() && $assets = $extension->assets()) {
-            $this->publishes(
-                [$assets => public_path('vendor/:package')],
-                ':base_package'
-            );
+        $this->loadTranslationsFrom(__DIR__.'/../resources/lang', $langNamespace);
+
+        if ($migrations = $extension->migrations()) {
+            $this->loadUnpublishedMigrations($migrations);
+        }
+
+        $this->registerPublishing($extension, $langNamespace);
+
+        if (!:class_name::boot()) {
+            return;
         }
 
         $this->app->booted(function () {
             :class_name::routes(__DIR__.'/../routes/web.php');
+        });
+    }
+
+    /**
+     * Register publishable resources for safe customization.
+     *
+     * @param :class_name $extension Extension instance.
+     * @param string      $namespace View and translation namespace.
+     *
+     * @return void
+     */
+    protected function registerPublishing(:class_name $extension, string $namespace): void
+    {
+        $langPath = function_exists('lang_path')
+            ? lang_path('vendor/'.$namespace)
+            : resource_path('lang/vendor/'.$namespace);
+
+        if ($views = $extension->views()) {
+            $this->publishes([
+                $views => resource_path('views/vendor/'.$namespace),
+            ], $namespace.'-views');
+        }
+
+        if (is_dir(__DIR__.'/../resources/lang')) {
+            $this->publishes([
+                __DIR__.'/../resources/lang' => $langPath,
+            ], $namespace.'-lang');
+        }
+
+        if ($assets = $extension->assets()) {
+            $this->publishes([
+                $assets => public_path('vendor/:package'),
+            ], [$namespace.'-assets', ':base_package']);
+        }
+
+        if ($migrations = $extension->migrations()) {
+            $this->publishes([
+                $migrations => database_path('migrations'),
+            ], $namespace.'-migrations');
+        }
+    }
+
+    /**
+     * Register package migrations that have not been published to the application.
+     *
+     * @param string $directory Absolute path to the package migrations directory.
+     *
+     * @return void
+     */
+    protected function loadUnpublishedMigrations(string $directory): void
+    {
+        $this->callAfterResolving('migrator', static function ($migrator) use ($directory): void {
+            foreach (glob($directory.'/*.php') ?: [] as $file) {
+                if (!file_exists(database_path('migrations/'.basename($file)))) {
+                    $migrator->path($file);
+                }
+            }
         });
     }
 }

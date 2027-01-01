@@ -59,6 +59,7 @@ class ExtendCommand extends Command
         'database/migrations',
         'database/seeds',
         'resources/assets',
+        'resources/lang',
         'resources/views',
         'src/Http/Controllers',
         'routes',
@@ -113,9 +114,10 @@ class ExtendCommand extends Command
     │   ├── migrations
     │   └── seeds
     ├── resources
-    │   ├── assets
-    │   └── views
-    │       └── index.blade.php
+    │   ├── assets
+    │   ├── lang
+    │   └── views
+    │       └── index.blade.php
     ├── routes
     │   └── web.php
     └── src
