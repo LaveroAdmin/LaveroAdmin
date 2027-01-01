@@ -53,6 +53,29 @@ class CookieConsent
     ];
 
     /**
+     * Setting keys that support per-locale overrides via `laveroadmin/translations`.
+     *
+     * @var array<int, string>
+     */
+    public const TRANSLATABLE_FIELDS = [
+        'privacy_url',
+        'custom_message',
+        'custom_privacy_label',
+        'custom_accept_label',
+        'custom_reject_label',
+        'custom_customize_label',
+        'custom_hide_label',
+        'custom_save_label',
+        'custom_trigger_label',
+        'custom_necessary_title',
+        'custom_necessary_desc',
+        'custom_analytics_title',
+        'custom_analytics_desc',
+        'custom_advertising_title',
+        'custom_advertising_desc',
+    ];
+
+    /**
      * Programmatically registered cookie categories (preserved across Octane requests).
      *
      * @var array<string, array<string, mixed>>
@@ -157,6 +180,204 @@ class CookieConsent
     public function cookieName(): string
     {
         return (string) config('admin.cookie_consent.cookie_name', 'cookie_consent');
+    }
+
+    /**
+     * Determine whether the optional `laveroadmin/translations` extension is active.
+     *
+     * @return bool
+     */
+    public function hasTranslationsExtension(): bool
+    {
+        if (!function_exists('app') || !app()->bound('lavero.translatable.locales')) {
+            return false;
+        }
+
+        $extClass = 'LaveroAdmin\\Admin\\Translations\\Translations';
+        if (class_exists($extClass) && method_exists($extClass, 'disabled') && $extClass::disabled()) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Get enabled content locales from `laveroadmin/translations`, or empty array when unavailable.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    public function getContentLocales(): array
+    {
+        if (!$this->hasTranslationsExtension()) {
+            return [];
+        }
+
+        try {
+            $manager = app('lavero.translatable.locales');
+            if (!is_object($manager) || !method_exists($manager, 'enabled')) {
+                return [];
+            }
+
+            $enabled = $manager->enabled();
+            if (!is_array($enabled)) {
+                return [];
+            }
+
+            $normalized = [];
+            foreach ($enabled as $code => $meta) {
+                $norm = static::normalizeLocale((string) $code);
+                if ($norm === '' || !is_array($meta)) {
+                    continue;
+                }
+                $meta['code'] = $norm;
+                $normalized[$norm] = $meta;
+            }
+
+            return $normalized;
+        } catch (\Throwable $e) {
+            return [];
+        }
+    }
+
+    /**
+     * Get the default content locale (from `laveroadmin/translations` when active, otherwise `app.locale`).
+     *
+     * @return string
+     */
+    public function getDefaultLocale(): string
+    {
+        if ($this->hasTranslationsExtension()) {
+            try {
+                $manager = app('lavero.translatable.locales');
+                if (is_object($manager) && method_exists($manager, 'defaultLocale')) {
+                    $code = static::normalizeLocale((string) $manager->defaultLocale());
+                    if ($code !== '') {
+                        return $code;
+                    }
+                }
+            } catch (\Throwable $e) {
+            }
+        }
+
+        return $this->getAppLocale();
+    }
+
+    /**
+     * Get the fallback content locale (from `laveroadmin/translations` when active, otherwise `app.fallback_locale`).
+     *
+     * @return string
+     */
+    public function getFallbackLocale(): string
+    {
+        if ($this->hasTranslationsExtension()) {
+            try {
+                $manager = app('lavero.translatable.locales');
+                if (is_object($manager) && method_exists($manager, 'fallbackLocale')) {
+                    $code = static::normalizeLocale((string) $manager->fallbackLocale());
+                    if ($code !== '') {
+                        return $code;
+                    }
+                }
+            } catch (\Throwable $e) {
+            }
+        }
+
+        $fallback = static::normalizeLocale((string) config('app.fallback_locale', 'en'));
+
+        return $fallback !== '' ? $fallback : 'en';
+    }
+
+    /**
+     * Resolve the active locale for rendering Cookie Consent texts and categories.
+     *
+     * @param string|null $locale Optional explicit locale override.
+     *
+     * @return string
+     */
+    public function resolveLocale(?string $locale = null): string
+    {
+        $enabled = $this->getContentLocales();
+
+        if ($locale !== null && trim($locale) !== '') {
+            $normalized = static::normalizeLocale($locale);
+            if (!empty($enabled)) {
+                return $this->matchEnabledLocale($normalized, $enabled);
+            }
+
+            return $normalized;
+        }
+
+        if ($this->hasTranslationsExtension() && !empty($enabled)) {
+            $default = $this->getDefaultLocale();
+
+            try {
+                $manager = app('lavero.translatable.locales');
+                if (is_object($manager) && method_exists($manager, 'current')) {
+                    $mgrCurrent = static::normalizeLocale((string) $manager->current());
+                    if ($mgrCurrent !== '' && $mgrCurrent !== $default) {
+                        return $this->matchEnabledLocale($mgrCurrent, $enabled);
+                    }
+                }
+            } catch (\Throwable $e) {
+            }
+
+            $appLocale = $this->getAppLocale();
+            $matched = $this->findEnabledLocale($appLocale, $enabled);
+            if ($matched !== null) {
+                return $matched;
+            }
+
+            return $default;
+        }
+
+        return $this->getAppLocale();
+    }
+
+    /**
+     * Load sanitized per-locale text overrides saved in Cookie Consent settings.
+     *
+     * @return array<string, array<string, string>>
+     */
+    public function getTranslationsMap(): array
+    {
+        $raw = CookieConsentSetting::getJsonArray('translations');
+        $clean = [];
+
+        foreach ($raw as $locale => $fields) {
+            if (!is_array($fields)) {
+                continue;
+            }
+
+            $norm = static::normalizeLocale((string) $locale);
+            if ($norm === '') {
+                continue;
+            }
+
+            $entry = [];
+            foreach (self::TRANSLATABLE_FIELDS as $fieldKey) {
+                if (array_key_exists($fieldKey, $fields)) {
+                    $entry[$fieldKey] = (string) ($fields[$fieldKey] ?? '');
+                }
+            }
+
+            if (!empty($entry)) {
+                $clean[$norm] = $entry;
+            }
+        }
+
+        return $clean;
+    }
+
+    /**
+     * Normalize a locale code for consistent array lookups and comparisons.
+     *
+     * @param string $locale Raw locale identifier (e.g. `en_US`, `pt-BR`).
+     *
+     * @return string
+     */
+    public static function normalizeLocale(string $locale): string
+    {
+        return strtolower(trim(str_replace('_', '-', $locale)));
     }
 
     /**
@@ -438,19 +659,23 @@ class CookieConsent
     /**
      * Resolve ordered cookie category definitions including active providers and custom scripts.
      *
-     * @param bool $includeInactive Include disabled categories (useful for admin settings UI).
+     * @param bool        $includeInactive Include disabled categories (useful for admin settings UI).
+     * @param string|null $locale          Optional explicit locale for category titles and descriptions.
      *
      * @return array<int, array<string, mixed>>
      */
-    public function getCategories(bool $includeInactive = false): array
+    public function getCategories(bool $includeInactive = false, ?string $locale = null): array
     {
+        $resolvedLocale = $this->resolveLocale($locale);
+        $fallbackLocale = $this->getFallbackLocale();
+        $defaultLocale = $this->getDefaultLocale();
         $categories = [];
 
         // 1. Necessary (always active & locked).
         $categories[] = [
             'key'             => 'necessary',
-            'title'           => $this->textOrTrans('custom_necessary_title', 'lavero-admin::cookie-consent.necessary_title'),
-            'description'     => $this->textOrTrans('custom_necessary_desc', 'lavero-admin::cookie-consent.necessary_desc'),
+            'title'           => $this->textOrTrans('custom_necessary_title', 'lavero-admin::cookie-consent.necessary_title', $resolvedLocale),
+            'description'     => $this->textOrTrans('custom_necessary_desc', 'lavero-admin::cookie-consent.necessary_desc', $resolvedLocale),
             'required'        => true,
             'enabled'         => true,
             'default_enabled' => true,
@@ -480,8 +705,8 @@ class CookieConsent
 
         $categories[] = [
             'key'             => 'analytics',
-            'title'           => $this->textOrTrans('custom_analytics_title', 'lavero-admin::cookie-consent.analytics_title'),
-            'description'     => $this->textOrTrans('custom_analytics_desc', 'lavero-admin::cookie-consent.analytics_desc'),
+            'title'           => $this->textOrTrans('custom_analytics_title', 'lavero-admin::cookie-consent.analytics_title', $resolvedLocale),
+            'description'     => $this->textOrTrans('custom_analytics_desc', 'lavero-admin::cookie-consent.analytics_desc', $resolvedLocale),
             'required'        => false,
             'enabled'         => $analyticsEnabled,
             'default_enabled' => CookieConsentSetting::getBool('analytics_default_enabled', false),
@@ -510,8 +735,8 @@ class CookieConsent
 
         $categories[] = [
             'key'             => 'advertising',
-            'title'           => $this->textOrTrans('custom_advertising_title', 'lavero-admin::cookie-consent.advertising_title'),
-            'description'     => $this->textOrTrans('custom_advertising_desc', 'lavero-admin::cookie-consent.advertising_desc'),
+            'title'           => $this->textOrTrans('custom_advertising_title', 'lavero-admin::cookie-consent.advertising_title', $resolvedLocale),
+            'description'     => $this->textOrTrans('custom_advertising_desc', 'lavero-admin::cookie-consent.advertising_desc', $resolvedLocale),
             'required'        => false,
             'enabled'         => $adsEnabled,
             'default_enabled' => CookieConsentSetting::getBool('advertising_default_enabled', false),
@@ -540,10 +765,23 @@ class CookieConsent
                 $patterns = [];
             }
 
+            $title = $this->resolveLocalizedString(
+                $this->resolveValue($def['title'] ?? ucfirst($slug), ucfirst($slug)),
+                $resolvedLocale,
+                $fallbackLocale,
+                $defaultLocale
+            );
+            $description = $this->resolveLocalizedString(
+                $this->resolveValue($def['description'] ?? '', ''),
+                $resolvedLocale,
+                $fallbackLocale,
+                $defaultLocale
+            );
+
             $categories[] = [
                 'key'             => $slug,
-                'title'           => (string) $this->resolveValue($def['title'] ?? ucfirst($slug), ucfirst($slug)),
-                'description'     => (string) $this->resolveValue($def['description'] ?? '', ''),
+                'title'           => $title !== '' ? $title : ucfirst($slug),
+                'description'     => $description,
                 'required'        => false,
                 'enabled'         => (bool) $this->resolveValue($def['enabled'] ?? true, true),
                 'default_enabled' => (bool) $this->resolveValue($def['default_enabled'] ?? false, false),
@@ -559,7 +797,7 @@ class CookieConsent
         }
 
         // 5. Admin-configured custom categories.
-        foreach ($this->getAdminCustomCategories() as $item) {
+        foreach ($this->getAdminCustomCategories($resolvedLocale) as $item) {
             $slug = $item['key'];
             if (isset($seenCustom[$slug])) {
                 continue;
@@ -660,10 +898,11 @@ class CookieConsent
      * Render the public cookie consent banner along with its self-contained CSS and Vanilla JS.
      *
      * @param Request|null $request Optional HTTP request instance.
+     * @param string|null  $locale  Optional explicit locale override.
      *
      * @return string
      */
-    public function renderBanner(?Request $request = null): string
+    public function renderBanner(?Request $request = null, ?string $locale = null): string
     {
         $this->renderedBanner = true;
 
@@ -671,7 +910,8 @@ class CookieConsent
             return '';
         }
 
-        $categories = $this->getCategories(false);
+        $resolvedLocale = $this->resolveLocale($locale);
+        $categories = $this->getCategories(false, $resolvedLocale);
         $state = $this->parse($request);
         $settings = CookieConsentSetting::allCached();
 
@@ -752,10 +992,7 @@ class CookieConsent
         }
 
         $cookieDays = max(1, min(730, CookieConsentSetting::getInt('cookie_days', 365)));
-        $privacyUrl = trim((string) ($settings['privacy_url'] ?? ''));
-        if ($privacyUrl !== '' && !$this->isSafeUrl($privacyUrl)) {
-            $privacyUrl = '';
-        }
+        $privacyUrl = $this->resolvePrivacyUrl($resolvedLocale);
 
         $categoryMeta = [];
         foreach ($categories as $category) {
@@ -780,15 +1017,15 @@ class CookieConsent
         ];
 
         $texts = [
-            'aria_label'      => trans('lavero-admin::cookie-consent.aria_label'),
-            'settings_label'  => trans('lavero-admin::cookie-consent.settings_label'),
-            'message'         => $this->textOrTrans('custom_message', 'lavero-admin::cookie-consent.message'),
-            'privacy_label'   => $this->textOrTrans('custom_privacy_label', 'lavero-admin::cookie-consent.privacy_link'),
-            'accept_all'      => $this->textOrTrans('custom_accept_label', 'lavero-admin::cookie-consent.accept_all'),
-            'reject_optional' => $this->textOrTrans('custom_reject_label', 'lavero-admin::cookie-consent.reject_optional'),
-            'customize'       => $this->textOrTrans('custom_customize_label', 'lavero-admin::cookie-consent.customize'),
-            'save'            => $this->textOrTrans('custom_save_label', 'lavero-admin::cookie-consent.save'),
-            'hide_settings'   => trans('lavero-admin::cookie-consent.hide_settings'),
+            'aria_label'      => $this->transWithFallback('lavero-admin::cookie-consent.aria_label', $resolvedLocale),
+            'settings_label'  => $this->transWithFallback('lavero-admin::cookie-consent.settings_label', $resolvedLocale),
+            'message'         => $this->textOrTrans('custom_message', 'lavero-admin::cookie-consent.message', $resolvedLocale),
+            'privacy_label'   => $this->textOrTrans('custom_privacy_label', 'lavero-admin::cookie-consent.privacy_link', $resolvedLocale),
+            'accept_all'      => $this->textOrTrans('custom_accept_label', 'lavero-admin::cookie-consent.accept_all', $resolvedLocale),
+            'reject_optional' => $this->textOrTrans('custom_reject_label', 'lavero-admin::cookie-consent.reject_optional', $resolvedLocale),
+            'customize'       => $this->textOrTrans('custom_customize_label', 'lavero-admin::cookie-consent.customize', $resolvedLocale),
+            'save'            => $this->textOrTrans('custom_save_label', 'lavero-admin::cookie-consent.save', $resolvedLocale),
+            'hide_settings'   => $this->textOrTrans('custom_hide_label', 'lavero-admin::cookie-consent.hide_settings', $resolvedLocale),
         ];
 
         return view('admin::cookie-consent.banner', [
@@ -810,10 +1047,11 @@ class CookieConsent
      *
      * @param string|null          $label      Optional custom button label.
      * @param array<string, mixed> $attributes Extra HTML attributes.
+     * @param string|null          $locale     Optional explicit locale override.
      *
      * @return string
      */
-    public function renderTrigger(?string $label = null, array $attributes = []): string
+    public function renderTrigger(?string $label = null, array $attributes = [], ?string $locale = null): string
     {
         if (!$this->isEnabled()) {
             return '';
@@ -821,7 +1059,7 @@ class CookieConsent
 
         $text = ($label !== null && trim($label) !== '')
             ? trim($label)
-            : $this->textOrTrans('custom_trigger_label', 'lavero-admin::cookie-consent.manage_button');
+            : $this->textOrTrans('custom_trigger_label', 'lavero-admin::cookie-consent.manage_button', $locale);
 
         $attrs = array_merge([
             'type'                     => 'button',
@@ -1007,10 +1245,15 @@ class CookieConsent
     /**
      * Load sanitized custom category entries saved via the admin UI.
      *
+     * @param string|null $locale Optional explicit locale for resolving localized titles/descriptions.
+     *
      * @return array<int, array<string, mixed>>
      */
-    protected function getAdminCustomCategories(): array
+    protected function getAdminCustomCategories(?string $locale = null): array
     {
+        $resolvedLocale = $this->resolveLocale($locale);
+        $fallbackLocale = $this->getFallbackLocale();
+        $defaultLocale = $this->getDefaultLocale();
         $rawList = CookieConsentSetting::getJsonArray('custom_categories');
         $result = [];
         $seen = [];
@@ -1025,7 +1268,41 @@ class CookieConsent
                 continue;
             }
 
-            $title = trim((string) ($entry['title'] ?? ''));
+            $baseTitle = trim((string) ($entry['title'] ?? ''));
+            $baseDesc = trim((string) ($entry['description'] ?? ''));
+            $title = $baseTitle;
+            $description = $baseDesc;
+
+            if (isset($entry['translations']) && is_array($entry['translations'])) {
+                $titleMap = [];
+                $descMap = [];
+                foreach ($entry['translations'] as $loc => $values) {
+                    if (!is_array($values)) {
+                        continue;
+                    }
+                    $norm = static::normalizeLocale((string) $loc);
+                    if ($norm === '') {
+                        continue;
+                    }
+                    if (array_key_exists('title', $values)) {
+                        $titleMap[$norm] = trim((string) ($values['title'] ?? ''));
+                    }
+                    if (array_key_exists('description', $values)) {
+                        $descMap[$norm] = trim((string) ($values['description'] ?? ''));
+                    }
+                }
+
+                $resolvedTitle = $this->resolveLocalizedString($titleMap, $resolvedLocale, $fallbackLocale, $defaultLocale);
+                if ($resolvedTitle !== '') {
+                    $title = $resolvedTitle;
+                }
+
+                $resolvedDesc = $this->resolveLocalizedString($descMap, $resolvedLocale, $fallbackLocale, $defaultLocale);
+                if ($resolvedDesc !== '') {
+                    $description = $resolvedDesc;
+                }
+            }
+
             if ($title === '') {
                 continue;
             }
@@ -1046,7 +1323,7 @@ class CookieConsent
             $result[] = [
                 'key'             => $slug,
                 'title'           => $title,
-                'description'     => trim((string) ($entry['description'] ?? '')),
+                'description'     => $description,
                 'enabled'         => !isset($entry['enabled']) || filter_var($entry['enabled'], FILTER_VALIDATE_BOOLEAN),
                 'default_enabled' => isset($entry['default_enabled']) && filter_var($entry['default_enabled'], FILTER_VALIDATE_BOOLEAN),
                 'cookie_patterns' => $patterns,
@@ -1208,21 +1485,285 @@ class CookieConsent
     }
 
     /**
-     * Return a custom text override if non-empty, otherwise fall back to translation.
+     * Return a localized custom text override if non-empty, otherwise fall back to translation.
      *
-     * @param string $settingKey Settings key holding optional override text.
-     * @param string $transKey   Translation key fallback.
+     * @param string      $settingKey Settings key holding optional override text.
+     * @param string      $transKey   Translation key fallback.
+     * @param string|null $locale     Optional explicit locale override.
      *
      * @return string
      */
-    protected function textOrTrans(string $settingKey, string $transKey): string
+    protected function textOrTrans(string $settingKey, string $transKey, ?string $locale = null): string
     {
-        $override = trim(CookieConsentSetting::getValue($settingKey, ''));
-        if ($override !== '') {
-            return $override;
+        $resolvedLocale = $this->resolveLocale($locale);
+        $defaultLocale = $this->getDefaultLocale();
+        $fallbackLocale = $this->getFallbackLocale();
+        $translations = $this->getTranslationsMap();
+        $hasMultilingual = $this->hasTranslationsExtension();
+
+        // 1. Explicit per-locale override (exact match, then primary subtag).
+        $localized = $this->lookupTranslationOverride($translations, $resolvedLocale, $settingKey);
+        if ($localized !== '') {
+            return $localized;
         }
 
-        return (string) trans($transKey);
+        // 2. Flat pre-upgrade override (single-language mode or default locale only).
+        if (!$hasMultilingual || $resolvedLocale === $defaultLocale) {
+            $override = trim(CookieConsentSetting::getValue($settingKey, ''));
+            if ($override !== '') {
+                return $override;
+            }
+        }
+
+        // 3. Built-in translation file for the requested locale.
+        if ($this->hasTranslationForLocale($transKey, $resolvedLocale)) {
+            return (string) trans($transKey, [], $resolvedLocale);
+        }
+
+        // 4. Fallback locale override or built-in translation.
+        if ($fallbackLocale !== '' && $fallbackLocale !== $resolvedLocale) {
+            $fallbackOverride = $this->lookupTranslationOverride($translations, $fallbackLocale, $settingKey);
+            if ($fallbackOverride !== '') {
+                return $fallbackOverride;
+            }
+
+            if ($fallbackLocale === $defaultLocale) {
+                $flatFallback = trim(CookieConsentSetting::getValue($settingKey, ''));
+                if ($flatFallback !== '') {
+                    return $flatFallback;
+                }
+            }
+
+            if ($this->hasTranslationForLocale($transKey, $fallbackLocale)) {
+                return (string) trans($transKey, [], $fallbackLocale);
+            }
+        }
+
+        return (string) trans($transKey, [], $resolvedLocale);
+    }
+
+    /**
+     * Resolve a localized privacy policy URL with fallback and safety validation.
+     *
+     * @param string|null $locale Optional explicit locale override.
+     *
+     * @return string
+     */
+    protected function resolvePrivacyUrl(?string $locale = null): string
+    {
+        $resolvedLocale = $this->resolveLocale($locale);
+        $defaultLocale = $this->getDefaultLocale();
+        $fallbackLocale = $this->getFallbackLocale();
+        $translations = $this->getTranslationsMap();
+        $flat = trim(CookieConsentSetting::getValue('privacy_url', ''));
+
+        $candidates = [];
+        $candidates[] = $this->lookupTranslationOverride($translations, $resolvedLocale, 'privacy_url');
+
+        if (!$this->hasTranslationsExtension() || $resolvedLocale === $defaultLocale) {
+            $candidates[] = $flat;
+        }
+
+        if ($fallbackLocale !== '' && $fallbackLocale !== $resolvedLocale) {
+            $candidates[] = $this->lookupTranslationOverride($translations, $fallbackLocale, 'privacy_url');
+        }
+
+        if ($defaultLocale !== '' && $defaultLocale !== $resolvedLocale && $defaultLocale !== $fallbackLocale) {
+            $candidates[] = $this->lookupTranslationOverride($translations, $defaultLocale, 'privacy_url');
+        }
+
+        $candidates[] = $flat;
+
+        foreach ($candidates as $url) {
+            $trimmed = trim((string) $url);
+            if ($trimmed !== '') {
+                return $this->isSafeUrl($trimmed) ? $trimmed : '';
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * Resolve a built-in translation key for a locale with fallback locale support.
+     *
+     * @param string $transKey Translation key.
+     * @param string $locale   Target locale code.
+     *
+     * @return string
+     */
+    protected function transWithFallback(string $transKey, string $locale): string
+    {
+        if ($this->hasTranslationForLocale($transKey, $locale)) {
+            return (string) trans($transKey, [], $locale);
+        }
+
+        $fallbackLocale = $this->getFallbackLocale();
+        if ($fallbackLocale !== '' && $fallbackLocale !== $locale && $this->hasTranslationForLocale($transKey, $fallbackLocale)) {
+            return (string) trans($transKey, [], $fallbackLocale);
+        }
+
+        return (string) trans($transKey, [], $locale);
+    }
+
+    /**
+     * Check whether the Laravel translator has a translation for the exact locale or its primary subtag.
+     *
+     * @param string $transKey Translation key.
+     * @param string $locale   Normalized locale code.
+     *
+     * @return bool
+     */
+    protected function hasTranslationForLocale(string $transKey, string $locale): bool
+    {
+        if (!function_exists('app') || !app()->bound('translator')) {
+            return false;
+        }
+
+        $translator = app('translator');
+        if (!is_object($translator) || !method_exists($translator, 'hasForLocale')) {
+            return false;
+        }
+
+        if ($translator->hasForLocale($transKey, $locale)) {
+            return true;
+        }
+
+        $primary = explode('-', $locale, 2)[0];
+
+        return $primary !== $locale && $translator->hasForLocale($transKey, $primary);
+    }
+
+    /**
+     * Look up a non-empty per-locale override from the translations map (with primary subtag fallback).
+     *
+     * @param array<string, array<string, string>> $translations Normalized translations map.
+     * @param string                               $locale       Normalized locale code.
+     * @param string                               $fieldKey     Setting field key.
+     *
+     * @return string
+     */
+    protected function lookupTranslationOverride(array $translations, string $locale, string $fieldKey): string
+    {
+        if (isset($translations[$locale][$fieldKey])) {
+            $value = trim((string) $translations[$locale][$fieldKey]);
+            if ($value !== '') {
+                return $value;
+            }
+        }
+
+        $primary = explode('-', $locale, 2)[0];
+        if ($primary !== $locale && isset($translations[$primary][$fieldKey])) {
+            return trim((string) $translations[$primary][$fieldKey]);
+        }
+
+        return '';
+    }
+
+    /**
+     * Resolve a string or locale-keyed array into a single localized string.
+     *
+     * @param mixed  $value          Plain string or locale-keyed array.
+     * @param string $locale         Target normalized locale code.
+     * @param string $fallbackLocale Fallback normalized locale code.
+     * @param string $defaultLocale  Default normalized locale code.
+     *
+     * @return string
+     */
+    protected function resolveLocalizedString($value, string $locale, string $fallbackLocale, string $defaultLocale): string
+    {
+        if (is_string($value)) {
+            return trim($value);
+        }
+
+        if (!is_array($value)) {
+            return '';
+        }
+
+        $normalized = [];
+        foreach ($value as $k => $v) {
+            if (is_scalar($v)) {
+                $norm = static::normalizeLocale((string) $k);
+                if ($norm !== '') {
+                    $normalized[$norm] = trim((string) $v);
+                }
+            }
+        }
+
+        $lookupOrder = [
+            $locale,
+            explode('-', $locale, 2)[0],
+            $fallbackLocale,
+            explode('-', $fallbackLocale, 2)[0],
+            $defaultLocale,
+            explode('-', $defaultLocale, 2)[0],
+        ];
+
+        foreach ($lookupOrder as $candidate) {
+            if ($candidate !== '' && isset($normalized[$candidate]) && $normalized[$candidate] !== '') {
+                return $normalized[$candidate];
+            }
+        }
+
+        foreach ($normalized as $text) {
+            if ($text !== '') {
+                return $text;
+            }
+        }
+
+        return '';
+    }
+
+    /**
+     * Match a normalized locale code (or its primary subtag) against enabled content locales.
+     *
+     * @param string                              $code    Normalized locale code.
+     * @param array<string, array<string, mixed>> $enabled Enabled content locales map.
+     *
+     * @return string|null
+     */
+    protected function findEnabledLocale(string $code, array $enabled): ?string
+    {
+        if (isset($enabled[$code])) {
+            return $code;
+        }
+
+        $primary = explode('-', $code, 2)[0];
+        if ($primary !== '' && isset($enabled[$primary])) {
+            return $primary;
+        }
+
+        return null;
+    }
+
+    /**
+     * Match a locale against enabled content locales, falling back to the original code.
+     *
+     * @param string                              $code    Normalized locale code.
+     * @param array<string, array<string, mixed>> $enabled Enabled content locales map.
+     *
+     * @return string
+     */
+    protected function matchEnabledLocale(string $code, array $enabled): string
+    {
+        return $this->findEnabledLocale($code, $enabled) ?? $code;
+    }
+
+    /**
+     * Get the normalized Laravel application locale.
+     *
+     * @return string
+     */
+    protected function getAppLocale(): string
+    {
+        if (function_exists('app') && method_exists(app(), 'getLocale')) {
+            $loc = static::normalizeLocale((string) app()->getLocale());
+            if ($loc !== '') {
+                return $loc;
+            }
+        }
+
+        return 'en';
     }
 
     /**

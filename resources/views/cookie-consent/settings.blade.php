@@ -17,6 +17,22 @@
     $curBtnRadius = max(0, min(32, (int) ($settings['style_button_radius'] ?? 9)));
     $curBackdrop = ($settings['style_backdrop'] ?? '0') === '1';
 
+    $multilingualEnabled = !empty($multilingualEnabled) && !empty($contentLocales);
+    $defaultLocale = isset($defaultLocale) && $defaultLocale !== '' ? (string) $defaultLocale : 'en';
+    $fallbackLocale = isset($fallbackLocale) && $fallbackLocale !== '' ? (string) $fallbackLocale : $defaultLocale;
+    $contentLocales = isset($contentLocales) && is_array($contentLocales) ? $contentLocales : [];
+    $translationsData = isset($translationsData) && is_array($translationsData) ? $translationsData : [];
+    $defaultTextsByLocale = isset($defaultTextsByLocale) && is_array($defaultTextsByLocale) ? $defaultTextsByLocale : [];
+    $localesManageUrl = isset($localesManageUrl) ? (string) $localesManageUrl : '';
+    $activeDefaultTexts = $multilingualEnabled && isset($defaultTextsByLocale[$defaultLocale])
+        ? $defaultTextsByLocale[$defaultLocale]
+        : $defaultTexts;
+    $initialValues = $multilingualEnabled && isset($translationsData[$defaultLocale])
+        ? $translationsData[$defaultLocale]
+        : $settings;
+    $translatableFields = \LaveroAdmin\Admin\CookieConsent\CookieConsent::TRANSLATABLE_FIELDS;
+    $totalTransFields = count($translatableFields);
+
     $colorFields = [
         ['key' => 'style_bg_color', 'label' => 'color_bg', 'fallback' => '#ffffff', 'cssVar' => '--lcc-prev-bg'],
         ['key' => 'style_text_color', 'label' => 'color_text', 'fallback' => '#1e293b', 'cssVar' => '--lcc-prev-text'],
@@ -93,6 +109,148 @@
 
     .lcc-nav-tabs {
         border-bottom: 0;
+    }
+
+    .lcc-lang-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem 1rem;
+        padding: 0.65rem 1.25rem;
+        background: var(--la-surface-muted, rgba(148, 163, 184, 0.08));
+        border-bottom: 1px solid var(--la-border, var(--border-color, #e2e8f0));
+    }
+
+    .lcc-lang-left {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.55rem 0.75rem;
+        min-width: 0;
+    }
+
+    .lcc-lang-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text-muted, #64748b);
+        white-space: nowrap;
+    }
+
+    .lcc-locales {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 2px;
+        padding: 3px;
+        background: var(--la-track-bg, rgba(148, 163, 184, 0.16));
+        border: 1px solid var(--la-border, var(--border-color, #e2e8f0));
+        border-radius: var(--la-radius-md, 8px);
+    }
+
+    .lcc-locale-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.24rem 0.62rem;
+        border-radius: var(--la-radius-sm, 6px);
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-muted, #64748b);
+        font-size: 0.78rem;
+        font-weight: 600;
+        line-height: 1.3;
+        cursor: pointer;
+        transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .lcc-locale-btn:hover {
+        color: var(--text-color, #0f172a);
+        background: rgba(255, 255, 255, 0.45);
+    }
+
+    .lcc-locale-btn.active {
+        background: var(--la-track-active-bg, var(--card-bg, #ffffff));
+        border-color: var(--la-track-active-border, var(--border-color, #cbd5e1));
+        color: var(--text-color, #0f172a);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .lcc-locale-btn .lcc-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background: #94a3b8;
+    }
+
+    .lcc-locale-btn.is-filled .lcc-dot {
+        background: #10b981;
+    }
+
+    .lcc-locale-btn.is-partial .lcc-dot {
+        background: #f59e0b;
+    }
+
+    .lcc-locale-native {
+        font-weight: 400;
+        font-size: 0.74rem;
+        opacity: 0.8;
+    }
+
+    .lcc-locale-count {
+        font-size: 0.68rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: rgba(15, 23, 42, 0.06);
+        color: var(--text-muted, #64748b);
+    }
+
+    .lcc-lang-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem;
+    }
+
+    .lcc-lang-summary {
+        font-size: 0.75rem;
+        color: var(--text-muted, #64748b);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .lcc-lang-notice {
+        padding: 0.5rem 1.25rem;
+        font-size: 0.8rem;
+        background: rgba(59, 130, 246, 0.08);
+        color: var(--text-color, #1e293b);
+        border-bottom: 1px solid rgba(59, 130, 246, 0.25);
+    }
+
+    .lcc-lang-notice[hidden] {
+        display: none !important;
+    }
+
+    .lcc-locale-badge {
+        display: inline-flex;
+        align-items: center;
+        margin-left: 0.35rem;
+        padding: 0 0.38rem;
+        border-radius: 4px;
+        font-size: 0.66rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        line-height: 1.5;
+        vertical-align: middle;
+        background: rgba(59, 130, 246, 0.12);
+        color: #1d4ed8;
+        border: 1px solid rgba(59, 130, 246, 0.24);
     }
 
     .lcc-section-card {
@@ -447,7 +605,33 @@
         background: rgba(96, 165, 250, 0.1);
     }
 
+    [data-bs-theme="dark"] .lcc-locale-btn:hover {
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    [data-bs-theme="dark"] .lcc-locale-count {
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text-muted, #94a3b8);
+    }
+
+    [data-bs-theme="dark"] .lcc-locale-badge {
+        background: rgba(96, 165, 250, 0.16);
+        color: #93c5fd;
+        border-color: rgba(96, 165, 250, 0.32);
+    }
+
+    [data-bs-theme="dark"] .lcc-lang-notice {
+        background: rgba(96, 165, 250, 0.12);
+        border-bottom-color: rgba(96, 165, 250, 0.3);
+    }
+
     @media (max-width: 767.98px) {
+        .lcc-lang-toolbar {
+            padding: 0.65rem 0.9rem;
+        }
+        .lcc-lang-notice {
+            padding: 0.5rem 0.9rem;
+        }
         .lcc-preview-sticky {
             position: static;
         }
@@ -503,6 +687,12 @@
             <i class="icon-chart-bar"></i>
             {{ $analyticsActiveCount > 0 ? trans('lavero-admin::cookie-consent.status_analytics_connected') : trans('lavero-admin::cookie-consent.status_analytics_standby') }}
         </span>
+        @if($multilingualEnabled)
+            <span class="lcc-pill lcc-pill--ok">
+                <i class="icon-globe"></i>
+                {{ trans('lavero-admin::cookie-consent.status_translations_connected') }} ({{ count($contentLocales) }})
+            </span>
+        @endif
         <span class="lcc-pill">
             <i class="icon-lock"></i>
             {{ trans('lavero-admin::cookie-consent.status_cookie_name') }}: <code>{{ $cookieName }}</code>
@@ -536,6 +726,81 @@
                 </li>
             </ul>
         </div>
+
+        @if($multilingualEnabled)
+            <div class="lcc-lang-toolbar" id="lcc-lang-toolbar" data-active-locale="{{ $defaultLocale }}">
+                <div class="lcc-lang-left">
+                    <span class="lcc-lang-title">
+                        <i class="icon-globe"></i>
+                        <span>{{ trans('lavero-admin::cookie-consent.content_language') }}</span>
+                    </span>
+                    <div class="lcc-locales" role="tablist" aria-label="{{ trans('lavero-admin::cookie-consent.content_language') }}">
+                        @foreach($contentLocales as $code => $meta)
+                            @php
+                                $filledCnt = 0;
+                                foreach ($translatableFields as $fk) {
+                                    if (trim((string) ($translationsData[$code][$fk] ?? '')) !== '') {
+                                        $filledCnt++;
+                                    }
+                                }
+                                $isAct = $code === $defaultLocale;
+                                $native = (string) ($meta['native_name'] ?? $meta['name'] ?? strtoupper($code));
+                            @endphp
+                            <button type="button"
+                                    role="tab"
+                                    aria-selected="{{ $isAct ? 'true' : 'false' }}"
+                                    class="lcc-locale-btn {{ $isAct ? 'active' : '' }} {{ $filledCnt >= $totalTransFields ? 'is-filled' : ($filledCnt > 0 ? 'is-partial' : '') }}"
+                                    data-lcc-locale-btn="{{ $code }}"
+                                    title="{{ $native }}">
+                                <span class="lcc-dot"></span>
+                                <span>{{ strtoupper($code) }}</span>
+                                @if(strtoupper($native) !== strtoupper($code))
+                                    <span class="lcc-locale-native">{{ $native }}</span>
+                                @endif
+                                @if($code === $defaultLocale)
+                                    <span class="lcc-locale-native">({{ trans('lavero-admin::cookie-consent.translations_default_badge') }})</span>
+                                @endif
+                                <span class="lcc-locale-count" data-lcc-locale-count>{{ $filledCnt }}/{{ $totalTransFields }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div class="lcc-lang-actions">
+                    <span class="lcc-lang-summary" id="lcc-lang-summary"></span>
+                    <div class="dropdown">
+                        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="icon-copy me-1"></i>{{ trans('lavero-admin::cookie-consent.translations_copy_from') }}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" id="lcc-copy-locale-menu">
+                            <li class="dropdown-item-text text-muted small">{{ trans('lavero-admin::cookie-consent.translations_no_source') }}</li>
+                        </ul>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="lcc-clear-locale-btn" title="{{ trans('lavero-admin::cookie-consent.translations_clear') }}" aria-label="{{ trans('lavero-admin::cookie-consent.translations_clear') }}">
+                        <i class="icon-eraser"></i>
+                    </button>
+                    @if($localesManageUrl !== '')
+                        <a href="{{ $localesManageUrl }}" class="btn btn-sm btn-outline-secondary text-nowrap" title="{{ trans('lavero-admin::cookie-consent.locales_manage') }}">
+                            <i class="icon-cog"></i>
+                        </a>
+                    @endif
+                </div>
+            </div>
+
+            <div class="lcc-lang-notice" id="lcc-lang-notice" role="status" hidden></div>
+
+            <div class="d-none" id="lcc-translations-store">
+                @foreach($contentLocales as $code => $meta)
+                    @foreach($translatableFields as $fk)
+                        <input type="hidden"
+                               name="translations[{{ $code }}][{{ $fk }}]"
+                               value="{{ $translationsData[$code][$fk] ?? '' }}"
+                               data-lcc-store-locale="{{ $code }}"
+                               data-lcc-store-field="{{ $fk }}">
+                    @endforeach
+                @endforeach
+            </div>
+        @endif
 
         <div class="card-body">
             <div class="tab-content">
@@ -577,8 +842,8 @@
                                         <input type="number" min="1" max="730" name="cookie_days" id="lcc_cookie_days" class="form-control" value="{{ $settings['cookie_days'] ?? '365' }}">
                                     </div>
                                     <div class="col-12 col-sm-7">
-                                        <label class="form-label small fw-semibold" for="lcc_privacy_url">{{ trans('lavero-admin::cookie-consent.field_privacy_url') }}</label>
-                                        <input type="text" name="privacy_url" id="lcc_privacy_url" class="form-control" placeholder="/privacy" value="{{ $settings['privacy_url'] ?? '' }}">
+                                        <label class="form-label small fw-semibold" for="lcc_privacy_url">{{ trans('lavero-admin::cookie-consent.field_privacy_url') }}@if($multilingualEnabled)<span class="lcc-locale-badge" data-lcc-locale-badge>{{ strtoupper($defaultLocale) }}</span>@endif</label>
+                                        <input type="text" name="privacy_url" id="lcc_privacy_url" class="form-control" placeholder="/privacy" value="{{ $initialValues['privacy_url'] ?? '' }}" data-lcc-trans-field="privacy_url">
                                         <div class="form-text">{{ trans('lavero-admin::cookie-consent.field_privacy_url_help') }}</div>
                                     </div>
                                     <div class="col-12">
@@ -950,8 +1215,8 @@
                                             <input type="text" class="form-control form-control-sm font-monospace" name="custom_categories[{{ $idx }}][key]" value="{{ $cat['key'] ?? '' }}" placeholder="functional">
                                         </div>
                                         <div class="col-12 col-sm-5 col-md-7">
-                                            <label class="form-label small fw-semibold">{{ trans('lavero-admin::cookie-consent.cat_title') }}</label>
-                                            <input type="text" class="form-control form-control-sm" name="custom_categories[{{ $idx }}][title]" value="{{ $cat['title'] ?? '' }}">
+                                            <label class="form-label small fw-semibold">{{ trans('lavero-admin::cookie-consent.cat_title') }}@if($multilingualEnabled)<span class="lcc-locale-badge" data-lcc-locale-badge>{{ strtoupper($defaultLocale) }}</span>@endif</label>
+                                            <input type="text" class="form-control form-control-sm" name="custom_categories[{{ $idx }}][title]" value="{{ $multilingualEnabled ? ($cat['translations'][$defaultLocale]['title'] ?? $cat['title'] ?? '') : ($cat['title'] ?? '') }}" data-lcc-cat-trans="title">
                                         </div>
                                         <div class="col-12 col-sm-3 col-md-2 text-sm-end">
                                             <button type="button" class="btn btn-sm btn-outline-danger" data-lcc-remove-row>
@@ -971,8 +1236,8 @@
                                     </div>
                                     <div class="row g-2">
                                         <div class="col-12 col-md-6">
-                                            <label class="form-label small">{{ trans('lavero-admin::cookie-consent.cat_description') }}</label>
-                                            <input type="text" class="form-control form-control-sm" name="custom_categories[{{ $idx }}][description]" value="{{ $cat['description'] ?? '' }}">
+                                            <label class="form-label small">{{ trans('lavero-admin::cookie-consent.cat_description') }}@if($multilingualEnabled)<span class="lcc-locale-badge" data-lcc-locale-badge>{{ strtoupper($defaultLocale) }}</span>@endif</label>
+                                            <input type="text" class="form-control form-control-sm" name="custom_categories[{{ $idx }}][description]" value="{{ $multilingualEnabled ? ($cat['translations'][$defaultLocale]['description'] ?? $cat['description'] ?? '') : ($cat['description'] ?? '') }}" data-lcc-cat-trans="description">
                                         </div>
                                         <div class="col-12 col-md-6">
                                             <label class="form-label small">{{ trans('lavero-admin::cookie-consent.cat_patterns') }}</label>
@@ -987,6 +1252,14 @@
                                             <textarea class="form-control form-control-sm font-monospace" rows="2" name="custom_categories[{{ $idx }}][body_code]">{{ $cat['body_code'] ?? '' }}</textarea>
                                         </div>
                                     </div>
+                                    @if($multilingualEnabled)
+                                        <div class="d-none" data-lcc-cat-store>
+                                            @foreach($contentLocales as $code => $meta)
+                                                <input type="hidden" name="custom_categories[{{ $idx }}][translations][{{ $code }}][title]" value="{{ $cat['translations'][$code]['title'] ?? '' }}" data-lcc-cat-store-locale="{{ $code }}" data-lcc-cat-store-field="title">
+                                                <input type="hidden" name="custom_categories[{{ $idx }}][translations][{{ $code }}][description]" value="{{ $cat['translations'][$code]['description'] ?? '' }}" data-lcc-cat-store-locale="{{ $code }}" data-lcc-cat-store-field="description">
+                                            @endforeach
+                                        </div>
+                                    @endif
                                 </div>
                             @endforeach
                         </div>
@@ -996,35 +1269,44 @@
                 {{-- TAB 4: Texts & Snippets --}}
                 <div class="tab-pane fade" id="lcc-tab-texts" role="tabpanel">
                     <div class="lcc-section-card">
-                        <p class="text-muted small mb-3">{{ trans('lavero-admin::cookie-consent.texts_override_hint') }}</p>
+                        <p class="text-muted small mb-3">
+                            {{ trans('lavero-admin::cookie-consent.texts_override_hint') }}
+                            @if($multilingualEnabled)
+                                {{ trans('lavero-admin::cookie-consent.translations_hint') }}
+                            @endif
+                        </p>
                         <div class="row g-3">
                             <div class="col-12">
-                                <label class="form-label small fw-semibold" for="lcc_custom_message">{{ trans('lavero-admin::cookie-consent.text_message') }}</label>
-                                <textarea name="custom_message" id="lcc_custom_message" rows="2" class="form-control" placeholder="{{ $defaultTexts['message'] }}">{{ $settings['custom_message'] ?? '' }}</textarea>
+                                <label class="form-label small fw-semibold" for="lcc_custom_message">{{ trans('lavero-admin::cookie-consent.text_message') }}@if($multilingualEnabled)<span class="lcc-locale-badge" data-lcc-locale-badge>{{ strtoupper($defaultLocale) }}</span>@endif</label>
+                                <textarea name="custom_message" id="lcc_custom_message" rows="2" class="form-control" placeholder="{{ $activeDefaultTexts['message'] }}" data-lcc-trans-field="custom_message" data-lcc-placeholder-key="message">{{ $initialValues['custom_message'] ?? '' }}</textarea>
                             </div>
                             <div class="col-12 col-md-4">
-                                <label class="form-label small fw-semibold" for="lcc_custom_privacy_label">{{ trans('lavero-admin::cookie-consent.text_privacy_link') }}</label>
-                                <input type="text" name="custom_privacy_label" id="lcc_custom_privacy_label" class="form-control" placeholder="{{ $defaultTexts['privacy_link'] }}" value="{{ $settings['custom_privacy_label'] ?? '' }}">
+                                <label class="form-label small fw-semibold" for="lcc_custom_privacy_label">{{ trans('lavero-admin::cookie-consent.text_privacy_link') }}@if($multilingualEnabled)<span class="lcc-locale-badge" data-lcc-locale-badge>{{ strtoupper($defaultLocale) }}</span>@endif</label>
+                                <input type="text" name="custom_privacy_label" id="lcc_custom_privacy_label" class="form-control" placeholder="{{ $activeDefaultTexts['privacy_link'] }}" value="{{ $initialValues['custom_privacy_label'] ?? '' }}" data-lcc-trans-field="custom_privacy_label" data-lcc-placeholder-key="privacy_link">
                             </div>
                             <div class="col-12 col-md-4">
-                                <label class="form-label small fw-semibold" for="lcc_custom_accept_label">{{ trans('lavero-admin::cookie-consent.text_accept_label') }}</label>
-                                <input type="text" name="custom_accept_label" id="lcc_custom_accept_label" class="form-control" placeholder="{{ $defaultTexts['accept_all'] }}" value="{{ $settings['custom_accept_label'] ?? '' }}">
+                                <label class="form-label small fw-semibold" for="lcc_custom_accept_label">{{ trans('lavero-admin::cookie-consent.text_accept_label') }}@if($multilingualEnabled)<span class="lcc-locale-badge" data-lcc-locale-badge>{{ strtoupper($defaultLocale) }}</span>@endif</label>
+                                <input type="text" name="custom_accept_label" id="lcc_custom_accept_label" class="form-control" placeholder="{{ $activeDefaultTexts['accept_all'] }}" value="{{ $initialValues['custom_accept_label'] ?? '' }}" data-lcc-trans-field="custom_accept_label" data-lcc-placeholder-key="accept_all">
                             </div>
                             <div class="col-12 col-md-4">
-                                <label class="form-label small fw-semibold" for="lcc_custom_reject_label">{{ trans('lavero-admin::cookie-consent.text_reject_label') }}</label>
-                                <input type="text" name="custom_reject_label" id="lcc_custom_reject_label" class="form-control" placeholder="{{ $defaultTexts['reject_optional'] }}" value="{{ $settings['custom_reject_label'] ?? '' }}">
+                                <label class="form-label small fw-semibold" for="lcc_custom_reject_label">{{ trans('lavero-admin::cookie-consent.text_reject_label') }}@if($multilingualEnabled)<span class="lcc-locale-badge" data-lcc-locale-badge>{{ strtoupper($defaultLocale) }}</span>@endif</label>
+                                <input type="text" name="custom_reject_label" id="lcc_custom_reject_label" class="form-control" placeholder="{{ $activeDefaultTexts['reject_optional'] }}" value="{{ $initialValues['custom_reject_label'] ?? '' }}" data-lcc-trans-field="custom_reject_label" data-lcc-placeholder-key="reject_optional">
                             </div>
-                            <div class="col-12 col-md-4">
-                                <label class="form-label small fw-semibold" for="lcc_custom_customize_label">{{ trans('lavero-admin::cookie-consent.text_customize_label') }}</label>
-                                <input type="text" name="custom_customize_label" id="lcc_custom_customize_label" class="form-control" placeholder="{{ $defaultTexts['customize'] }}" value="{{ $settings['custom_customize_label'] ?? '' }}">
+                            <div class="col-12 col-md-3">
+                                <label class="form-label small fw-semibold" for="lcc_custom_customize_label">{{ trans('lavero-admin::cookie-consent.text_customize_label') }}@if($multilingualEnabled)<span class="lcc-locale-badge" data-lcc-locale-badge>{{ strtoupper($defaultLocale) }}</span>@endif</label>
+                                <input type="text" name="custom_customize_label" id="lcc_custom_customize_label" class="form-control" placeholder="{{ $activeDefaultTexts['customize'] }}" value="{{ $initialValues['custom_customize_label'] ?? '' }}" data-lcc-trans-field="custom_customize_label" data-lcc-placeholder-key="customize">
                             </div>
-                            <div class="col-12 col-md-4">
-                                <label class="form-label small fw-semibold" for="lcc_custom_save_label">{{ trans('lavero-admin::cookie-consent.text_save_label') }}</label>
-                                <input type="text" name="custom_save_label" id="lcc_custom_save_label" class="form-control" placeholder="{{ $defaultTexts['save'] }}" value="{{ $settings['custom_save_label'] ?? '' }}">
+                            <div class="col-12 col-md-3">
+                                <label class="form-label small fw-semibold" for="lcc_custom_hide_label">{{ trans('lavero-admin::cookie-consent.text_hide_label') }}@if($multilingualEnabled)<span class="lcc-locale-badge" data-lcc-locale-badge>{{ strtoupper($defaultLocale) }}</span>@endif</label>
+                                <input type="text" name="custom_hide_label" id="lcc_custom_hide_label" class="form-control" placeholder="{{ $activeDefaultTexts['hide_settings'] }}" value="{{ $initialValues['custom_hide_label'] ?? '' }}" data-lcc-trans-field="custom_hide_label" data-lcc-placeholder-key="hide_settings">
                             </div>
-                            <div class="col-12 col-md-4">
-                                <label class="form-label small fw-semibold" for="lcc_custom_trigger_label">{{ trans('lavero-admin::cookie-consent.text_trigger_label') }}</label>
-                                <input type="text" name="custom_trigger_label" id="lcc_custom_trigger_label" class="form-control" placeholder="{{ $defaultTexts['manage_button'] }}" value="{{ $settings['custom_trigger_label'] ?? '' }}">
+                            <div class="col-12 col-md-3">
+                                <label class="form-label small fw-semibold" for="lcc_custom_save_label">{{ trans('lavero-admin::cookie-consent.text_save_label') }}@if($multilingualEnabled)<span class="lcc-locale-badge" data-lcc-locale-badge>{{ strtoupper($defaultLocale) }}</span>@endif</label>
+                                <input type="text" name="custom_save_label" id="lcc_custom_save_label" class="form-control" placeholder="{{ $activeDefaultTexts['save'] }}" value="{{ $initialValues['custom_save_label'] ?? '' }}" data-lcc-trans-field="custom_save_label" data-lcc-placeholder-key="save">
+                            </div>
+                            <div class="col-12 col-md-3">
+                                <label class="form-label small fw-semibold" for="lcc_custom_trigger_label">{{ trans('lavero-admin::cookie-consent.text_trigger_label') }}@if($multilingualEnabled)<span class="lcc-locale-badge" data-lcc-locale-badge>{{ strtoupper($defaultLocale) }}</span>@endif</label>
+                                <input type="text" name="custom_trigger_label" id="lcc_custom_trigger_label" class="form-control" placeholder="{{ $activeDefaultTexts['manage_button'] }}" value="{{ $initialValues['custom_trigger_label'] ?? '' }}" data-lcc-trans-field="custom_trigger_label" data-lcc-placeholder-key="manage_button">
                             </div>
                         </div>
 
@@ -1032,19 +1314,19 @@
                         <h6 class="small fw-semibold mb-3">{{ trans('lavero-admin::cookie-consent.category_texts_title') }}</h6>
                         <div class="row g-3">
                             <div class="col-12 col-md-4">
-                                <label class="form-label small" for="lcc_nec_t">{{ $defaultTexts['necessary_title'] }}</label>
-                                <input type="text" name="custom_necessary_title" id="lcc_nec_t" class="form-control form-control-sm mb-2" placeholder="{{ $defaultTexts['necessary_title'] }}" value="{{ $settings['custom_necessary_title'] ?? '' }}">
-                                <textarea name="custom_necessary_desc" rows="2" class="form-control form-control-sm" placeholder="{{ $defaultTexts['necessary_desc'] }}">{{ $settings['custom_necessary_desc'] ?? '' }}</textarea>
+                                <label class="form-label small" for="lcc_nec_t">{{ $defaultTexts['necessary_title'] }}@if($multilingualEnabled)<span class="lcc-locale-badge" data-lcc-locale-badge>{{ strtoupper($defaultLocale) }}</span>@endif</label>
+                                <input type="text" name="custom_necessary_title" id="lcc_nec_t" class="form-control form-control-sm mb-2" placeholder="{{ $activeDefaultTexts['necessary_title'] }}" value="{{ $initialValues['custom_necessary_title'] ?? '' }}" data-lcc-trans-field="custom_necessary_title" data-lcc-placeholder-key="necessary_title">
+                                <textarea name="custom_necessary_desc" id="lcc_nec_d" rows="2" class="form-control form-control-sm" placeholder="{{ $activeDefaultTexts['necessary_desc'] }}" data-lcc-trans-field="custom_necessary_desc" data-lcc-placeholder-key="necessary_desc">{{ $initialValues['custom_necessary_desc'] ?? '' }}</textarea>
                             </div>
                             <div class="col-12 col-md-4">
-                                <label class="form-label small" for="lcc_anl_t">{{ $defaultTexts['analytics_title'] }}</label>
-                                <input type="text" name="custom_analytics_title" id="lcc_anl_t" class="form-control form-control-sm mb-2" placeholder="{{ $defaultTexts['analytics_title'] }}" value="{{ $settings['custom_analytics_title'] ?? '' }}">
-                                <textarea name="custom_analytics_desc" rows="2" class="form-control form-control-sm" placeholder="{{ $defaultTexts['analytics_desc'] }}">{{ $settings['custom_analytics_desc'] ?? '' }}</textarea>
+                                <label class="form-label small" for="lcc_anl_t">{{ $defaultTexts['analytics_title'] }}@if($multilingualEnabled)<span class="lcc-locale-badge" data-lcc-locale-badge>{{ strtoupper($defaultLocale) }}</span>@endif</label>
+                                <input type="text" name="custom_analytics_title" id="lcc_anl_t" class="form-control form-control-sm mb-2" placeholder="{{ $activeDefaultTexts['analytics_title'] }}" value="{{ $initialValues['custom_analytics_title'] ?? '' }}" data-lcc-trans-field="custom_analytics_title" data-lcc-placeholder-key="analytics_title">
+                                <textarea name="custom_analytics_desc" id="lcc_anl_d" rows="2" class="form-control form-control-sm" placeholder="{{ $activeDefaultTexts['analytics_desc'] }}" data-lcc-trans-field="custom_analytics_desc" data-lcc-placeholder-key="analytics_desc">{{ $initialValues['custom_analytics_desc'] ?? '' }}</textarea>
                             </div>
                             <div class="col-12 col-md-4">
-                                <label class="form-label small" for="lcc_ads_t">{{ $defaultTexts['advertising_title'] }}</label>
-                                <input type="text" name="custom_advertising_title" id="lcc_ads_t" class="form-control form-control-sm mb-2" placeholder="{{ $defaultTexts['advertising_title'] }}" value="{{ $settings['custom_advertising_title'] ?? '' }}">
-                                <textarea name="custom_advertising_desc" rows="2" class="form-control form-control-sm" placeholder="{{ $defaultTexts['advertising_desc'] }}">{{ $settings['custom_advertising_desc'] ?? '' }}</textarea>
+                                <label class="form-label small" for="lcc_ads_t">{{ $defaultTexts['advertising_title'] }}@if($multilingualEnabled)<span class="lcc-locale-badge" data-lcc-locale-badge>{{ strtoupper($defaultLocale) }}</span>@endif</label>
+                                <input type="text" name="custom_advertising_title" id="lcc_ads_t" class="form-control form-control-sm mb-2" placeholder="{{ $activeDefaultTexts['advertising_title'] }}" value="{{ $initialValues['custom_advertising_title'] ?? '' }}" data-lcc-trans-field="custom_advertising_title" data-lcc-placeholder-key="advertising_title">
+                                <textarea name="custom_advertising_desc" id="lcc_ads_d" rows="2" class="form-control form-control-sm" placeholder="{{ $activeDefaultTexts['advertising_desc'] }}" data-lcc-trans-field="custom_advertising_desc" data-lcc-placeholder-key="advertising_desc">{{ $initialValues['custom_advertising_desc'] ?? '' }}</textarea>
                             </div>
                         </div>
                     </div>
@@ -1115,8 +1397,8 @@ window.LaveroCookieConsent.open(true); // Re-open settings panel</pre></div>
                 <input type="text" class="form-control form-control-sm font-monospace" name="custom_categories[__IDX__][key]" placeholder="functional">
             </div>
             <div class="col-12 col-sm-5 col-md-7">
-                <label class="form-label small fw-semibold">{{ trans('lavero-admin::cookie-consent.cat_title') }}</label>
-                <input type="text" class="form-control form-control-sm" name="custom_categories[__IDX__][title]" placeholder="Functional">
+                <label class="form-label small fw-semibold">{{ trans('lavero-admin::cookie-consent.cat_title') }}@if($multilingualEnabled)<span class="lcc-locale-badge" data-lcc-locale-badge>{{ strtoupper($defaultLocale) }}</span>@endif</label>
+                <input type="text" class="form-control form-control-sm" name="custom_categories[__IDX__][title]" placeholder="Functional" data-lcc-cat-trans="title">
             </div>
             <div class="col-12 col-sm-3 col-md-2 text-sm-end">
                 <button type="button" class="btn btn-sm btn-outline-danger" data-lcc-remove-row>
@@ -1136,8 +1418,8 @@ window.LaveroCookieConsent.open(true); // Re-open settings panel</pre></div>
         </div>
         <div class="row g-2">
             <div class="col-12 col-md-6">
-                <label class="form-label small">{{ trans('lavero-admin::cookie-consent.cat_description') }}</label>
-                <input type="text" class="form-control form-control-sm" name="custom_categories[__IDX__][description]">
+                <label class="form-label small">{{ trans('lavero-admin::cookie-consent.cat_description') }}@if($multilingualEnabled)<span class="lcc-locale-badge" data-lcc-locale-badge>{{ strtoupper($defaultLocale) }}</span>@endif</label>
+                <input type="text" class="form-control form-control-sm" name="custom_categories[__IDX__][description]" data-lcc-cat-trans="description">
             </div>
             <div class="col-12 col-md-6">
                 <label class="form-label small">{{ trans('lavero-admin::cookie-consent.cat_patterns') }}</label>
@@ -1152,6 +1434,14 @@ window.LaveroCookieConsent.open(true); // Re-open settings panel</pre></div>
                 <textarea class="form-control form-control-sm font-monospace" rows="2" name="custom_categories[__IDX__][body_code]"></textarea>
             </div>
         </div>
+        @if($multilingualEnabled)
+            <div class="d-none" data-lcc-cat-store>
+                @foreach($contentLocales as $code => $meta)
+                    <input type="hidden" name="custom_categories[__IDX__][translations][{{ $code }}][title]" value="" data-lcc-cat-store-locale="{{ $code }}" data-lcc-cat-store-field="title">
+                    <input type="hidden" name="custom_categories[__IDX__][translations][{{ $code }}][description]" value="" data-lcc-cat-store-locale="{{ $code }}" data-lcc-cat-store-field="description">
+                @endforeach
+            </div>
+        @endif
     </div>
 </template>
 
@@ -1170,11 +1460,189 @@ window.LaveroCookieConsent.open(true); // Re-open settings panel</pre></div>
         var themeSelect = document.getElementById('lcc_theme');
         var shadowSelect = document.getElementById('lcc_shadow');
         var backdropCheck = document.getElementById('lcc_backdrop');
-        var defaults = @json($defaultTexts);
+        var defaults = @json($activeDefaultTexts);
+        var defaultTextsByLocale = @json($defaultTextsByLocale);
+        var multilingualEnabled = @json($multilingualEnabled);
+        var activeLocale = @json($defaultLocale);
+        var localeOrder = @json(array_keys($contentLocales));
+        var localeNames = @json(array_map(static function ($m) {
+            return (string) ($m['native_name'] ?? $m['name'] ?? '');
+        }, $contentLocales));
+        var totalTransFields = @json($totalTransFields);
+        var langI18n = @json([
+            'copy_from_locale' => trans('lavero-admin::cookie-consent.translations_copy_from_locale'),
+            'copy_confirm'     => trans('lavero-admin::cookie-consent.translations_copy_confirm'),
+            'copied_notice'    => trans('lavero-admin::cookie-consent.translations_copied_notice'),
+            'no_source'        => trans('lavero-admin::cookie-consent.translations_no_source'),
+            'clear_confirm'    => trans('lavero-admin::cookie-consent.translations_clear_confirm'),
+            'filled_summary'   => trans('lavero-admin::cookie-consent.translations_filled_summary'),
+        ]);
         var hasAnalyticsProvider = @json($analyticsActiveCount > 0);
         var hasAdvertisingProvider = @json($advertisingActiveCount > 0);
         var copiedText = @json(trans('lavero-admin::cookie-consent.copied'));
         var copyText = @json(trans('lavero-admin::cookie-consent.copy'));
+
+        function currentDefaults() {
+            if (multilingualEnabled && defaultTextsByLocale && defaultTextsByLocale[activeLocale]) {
+                return defaultTextsByLocale[activeLocale];
+            }
+            return defaults;
+        }
+
+        function getStoreInput(locale, field) {
+            return root.querySelector('[data-lcc-store-locale="' + locale + '"][data-lcc-store-field="' + field + '"]');
+        }
+
+        function getCatStoreInput(row, locale, field) {
+            return row.querySelector('[data-lcc-cat-store-locale="' + locale + '"][data-lcc-cat-store-field="' + field + '"]');
+        }
+
+        function flushVisibleToStore() {
+            if (!multilingualEnabled) {
+                return;
+            }
+            root.querySelectorAll('[data-lcc-trans-field]').forEach(function (inp) {
+                var field = inp.getAttribute('data-lcc-trans-field');
+                var storeInp = getStoreInput(activeLocale, field);
+                if (storeInp) {
+                    storeInp.value = inp.value;
+                }
+            });
+            root.querySelectorAll('[data-lcc-row]').forEach(function (row) {
+                row.querySelectorAll('[data-lcc-cat-trans]').forEach(function (inp) {
+                    var field = inp.getAttribute('data-lcc-cat-trans');
+                    var storeInp = getCatStoreInput(row, activeLocale, field);
+                    if (storeInp) {
+                        storeInp.value = inp.value;
+                    }
+                });
+            });
+        }
+
+        function showLangNotice(text) {
+            var notice = document.getElementById('lcc-lang-notice');
+            if (!notice) {
+                return;
+            }
+            if (!text) {
+                notice.hidden = true;
+                notice.textContent = '';
+                return;
+            }
+            notice.textContent = text;
+            notice.hidden = false;
+        }
+
+        function refreshLangStats() {
+            if (!multilingualEnabled) {
+                return;
+            }
+            var filledLocales = 0;
+            var copyMenu = document.getElementById('lcc-copy-locale-menu');
+            var copyItems = [];
+
+            localeOrder.forEach(function (code) {
+                var count = 0;
+                root.querySelectorAll('[data-lcc-store-locale="' + code + '"]').forEach(function (inp) {
+                    if ((inp.value || '').trim() !== '') {
+                        count++;
+                    }
+                });
+                if (count > 0) {
+                    filledLocales++;
+                }
+
+                var btn = root.querySelector('[data-lcc-locale-btn="' + code + '"]');
+                if (btn) {
+                    btn.classList.toggle('is-filled', count >= totalTransFields);
+                    btn.classList.toggle('is-partial', count > 0 && count < totalTransFields);
+                    var cntEl = btn.querySelector('[data-lcc-locale-count]');
+                    if (cntEl) {
+                        cntEl.textContent = count + '/' + totalTransFields;
+                    }
+                }
+
+                if (code !== activeLocale && count > 0) {
+                    var label = langI18n.copy_from_locale.replace(':locale', code.toUpperCase());
+                    if (localeNames[code]) {
+                        label += ' (' + localeNames[code] + ')';
+                    }
+                    copyItems.push({ code: code, label: label + ' — ' + count + '/' + totalTransFields });
+                }
+            });
+
+            var summaryEl = document.getElementById('lcc-lang-summary');
+            if (summaryEl) {
+                summaryEl.textContent = langI18n.filled_summary
+                    .replace(':filled', String(filledLocales))
+                    .replace(':total', String(localeOrder.length));
+            }
+
+            if (copyMenu) {
+                copyMenu.textContent = '';
+                if (!copyItems.length) {
+                    var emptyLi = document.createElement('li');
+                    emptyLi.className = 'dropdown-item-text text-muted small';
+                    emptyLi.textContent = langI18n.no_source;
+                    copyMenu.appendChild(emptyLi);
+                } else {
+                    copyItems.forEach(function (item) {
+                        var li = document.createElement('li');
+                        var btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'dropdown-item';
+                        btn.setAttribute('data-lcc-copy-from', item.code);
+                        btn.textContent = item.label;
+                        li.appendChild(btn);
+                        copyMenu.appendChild(li);
+                    });
+                }
+            }
+        }
+
+        function loadLocaleIntoVisible(locale) {
+            if (!multilingualEnabled) {
+                return;
+            }
+            activeLocale = locale;
+            var toolbar = document.getElementById('lcc-lang-toolbar');
+            if (toolbar) {
+                toolbar.setAttribute('data-active-locale', locale);
+            }
+
+            var locDefaults = currentDefaults();
+
+            root.querySelectorAll('[data-lcc-locale-btn]').forEach(function (btn) {
+                var isAct = btn.getAttribute('data-lcc-locale-btn') === locale;
+                btn.classList.toggle('active', isAct);
+                btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+            });
+
+            root.querySelectorAll('[data-lcc-locale-badge]').forEach(function (badge) {
+                badge.textContent = locale.toUpperCase();
+            });
+
+            root.querySelectorAll('[data-lcc-trans-field]').forEach(function (inp) {
+                var field = inp.getAttribute('data-lcc-trans-field');
+                var storeInp = getStoreInput(locale, field);
+                inp.value = storeInp ? storeInp.value : '';
+                var phKey = inp.getAttribute('data-lcc-placeholder-key');
+                if (phKey && locDefaults[phKey] !== undefined) {
+                    inp.setAttribute('placeholder', locDefaults[phKey]);
+                }
+            });
+
+            root.querySelectorAll('[data-lcc-row]').forEach(function (row) {
+                row.querySelectorAll('[data-lcc-cat-trans]').forEach(function (inp) {
+                    var field = inp.getAttribute('data-lcc-cat-trans');
+                    var storeInp = getCatStoreInput(row, locale, field);
+                    inp.value = storeInp ? storeInp.value : '';
+                });
+            });
+
+            refreshLangStats();
+            syncPreview();
+        }
 
         function bindRangePair(rangeId, numId, labelId) {
             var r = document.getElementById(rangeId);
@@ -1254,14 +1722,15 @@ window.LaveroCookieConsent.open(true); // Re-open settings panel</pre></div>
             var prevRej = document.getElementById('lcc-prev-reject');
             var prevCust = document.getElementById('lcc-prev-customize');
 
-            if (prevMsg) prevMsg.textContent = (msgInput && msgInput.value.trim()) ? msgInput.value.trim() : defaults.message;
+            var activeDefs = currentDefaults();
+            if (prevMsg) prevMsg.textContent = (msgInput && msgInput.value.trim()) ? msgInput.value.trim() : activeDefs.message;
             if (prevPriv) {
-                prevPriv.textContent = (privInput && privInput.value.trim()) ? privInput.value.trim() : defaults.privacy_link;
+                prevPriv.textContent = (privInput && privInput.value.trim()) ? privInput.value.trim() : activeDefs.privacy_link;
                 prevPriv.style.display = (privUrlInput && privUrlInput.value.trim() === '') ? 'none' : 'inline';
             }
-            if (prevAcc) prevAcc.textContent = (accInput && accInput.value.trim()) ? accInput.value.trim() : defaults.accept_all;
-            if (prevRej) prevRej.textContent = (rejInput && rejInput.value.trim()) ? rejInput.value.trim() : defaults.reject_optional;
-            if (prevCust) prevCust.textContent = (custInput && custInput.value.trim()) ? custInput.value.trim() : defaults.customize;
+            if (prevAcc) prevAcc.textContent = (accInput && accInput.value.trim()) ? accInput.value.trim() : activeDefs.accept_all;
+            if (prevRej) prevRej.textContent = (rejInput && rejInput.value.trim()) ? rejInput.value.trim() : activeDefs.reject_optional;
+            if (prevCust) prevCust.textContent = (custInput && custInput.value.trim()) ? custInput.value.trim() : activeDefs.customize;
 
             var necTitleInput = document.getElementById('lcc_nec_t');
             var anlTitleInput = document.getElementById('lcc_anl_t');
@@ -1269,9 +1738,9 @@ window.LaveroCookieConsent.open(true); // Re-open settings panel</pre></div>
             var prevNecTitle = document.getElementById('lcc-prev-title-necessary');
             var prevAnlTitle = document.getElementById('lcc-prev-title-analytics');
             var prevAdsTitle = document.getElementById('lcc-prev-title-advertising');
-            if (prevNecTitle) prevNecTitle.textContent = (necTitleInput && necTitleInput.value.trim()) ? necTitleInput.value.trim() : defaults.necessary_title;
-            if (prevAnlTitle) prevAnlTitle.textContent = (anlTitleInput && anlTitleInput.value.trim()) ? anlTitleInput.value.trim() : defaults.analytics_title;
-            if (prevAdsTitle) prevAdsTitle.textContent = (adsTitleInput && adsTitleInput.value.trim()) ? adsTitleInput.value.trim() : defaults.advertising_title;
+            if (prevNecTitle) prevNecTitle.textContent = (necTitleInput && necTitleInput.value.trim()) ? necTitleInput.value.trim() : activeDefs.necessary_title;
+            if (prevAnlTitle) prevAnlTitle.textContent = (anlTitleInput && anlTitleInput.value.trim()) ? anlTitleInput.value.trim() : activeDefs.analytics_title;
+            if (prevAdsTitle) prevAdsTitle.textContent = (adsTitleInput && adsTitleInput.value.trim()) ? adsTitleInput.value.trim() : activeDefs.advertising_title;
 
             var showAnlCheck = document.getElementById('lcc_show_analytics');
             var anlDefaultCheck = document.getElementById('lcc_analytics_default_enabled');
@@ -1356,8 +1825,23 @@ window.LaveroCookieConsent.open(true); // Re-open settings panel</pre></div>
         }
         syncStyleMode();
 
-        root.addEventListener('input', syncPreview);
-        root.addEventListener('change', syncPreview);
+        root.addEventListener('input', function () {
+            flushVisibleToStore();
+            refreshLangStats();
+            syncPreview();
+        });
+        root.addEventListener('change', function () {
+            flushVisibleToStore();
+            refreshLangStats();
+            syncPreview();
+        });
+        var formEl = root.querySelector('form');
+        if (formEl) {
+            formEl.addEventListener('submit', flushVisibleToStore);
+        }
+        if (multilingualEnabled) {
+            refreshLangStats();
+        }
         syncPreview();
 
         var list = document.getElementById('lcc-custom-categories-list');
@@ -1370,13 +1854,94 @@ window.LaveroCookieConsent.open(true); // Re-open settings panel</pre></div>
                 var html = tpl.innerHTML.replace(/__IDX__/g, String(nextIdx++));
                 var wrapper = document.createElement('div');
                 wrapper.innerHTML = html.trim();
-                if (wrapper.firstElementChild) {
-                    list.appendChild(wrapper.firstElementChild);
+                var newRow = wrapper.firstElementChild;
+                if (newRow) {
+                    if (multilingualEnabled) {
+                        newRow.querySelectorAll('[data-lcc-locale-badge]').forEach(function (badge) {
+                            badge.textContent = activeLocale.toUpperCase();
+                        });
+                    }
+                    list.appendChild(newRow);
                 }
             });
         }
 
         root.addEventListener('click', function (e) {
+            var localeBtn = e.target.closest('[data-lcc-locale-btn]');
+            if (localeBtn && multilingualEnabled) {
+                var nextLocale = localeBtn.getAttribute('data-lcc-locale-btn');
+                if (nextLocale && nextLocale !== activeLocale) {
+                    flushVisibleToStore();
+                    showLangNotice('');
+                    loadLocaleIntoVisible(nextLocale);
+                }
+                return;
+            }
+
+            var copyFromBtn = e.target.closest('[data-lcc-copy-from]');
+            if (copyFromBtn && multilingualEnabled) {
+                var srcLocale = copyFromBtn.getAttribute('data-lcc-copy-from');
+                if (!srcLocale || srcLocale === activeLocale) {
+                    return;
+                }
+                flushVisibleToStore();
+                var targetHasContent = false;
+                root.querySelectorAll('[data-lcc-store-locale="' + activeLocale + '"]').forEach(function (inp) {
+                    if ((inp.value || '').trim() !== '') {
+                        targetHasContent = true;
+                    }
+                });
+                if (targetHasContent) {
+                    var confirmMsg = langI18n.copy_confirm
+                        .replace(':source', srcLocale.toUpperCase())
+                        .replace(':target', activeLocale.toUpperCase());
+                    if (!window.confirm(confirmMsg)) {
+                        return;
+                    }
+                }
+                root.querySelectorAll('[data-lcc-store-locale="' + srcLocale + '"]').forEach(function (srcInp) {
+                    var field = srcInp.getAttribute('data-lcc-store-field');
+                    var dstInp = getStoreInput(activeLocale, field);
+                    if (dstInp) {
+                        dstInp.value = srcInp.value;
+                    }
+                });
+                root.querySelectorAll('[data-lcc-row]').forEach(function (row) {
+                    row.querySelectorAll('[data-lcc-cat-store-locale="' + srcLocale + '"]').forEach(function (srcInp) {
+                        var field = srcInp.getAttribute('data-lcc-cat-store-field');
+                        var dstInp = getCatStoreInput(row, activeLocale, field);
+                        if (dstInp) {
+                            dstInp.value = srcInp.value;
+                        }
+                    });
+                });
+                loadLocaleIntoVisible(activeLocale);
+                showLangNotice(
+                    langI18n.copied_notice
+                        .replace(':source', srcLocale.toUpperCase())
+                        .replace(':target', activeLocale.toUpperCase())
+                );
+                return;
+            }
+
+            var clearLocaleBtn = e.target.closest('#lcc-clear-locale-btn');
+            if (clearLocaleBtn && multilingualEnabled) {
+                var clearMsg = langI18n.clear_confirm.replace(':locale', activeLocale.toUpperCase());
+                if (!window.confirm(clearMsg)) {
+                    return;
+                }
+                root.querySelectorAll('[data-lcc-store-locale="' + activeLocale + '"]').forEach(function (inp) {
+                    inp.value = '';
+                });
+                root.querySelectorAll('[data-lcc-row]').forEach(function (row) {
+                    row.querySelectorAll('[data-lcc-cat-store-locale="' + activeLocale + '"]').forEach(function (inp) {
+                        inp.value = '';
+                    });
+                });
+                loadLocaleIntoVisible(activeLocale);
+                showLangNotice('');
+                return;
+            }
             var clearColorBtn = e.target.closest('[data-lcc-clear-color]');
             if (clearColorBtn) {
                 var cid = clearColorBtn.getAttribute('data-lcc-clear-color');
