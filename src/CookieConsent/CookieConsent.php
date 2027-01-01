@@ -91,7 +91,7 @@ class CookieConsent
      * Register a programmatic cookie category (for extensions or host apps).
      *
      * @param string               $key        Category slug (`[a-z0-9_-]+`).
-     * @param array<string, mixed> $definition Category options (`title`, `description`, `enabled`, `cookie_patterns`, `head_code`, `body_code`).
+     * @param array<string, mixed> $definition Category options (`title`, `description`, `enabled`, `default_enabled`, `cookie_patterns`, `head_code`, `body_code`).
      *
      * @return void
      */
@@ -157,16 +157,6 @@ class CookieConsent
     public function cookieName(): string
     {
         return (string) config('admin.cookie_consent.cookie_name', 'cookie_consent');
-    }
-
-    /**
-     * Get the legacy boolean consent cookie name.
-     *
-     * @return string
-     */
-    public function legacyCookieName(): string
-    {
-        return (string) config('admin.cookie_consent.legacy_cookie', 'cookie_consent_accepted');
     }
 
     /**
@@ -261,6 +251,38 @@ class CookieConsent
     }
 
     /**
+     * Get default allowed states for all registered and configured categories.
+     *
+     * @return array<string, bool>
+     */
+    public function defaultStates(): array
+    {
+        $defaults = [
+            'necessary'   => true,
+            'analytics'   => $this->isCategoryDefaultEnabled('analytics'),
+            'advertising' => $this->isCategoryDefaultEnabled('advertising'),
+        ];
+
+        $seenCustom = [];
+        foreach (static::$registeredCategories as $slug => $def) {
+            $seenCustom[$slug] = true;
+            $enabled = (bool) $this->resolveValue($def['enabled'] ?? true, true);
+            $defaultEnabled = (bool) $this->resolveValue($def['default_enabled'] ?? false, false);
+            $defaults[$slug] = $enabled && $defaultEnabled;
+        }
+
+        foreach ($this->getAdminCustomCategories() as $item) {
+            $slug = (string) $item['key'];
+            if (isset($seenCustom[$slug])) {
+                continue;
+            }
+            $defaults[$slug] = (bool) $item['enabled'] && (bool) $item['default_enabled'];
+        }
+
+        return $defaults;
+    }
+
+    /**
      * Parse the visitor's cookie consent state from the current or provided request.
      *
      * @param Request|null $request Optional HTTP request instance.
@@ -269,16 +291,7 @@ class CookieConsent
      */
     public function parse(?Request $request = null): array
     {
-        $defaults = [
-            'decided'     => false,
-            'necessary'   => true,
-            'analytics'   => false,
-            'advertising' => false,
-        ];
-
-        foreach ($this->getCustomCategoryKeys() as $customKey) {
-            $defaults[$customKey] = false;
-        }
+        $defaults = array_merge(['decided' => false], $this->defaultStates());
 
         $raw = $this->readRawCookie($request);
         if (!is_string($raw) || trim($raw) === '') {
@@ -299,7 +312,7 @@ class CookieConsent
                 continue;
             }
             if (array_key_exists($key, $decoded)) {
-                $state[$key] = (bool) $decoded[$key];
+                $state[$key] = filter_var($decoded[$key], FILTER_VALIDATE_BOOLEAN);
             }
         }
 
@@ -440,6 +453,7 @@ class CookieConsent
             'description'     => $this->textOrTrans('custom_necessary_desc', 'lavero-admin::cookie-consent.necessary_desc'),
             'required'        => true,
             'enabled'         => true,
+            'default_enabled' => true,
             'has_scripts'     => false,
             'providers'       => [],
             'active_services' => [],
@@ -470,6 +484,7 @@ class CookieConsent
             'description'     => $this->textOrTrans('custom_analytics_desc', 'lavero-admin::cookie-consent.analytics_desc'),
             'required'        => false,
             'enabled'         => $analyticsEnabled,
+            'default_enabled' => CookieConsentSetting::getBool('analytics_default_enabled', false),
             'has_scripts'     => $analyticsHasActiveProvider || $analyticsHasCustomScript,
             'auto_enabled'    => $analyticsHasActiveProvider,
             'providers'       => $analyticsProviders,
@@ -499,6 +514,7 @@ class CookieConsent
             'description'     => $this->textOrTrans('custom_advertising_desc', 'lavero-admin::cookie-consent.advertising_desc'),
             'required'        => false,
             'enabled'         => $adsEnabled,
+            'default_enabled' => CookieConsentSetting::getBool('advertising_default_enabled', false),
             'has_scripts'     => $adsHasActiveProvider || $adsHasCustomScript,
             'auto_enabled'    => $adsHasActiveProvider,
             'providers'       => $adsProviders,
@@ -530,6 +546,7 @@ class CookieConsent
                 'description'     => (string) $this->resolveValue($def['description'] ?? '', ''),
                 'required'        => false,
                 'enabled'         => (bool) $this->resolveValue($def['enabled'] ?? true, true),
+                'default_enabled' => (bool) $this->resolveValue($def['default_enabled'] ?? false, false),
                 'has_scripts'     => !empty($activeProviders) || trim($headCode) !== '' || trim($bodyCode) !== '',
                 'auto_enabled'    => !empty($activeProviders),
                 'providers'       => $providers,
@@ -558,6 +575,7 @@ class CookieConsent
                 'description'     => $item['description'],
                 'required'        => false,
                 'enabled'         => (bool) $item['enabled'],
+                'default_enabled' => (bool) $item['default_enabled'],
                 'has_scripts'     => !empty($activeProviders) || trim($item['head_code']) !== '' || trim($item['body_code']) !== '',
                 'auto_enabled'    => !empty($activeProviders),
                 'providers'       => $providers,
@@ -593,13 +611,14 @@ class CookieConsent
             return '';
         }
 
+        $state = $this->parse($request);
         $chunks = [];
         foreach ($this->getCategories(false) as $category) {
             if ($category['required']) {
                 continue;
             }
             $code = trim((string) ($category['head_code'] ?? ''));
-            if ($code !== '' && $this->allows((string) $category['key'], $request)) {
+            if ($code !== '' && !empty($state[(string) $category['key']])) {
                 $chunks[] = $code;
             }
         }
@@ -622,13 +641,14 @@ class CookieConsent
             return '';
         }
 
+        $state = $this->parse($request);
         $chunks = [];
         foreach ($this->getCategories(false) as $category) {
             if ($category['required']) {
                 continue;
             }
             $code = trim((string) ($category['body_code'] ?? ''));
-            if ($code !== '' && $this->allows((string) $category['key'], $request)) {
+            if ($code !== '' && !empty($state[(string) $category['key']])) {
                 $chunks[] = $code;
             }
         }
@@ -741,22 +761,22 @@ class CookieConsent
         foreach ($categories as $category) {
             $key = (string) $category['key'];
             $categoryMeta[$key] = [
-                'required'   => (bool) $category['required'],
-                'hasScripts' => (bool) $category['has_scripts'],
-                'patterns'   => array_values($category['cookie_patterns'] ?? []),
-                'initial'    => $category['required'] ? true : (bool) ($state[$key] ?? false),
+                'required'       => (bool) $category['required'],
+                'defaultEnabled' => !empty($category['required']) || !empty($category['default_enabled']),
+                'hasScripts'     => (bool) $category['has_scripts'],
+                'patterns'       => array_values($category['cookie_patterns'] ?? []),
+                'initial'        => $category['required'] ? true : (bool) ($state[$key] ?? false),
             ];
         }
 
         $clientConfig = [
-            'cookieName'       => $this->cookieName(),
-            'legacyCookieName' => $this->legacyCookieName(),
-            'cookieMaxAge'     => $cookieDays * 86400,
-            'decided'          => (bool) ($state['decided'] ?? false),
-            'reloadOnChange'   => CookieConsentSetting::getBool('reload_on_change', true),
-            'backdrop'         => $backdrop,
-            'categories'       => $categoryMeta,
-            'state'            => $state,
+            'cookieName'     => $this->cookieName(),
+            'cookieMaxAge'   => $cookieDays * 86400,
+            'decided'        => (bool) ($state['decided'] ?? false),
+            'reloadOnChange' => CookieConsentSetting::getBool('reload_on_change', true),
+            'backdrop'       => $backdrop,
+            'categories'     => $categoryMeta,
+            'state'          => $state,
         ];
 
         $texts = [
@@ -904,19 +924,84 @@ class CookieConsent
     }
 
     /**
-     * Return custom category keys from both programmatic registry and admin settings.
+     * Determine whether a built-in optional category is allowed by default.
      *
-     * @return array<int, string>
+     * @param string $category Category slug (`analytics` or `advertising`).
+     *
+     * @return bool
      */
-    protected function getCustomCategoryKeys(): array
+    protected function isCategoryDefaultEnabled(string $category): bool
     {
-        $keys = array_keys(static::$registeredCategories);
-
-        foreach ($this->getAdminCustomCategories() as $item) {
-            $keys[] = $item['key'];
+        if ($category === 'analytics') {
+            return CookieConsentSetting::getBool('analytics_default_enabled', false)
+                && $this->isAnalyticsCategoryEnabled();
         }
 
-        return array_values(array_unique($keys));
+        if ($category === 'advertising') {
+            return CookieConsentSetting::getBool('advertising_default_enabled', false)
+                && $this->isAdvertisingCategoryEnabled();
+        }
+
+        return false;
+    }
+
+    /**
+     * Determine whether the Analytics category is active.
+     *
+     * @return bool
+     */
+    protected function isAnalyticsCategoryEnabled(): bool
+    {
+        if (CookieConsentSetting::getBool('show_analytics_category', true)) {
+            return true;
+        }
+
+        if (trim(CookieConsentSetting::getValue('analytics_head_code', '')) !== ''
+            || trim(CookieConsentSetting::getValue('analytics_body_code', '')) !== ''
+        ) {
+            return true;
+        }
+
+        return $this->hasActiveProvider('analytics');
+    }
+
+    /**
+     * Determine whether the Advertising category is active.
+     *
+     * @return bool
+     */
+    protected function isAdvertisingCategoryEnabled(): bool
+    {
+        if (CookieConsentSetting::getBool('show_advertising_category', false)) {
+            return true;
+        }
+
+        if (trim(CookieConsentSetting::getValue('advertising_head_code', '')) !== ''
+            || trim(CookieConsentSetting::getValue('advertising_body_code', '')) !== ''
+        ) {
+            return true;
+        }
+
+        return $this->hasActiveProvider('advertising');
+    }
+
+    /**
+     * Check whether any registered provider in the given category is active.
+     *
+     * @param string $category Category slug.
+     *
+     * @return bool
+     */
+    protected function hasActiveProvider(string $category): bool
+    {
+        $bucket = static::$registeredProviders[static::normalizeSlug($category)] ?? [];
+        foreach ($bucket as $definition) {
+            if ((bool) $this->resolveValue($definition['active'] ?? false, false)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -963,6 +1048,7 @@ class CookieConsent
                 'title'           => $title,
                 'description'     => trim((string) ($entry['description'] ?? '')),
                 'enabled'         => !isset($entry['enabled']) || filter_var($entry['enabled'], FILTER_VALIDATE_BOOLEAN),
+                'default_enabled' => isset($entry['default_enabled']) && filter_var($entry['default_enabled'], FILTER_VALIDATE_BOOLEAN),
                 'cookie_patterns' => $patterns,
                 'head_code'       => (string) ($entry['head_code'] ?? ''),
                 'body_code'       => (string) ($entry['body_code'] ?? ''),

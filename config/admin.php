@@ -513,7 +513,6 @@ return [
         'enable'          => env('ADMIN_COOKIE_CONSENT', true),
         'auto_middleware' => env('ADMIN_COOKIE_CONSENT_AUTO_MIDDLEWARE', true),
         'cookie_name'     => 'cookie_consent',
-        'legacy_cookie'   => 'cookie_consent_accepted',
         'cookie_days'     => 365,
         'table'           => 'admin_cookie_consent_settings',
     ],

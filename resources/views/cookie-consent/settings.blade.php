@@ -4,6 +4,9 @@
     $analyticsActiveCount = count(array_filter($analyticsProviders, static function ($p) {
         return !empty($p['is_active']);
     }));
+    $advertisingActiveCount = count(array_filter($advertisingProviders, static function ($p) {
+        return !empty($p['is_active']);
+    }));
 
     $curPosition = (string) ($settings['position'] ?? 'bottom-center');
     $curTheme = (string) ($settings['theme'] ?? 'auto');
@@ -756,13 +759,17 @@
                                         </div>
 
                                         <div class="lcc-preview-cats" id="lcc-prev-cats" hidden>
-                                            <div class="lcc-preview-cat-item">
-                                                <span class="fw-semibold">{{ $defaultTexts['necessary_title'] }}</span>
+                                            <div class="lcc-preview-cat-item" id="lcc-prev-cat-necessary">
+                                                <span class="fw-semibold" id="lcc-prev-title-necessary">{{ ($settings['custom_necessary_title'] ?? '') !== '' ? $settings['custom_necessary_title'] : $defaultTexts['necessary_title'] }}</span>
                                                 <span class="lcc-preview-switch on" style="opacity:0.65;"></span>
                                             </div>
-                                            <div class="lcc-preview-cat-item">
-                                                <span class="fw-semibold">{{ $defaultTexts['analytics_title'] }}</span>
-                                                <span class="lcc-preview-switch on"></span>
+                                            <div class="lcc-preview-cat-item" id="lcc-prev-cat-analytics">
+                                                <span class="fw-semibold" id="lcc-prev-title-analytics">{{ ($settings['custom_analytics_title'] ?? '') !== '' ? $settings['custom_analytics_title'] : $defaultTexts['analytics_title'] }}</span>
+                                                <span class="lcc-preview-switch {{ ($settings['analytics_default_enabled'] ?? '0') === '1' ? 'on' : '' }}" id="lcc-prev-switch-analytics"></span>
+                                            </div>
+                                            <div class="lcc-preview-cat-item" id="lcc-prev-cat-advertising" hidden>
+                                                <span class="fw-semibold" id="lcc-prev-title-advertising">{{ ($settings['custom_advertising_title'] ?? '') !== '' ? $settings['custom_advertising_title'] : $defaultTexts['advertising_title'] }}</span>
+                                                <span class="lcc-preview-switch {{ ($settings['advertising_default_enabled'] ?? '0') === '1' ? 'on' : '' }}" id="lcc-prev-switch-advertising"></span>
                                             </div>
                                         </div>
 
@@ -854,9 +861,16 @@
                             @endif
                         </div>
 
-                        <div class="form-check form-switch mb-3">
-                            <input class="form-check-input" type="checkbox" name="show_analytics_category" id="lcc_show_analytics" value="1" {{ ($settings['show_analytics_category'] ?? '1') === '1' ? 'checked' : '' }}>
-                            <label class="form-check-label" for="lcc_show_analytics">{{ trans('lavero-admin::cookie-consent.show_analytics_category') }}</label>
+                        <div class="d-flex flex-column gap-2 mb-3">
+                            <div class="form-check form-switch mb-0">
+                                <input class="form-check-input" type="checkbox" name="show_analytics_category" id="lcc_show_analytics" value="1" {{ ($settings['show_analytics_category'] ?? '1') === '1' ? 'checked' : '' }}>
+                                <label class="form-check-label" for="lcc_show_analytics">{{ trans('lavero-admin::cookie-consent.show_analytics_category') }}</label>
+                            </div>
+                            <div class="form-check form-switch mb-0">
+                                <input class="form-check-input" type="checkbox" name="analytics_default_enabled" id="lcc_analytics_default_enabled" value="1" {{ ($settings['analytics_default_enabled'] ?? '0') === '1' ? 'checked' : '' }}>
+                                <label class="form-check-label" for="lcc_analytics_default_enabled">{{ trans('lavero-admin::cookie-consent.default_enabled_category') }}</label>
+                                <div class="form-text">{{ trans('lavero-admin::cookie-consent.analytics_default_enabled_help') }}</div>
+                            </div>
                         </div>
 
                         <details class="lcc-details">
@@ -883,9 +897,16 @@
                             </div>
                         </div>
 
-                        <div class="form-check form-switch mb-3">
-                            <input class="form-check-input" type="checkbox" name="show_advertising_category" id="lcc_show_ads" value="1" {{ ($settings['show_advertising_category'] ?? '0') === '1' ? 'checked' : '' }}>
-                            <label class="form-check-label" for="lcc_show_ads">{{ trans('lavero-admin::cookie-consent.show_advertising_category') }}</label>
+                        <div class="d-flex flex-column gap-2 mb-3">
+                            <div class="form-check form-switch mb-0">
+                                <input class="form-check-input" type="checkbox" name="show_advertising_category" id="lcc_show_ads" value="1" {{ ($settings['show_advertising_category'] ?? '0') === '1' ? 'checked' : '' }}>
+                                <label class="form-check-label" for="lcc_show_ads">{{ trans('lavero-admin::cookie-consent.show_advertising_category') }}</label>
+                            </div>
+                            <div class="form-check form-switch mb-0">
+                                <input class="form-check-input" type="checkbox" name="advertising_default_enabled" id="lcc_advertising_default_enabled" value="1" {{ ($settings['advertising_default_enabled'] ?? '0') === '1' ? 'checked' : '' }}>
+                                <label class="form-check-label" for="lcc_advertising_default_enabled">{{ trans('lavero-admin::cookie-consent.default_enabled_category') }}</label>
+                                <div class="form-text">{{ trans('lavero-admin::cookie-consent.advertising_default_enabled_help') }}</div>
+                            </div>
                         </div>
 
                         <details class="lcc-details">
@@ -924,24 +945,28 @@
                                 @endphp
                                 <div class="lcc-custom-row" data-lcc-row>
                                     <div class="row g-2 align-items-end mb-2">
-                                        <div class="col-12 col-sm-3">
+                                        <div class="col-12 col-sm-4 col-md-3">
                                             <label class="form-label small fw-semibold">{{ trans('lavero-admin::cookie-consent.cat_key') }}</label>
                                             <input type="text" class="form-control form-control-sm font-monospace" name="custom_categories[{{ $idx }}][key]" value="{{ $cat['key'] ?? '' }}" placeholder="functional">
                                         </div>
-                                        <div class="col-12 col-sm-5">
+                                        <div class="col-12 col-sm-5 col-md-7">
                                             <label class="form-label small fw-semibold">{{ trans('lavero-admin::cookie-consent.cat_title') }}</label>
                                             <input type="text" class="form-control form-control-sm" name="custom_categories[{{ $idx }}][title]" value="{{ $cat['title'] ?? '' }}">
                                         </div>
-                                        <div class="col-6 col-sm-2">
-                                            <div class="form-check form-switch mb-1">
-                                                <input class="form-check-input" type="checkbox" name="custom_categories[{{ $idx }}][enabled]" value="1" {{ (!isset($cat['enabled']) || !empty($cat['enabled'])) ? 'checked' : '' }}>
-                                                <label class="form-check-label small">{{ trans('lavero-admin::cookie-consent.cat_enabled') }}</label>
-                                            </div>
-                                        </div>
-                                        <div class="col-6 col-sm-2 text-end">
+                                        <div class="col-12 col-sm-3 col-md-2 text-sm-end">
                                             <button type="button" class="btn btn-sm btn-outline-danger" data-lcc-remove-row>
                                                 <i class="icon-trash me-1"></i>{{ trans('lavero-admin::cookie-consent.cat_remove') }}
                                             </button>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-3 mb-2 pt-1">
+                                        <div class="form-check form-switch mb-0">
+                                            <input class="form-check-input" type="checkbox" id="lcc_cat_enabled_{{ $idx }}" name="custom_categories[{{ $idx }}][enabled]" value="1" {{ (!isset($cat['enabled']) || !empty($cat['enabled'])) ? 'checked' : '' }}>
+                                            <label class="form-check-label small" for="lcc_cat_enabled_{{ $idx }}">{{ trans('lavero-admin::cookie-consent.cat_enabled') }}</label>
+                                        </div>
+                                        <div class="form-check form-switch mb-0">
+                                            <input class="form-check-input" type="checkbox" id="lcc_cat_default_{{ $idx }}" name="custom_categories[{{ $idx }}][default_enabled]" value="1" {{ !empty($cat['default_enabled']) ? 'checked' : '' }}>
+                                            <label class="form-check-label small" for="lcc_cat_default_{{ $idx }}">{{ trans('lavero-admin::cookie-consent.cat_default_enabled') }}</label>
                                         </div>
                                     </div>
                                     <div class="row g-2">
@@ -1068,7 +1093,6 @@ window.LaveroCookieConsent.open(true); // Re-open settings panel</pre></div>
                         </div>
                         <div class="lcc-code-block mb-0"><pre id="lcc-snip-enc">protected $except = [
     '{{ $cookieName }}',
-    '{{ config('admin.cookie_consent.legacy_cookie', 'cookie_consent_accepted') }}',
 ];</pre></div>
                     </div>
                 </div>
@@ -1086,24 +1110,28 @@ window.LaveroCookieConsent.open(true); // Re-open settings panel</pre></div>
 <template id="lcc-custom-row-tpl">
     <div class="lcc-custom-row" data-lcc-row>
         <div class="row g-2 align-items-end mb-2">
-            <div class="col-12 col-sm-3">
+            <div class="col-12 col-sm-4 col-md-3">
                 <label class="form-label small fw-semibold">{{ trans('lavero-admin::cookie-consent.cat_key') }}</label>
                 <input type="text" class="form-control form-control-sm font-monospace" name="custom_categories[__IDX__][key]" placeholder="functional">
             </div>
-            <div class="col-12 col-sm-5">
+            <div class="col-12 col-sm-5 col-md-7">
                 <label class="form-label small fw-semibold">{{ trans('lavero-admin::cookie-consent.cat_title') }}</label>
                 <input type="text" class="form-control form-control-sm" name="custom_categories[__IDX__][title]" placeholder="Functional">
             </div>
-            <div class="col-6 col-sm-2">
-                <div class="form-check form-switch mb-1">
-                    <input class="form-check-input" type="checkbox" name="custom_categories[__IDX__][enabled]" value="1" checked>
-                    <label class="form-check-label small">{{ trans('lavero-admin::cookie-consent.cat_enabled') }}</label>
-                </div>
-            </div>
-            <div class="col-6 col-sm-2 text-end">
+            <div class="col-12 col-sm-3 col-md-2 text-sm-end">
                 <button type="button" class="btn btn-sm btn-outline-danger" data-lcc-remove-row>
                     <i class="icon-trash me-1"></i>{{ trans('lavero-admin::cookie-consent.cat_remove') }}
                 </button>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-3 mb-2 pt-1">
+            <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" id="lcc_cat_enabled___IDX__" name="custom_categories[__IDX__][enabled]" value="1" checked>
+                <label class="form-check-label small" for="lcc_cat_enabled___IDX__">{{ trans('lavero-admin::cookie-consent.cat_enabled') }}</label>
+            </div>
+            <div class="form-check form-switch mb-0">
+                <input class="form-check-input" type="checkbox" id="lcc_cat_default___IDX__" name="custom_categories[__IDX__][default_enabled]" value="1">
+                <label class="form-check-label small" for="lcc_cat_default___IDX__">{{ trans('lavero-admin::cookie-consent.cat_default_enabled') }}</label>
             </div>
         </div>
         <div class="row g-2">
@@ -1143,6 +1171,8 @@ window.LaveroCookieConsent.open(true); // Re-open settings panel</pre></div>
         var shadowSelect = document.getElementById('lcc_shadow');
         var backdropCheck = document.getElementById('lcc_backdrop');
         var defaults = @json($defaultTexts);
+        var hasAnalyticsProvider = @json($analyticsActiveCount > 0);
+        var hasAdvertisingProvider = @json($advertisingActiveCount > 0);
         var copiedText = @json(trans('lavero-admin::cookie-consent.copied'));
         var copyText = @json(trans('lavero-admin::cookie-consent.copy'));
 
@@ -1232,6 +1262,40 @@ window.LaveroCookieConsent.open(true); // Re-open settings panel</pre></div>
             if (prevAcc) prevAcc.textContent = (accInput && accInput.value.trim()) ? accInput.value.trim() : defaults.accept_all;
             if (prevRej) prevRej.textContent = (rejInput && rejInput.value.trim()) ? rejInput.value.trim() : defaults.reject_optional;
             if (prevCust) prevCust.textContent = (custInput && custInput.value.trim()) ? custInput.value.trim() : defaults.customize;
+
+            var necTitleInput = document.getElementById('lcc_nec_t');
+            var anlTitleInput = document.getElementById('lcc_anl_t');
+            var adsTitleInput = document.getElementById('lcc_ads_t');
+            var prevNecTitle = document.getElementById('lcc-prev-title-necessary');
+            var prevAnlTitle = document.getElementById('lcc-prev-title-analytics');
+            var prevAdsTitle = document.getElementById('lcc-prev-title-advertising');
+            if (prevNecTitle) prevNecTitle.textContent = (necTitleInput && necTitleInput.value.trim()) ? necTitleInput.value.trim() : defaults.necessary_title;
+            if (prevAnlTitle) prevAnlTitle.textContent = (anlTitleInput && anlTitleInput.value.trim()) ? anlTitleInput.value.trim() : defaults.analytics_title;
+            if (prevAdsTitle) prevAdsTitle.textContent = (adsTitleInput && adsTitleInput.value.trim()) ? adsTitleInput.value.trim() : defaults.advertising_title;
+
+            var showAnlCheck = document.getElementById('lcc_show_analytics');
+            var anlDefaultCheck = document.getElementById('lcc_analytics_default_enabled');
+            var anlHead = document.getElementById('lcc_analytics_head');
+            var anlBody = document.getElementById('lcc_analytics_body');
+            var anlVisible = hasAnalyticsProvider
+                || Boolean(showAnlCheck && showAnlCheck.checked)
+                || Boolean((anlHead && anlHead.value.trim()) || (anlBody && anlBody.value.trim()));
+            var prevAnlRow = document.getElementById('lcc-prev-cat-analytics');
+            var prevAnlSwitch = document.getElementById('lcc-prev-switch-analytics');
+            if (prevAnlRow) prevAnlRow.hidden = !anlVisible;
+            if (prevAnlSwitch) prevAnlSwitch.classList.toggle('on', Boolean(anlDefaultCheck && anlDefaultCheck.checked));
+
+            var showAdsCheck = document.getElementById('lcc_show_ads');
+            var adsDefaultCheck = document.getElementById('lcc_advertising_default_enabled');
+            var adsHead = document.getElementById('lcc_ads_head');
+            var adsBody = document.getElementById('lcc_ads_body');
+            var adsVisible = hasAdvertisingProvider
+                || Boolean(showAdsCheck && showAdsCheck.checked)
+                || Boolean((adsHead && adsHead.value.trim()) || (adsBody && adsBody.value.trim()));
+            var prevAdsRow = document.getElementById('lcc-prev-cat-advertising');
+            var prevAdsSwitch = document.getElementById('lcc-prev-switch-advertising');
+            if (prevAdsRow) prevAdsRow.hidden = !adsVisible;
+            if (prevAdsSwitch) prevAdsSwitch.classList.toggle('on', Boolean(adsDefaultCheck && adsDefaultCheck.checked));
         }
 
         bindRangePair('lcc_max_width_range', 'lcc_max_width', 'lcc_max_width_val');

@@ -737,11 +737,20 @@
         return null;
     }
 
+    function resolveCurrentState(cfg) {
+        var base = Object.assign({ decided: false, necessary: true }, cfg.state || {});
+        var stored = parseStoredState(cfg);
+        if (!stored) {
+            return base;
+        }
+        return Object.assign({}, base, stored, { decided: true, necessary: true });
+    }
+
     function syncCheckboxes(banner, state) {
         var inputs = banner.querySelectorAll('[data-cookie-category]');
         for (var i = 0; i < inputs.length; i++) {
             var key = inputs[i].getAttribute('data-cookie-category');
-            if (key === 'necessary') {
+            if (key === 'necessary' || inputs[i].disabled) {
                 inputs[i].checked = true;
             } else {
                 inputs[i].checked = Boolean(state && state[key]);
@@ -768,7 +777,7 @@
     }
 
     function showBanner(banner, cfg, openSettings) {
-        var current = parseStoredState(cfg) || cfg.state || {};
+        var current = resolveCurrentState(cfg);
         syncCheckboxes(banner, current);
         setSettingsExpanded(banner, Boolean(openSettings));
         var backdrop = document.getElementById('laveroCookieBackdrop');
@@ -825,9 +834,6 @@
 
         var maxAge = Number(cfg.cookieMaxAge) > 0 ? Number(cfg.cookieMaxAge) : 31536000;
         writeCookie(cfg.cookieName || 'cookie_consent', JSON.stringify(payload), maxAge);
-        if (cfg.legacyCookieName) {
-            writeCookie(cfg.legacyCookieName, '1', maxAge);
-        }
 
         var publicState = Object.assign({ decided: true }, payload);
         window.cookieConsent = publicState;
@@ -874,7 +880,7 @@
 
         var cfg = readConfig(banner);
         var stored = parseStoredState(cfg);
-        var initial = stored ? Object.assign({ decided: true }, stored) : (cfg.state || { decided: false, necessary: true });
+        var initial = resolveCurrentState(cfg);
         window.cookieConsent = initial;
 
         window.LaveroCookieConsent = {

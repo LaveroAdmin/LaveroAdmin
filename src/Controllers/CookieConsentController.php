@@ -96,7 +96,9 @@ class CookieConsentController extends Controller
             'reload_on_change',
             'show_detected_services',
             'show_analytics_category',
+            'analytics_default_enabled',
             'show_advertising_category',
+            'advertising_default_enabled',
             'style_enabled',
             'style_backdrop',
         ];
@@ -237,6 +239,7 @@ class CookieConsentController extends Controller
                 'title'           => $title,
                 'description'     => trim((string) ($row['description'] ?? '')),
                 'enabled'         => isset($row['enabled']) && in_array(strtolower((string) $row['enabled']), ['1', 'true', 'on', 'yes'], true),
+                'default_enabled' => isset($row['default_enabled']) && in_array(strtolower((string) $row['default_enabled']), ['1', 'true', 'on', 'yes'], true),
                 'cookie_patterns' => $patterns,
                 'head_code'       => trim((string) ($row['head_code'] ?? '')),
                 'body_code'       => trim((string) ($row['body_code'] ?? '')),
