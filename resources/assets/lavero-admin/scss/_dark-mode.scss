@@ -3,39 +3,14 @@
 /*-------------------------------------------------------*/
 
 [data-bs-theme="dark"] {
-    --main-bg: #090d14;
-    --card-bg: #111724;
-    --card-border: #1e293b;
-    --text-color: #f1f5f9;
-    --text-muted: #94a3b8;
-    --navbar-bg: #111724;
-    --navbar-border: #1e293b;
-    --border-color: #1e293b;
-    --table-color: #e2e8f0;
-    --table-border-color: #1e293b;
-    --input-bg: #0b0f17;
-    --input-border: #263248;
-    --input-color: #f8fafc;
-    --dropdown-bg: #111724;
-    --dropdown-border: #1e293b;
-    --dropdown-text: #f1f5f9;
-    --modal-bg: #111724;
-    --modal-border: #1e293b;
-    --code-bg: #1a2234;
-    --bs-body-color: var(--la-text);
-    --bs-body-color-rgb: 226, 232, 240;
-    --bs-body-bg: var(--la-bg);
-    --bs-body-bg-rgb: 9, 13, 20;
-    --bs-border-color: var(--la-border);
-
-    /* Base elements */
+    /* Base elements (canvas uses --la-bg; Bootstrap --bs-body-bg stays surface #111724) */
     color-scheme: dark;
-    color: var(--text-color);
-    background-color: var(--main-bg);
+    color: var(--la-text);
+    background-color: var(--la-bg);
 
     body {
-        color: var(--text-color);
-        background-color: var(--main-bg);
+        color: var(--la-text);
+        background-color: var(--la-bg);
     }
 
     /* Navbar Header */
@@ -184,22 +159,61 @@
     }
 
     .list-group-item {
-        background-color: var(--la-surface);
-        border-color: var(--la-border);
-        color: var(--la-text);
+        --bs-list-group-bg: var(--la-surface);
+        --bs-list-group-border-color: var(--la-border);
+        --bs-list-group-color: var(--la-text);
+        background-color: var(--bs-list-group-bg);
+        border-color: var(--bs-list-group-border-color);
+        color: var(--bs-list-group-color);
     }
 
     .list-group-item-action {
-        color: var(--la-text);
+        --bs-list-group-action-color: var(--la-text);
+        --bs-list-group-action-hover-bg: var(--la-surface-hover);
+        --bs-list-group-action-hover-color: var(--la-text-strong);
+        color: var(--bs-list-group-action-color);
 
         &:hover,
         &:focus {
-            background-color: var(--la-surface-hover);
-            color: var(--la-text-strong);
+            background-color: var(--bs-list-group-action-hover-bg);
+            color: var(--bs-list-group-action-hover-color);
         }
     }
 
+    /* Accordions, Offcanvas & Toasts (Bootstrap 5.3 CSS variables) */
+    .accordion {
+        --bs-accordion-bg: var(--la-surface);
+        --bs-accordion-color: var(--la-text);
+        --bs-accordion-border-color: var(--la-border);
+        --bs-accordion-btn-bg: var(--la-surface);
+        --bs-accordion-btn-color: var(--la-text-strong);
+        --bs-accordion-active-bg: var(--la-surface-subtle);
+        --bs-accordion-active-color: var(--la-primary);
+        --bs-accordion-btn-focus-box-shadow: 0 0 0 0.2rem var(--la-focus-ring);
+    }
+
+    .offcanvas {
+        --bs-offcanvas-bg: var(--la-surface);
+        --bs-offcanvas-color: var(--la-text);
+        --bs-offcanvas-border-color: var(--la-border);
+    }
+
+    .toast {
+        --bs-toast-bg: var(--la-surface-elevated);
+        --bs-toast-color: var(--la-text);
+        --bs-toast-border-color: var(--la-border-strong);
+        --bs-toast-header-bg: var(--la-surface-subtle);
+        --bs-toast-header-color: var(--la-text-strong);
+        --bs-toast-header-border-color: var(--la-border);
+    }
+
     /* Tables */
+    .table-light,
+    .table-secondary {
+        --bs-table-bg: var(--la-surface-subtle);
+        --bs-table-color: var(--la-text);
+        --bs-table-border-color: var(--la-border);
+    }
     .table {
         color: var(--table-color);
         border-color: var(--table-border-color);
@@ -378,37 +392,35 @@
         border-top-color: var(--la-border) !important;
     }
 
+    .form-floating > .form-control:focus ~ label::after,
+    .form-floating > .form-control:not(:placeholder-shown) ~ label::after,
+    .form-floating > .form-select ~ label::after {
+        background-color: var(--la-input-bg);
+    }
+
     .progress {
-        background-color: var(--la-surface-subtle);
+        --bs-progress-bg: var(--la-surface-subtle);
+        background-color: var(--bs-progress-bg);
     }
 
     /* Dropdowns */
     .dropdown-menu {
-        background-color: var(--dropdown-bg);
-        border-color: var(--dropdown-border);
+        --bs-dropdown-bg: var(--dropdown-bg);
+        --bs-dropdown-border-color: var(--dropdown-border);
+        --bs-dropdown-color: var(--dropdown-text);
+        --bs-dropdown-link-color: var(--dropdown-text);
+        --bs-dropdown-link-hover-bg: rgba(255, 255, 255, 0.08);
+        --bs-dropdown-link-hover-color: #ffffff;
+        --bs-dropdown-link-active-bg: var(--primary-color);
+        --bs-dropdown-link-active-color: #12161f;
+        --bs-dropdown-divider-bg: var(--border-color);
+        --bs-dropdown-header-color: var(--text-muted);
         box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
 
         .dropdown-item {
-            color: var(--dropdown-text);
-
-            &:hover, &:focus {
-                background-color: rgba(255, 255, 255, 0.08);
-                color: #ffffff;
-            }
-
             &.active, &:active {
-                background-color: var(--primary-color);
-                color: #12161f;
                 font-weight: 600;
             }
-        }
-
-        .dropdown-divider {
-            border-color: var(--border-color);
-        }
-
-        .dropdown-header {
-            color: var(--text-muted);
         }
     }
 
@@ -422,76 +434,23 @@
 
     /* Modals */
     .modal-content {
-        background-color: var(--modal-bg);
-        border-color: var(--modal-border);
-        color: var(--text-color);
+        --bs-modal-bg: var(--modal-bg);
+        --bs-modal-border-color: var(--modal-border);
+        --bs-modal-color: var(--text-color);
+        --bs-modal-header-border-color: var(--modal-border);
+        --bs-modal-footer-border-color: var(--modal-border);
         box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
-
-        .modal-header {
-            border-bottom-color: var(--modal-border);
-        }
-
-        .modal-footer {
-            border-top-color: var(--modal-border);
-        }
-
-        .btn-close {
-            filter: invert(1) grayscale(100%) brightness(200%);
-        }
     }
 
     /* Popovers (including Grid inline edit) */
     .popover {
-        background-color: var(--la-surface-elevated);
-        border-color: var(--la-border-strong);
-        color: var(--la-text);
+        --bs-popover-bg: var(--la-surface-elevated);
+        --bs-popover-border-color: var(--la-border-strong);
+        --bs-popover-arrow-border: var(--la-border-strong);
+        --bs-popover-header-bg: var(--la-surface-subtle);
+        --bs-popover-header-color: var(--la-text-strong);
+        --bs-popover-body-color: var(--la-text);
         box-shadow: var(--la-shadow-lg);
-
-        .popover-header {
-            background-color: var(--la-surface-subtle);
-            border-bottom-color: var(--la-border);
-            color: var(--la-text-strong);
-        }
-
-        .popover-body {
-            color: var(--la-text);
-        }
-    }
-
-    .bs-popover-top > .popover-arrow::before,
-    .bs-popover-auto[data-popper-placement^="top"] > .popover-arrow::before {
-        border-top-color: var(--la-border-strong);
-    }
-    .bs-popover-top > .popover-arrow::after,
-    .bs-popover-auto[data-popper-placement^="top"] > .popover-arrow::after {
-        border-top-color: var(--la-surface-elevated);
-    }
-
-    .bs-popover-bottom > .popover-arrow::before,
-    .bs-popover-auto[data-popper-placement^="bottom"] > .popover-arrow::before {
-        border-bottom-color: var(--la-border-strong);
-    }
-    .bs-popover-bottom > .popover-arrow::after,
-    .bs-popover-auto[data-popper-placement^="bottom"] > .popover-arrow::after {
-        border-bottom-color: var(--la-surface-elevated);
-    }
-
-    .bs-popover-start > .popover-arrow::before,
-    .bs-popover-auto[data-popper-placement^="left"] > .popover-arrow::before {
-        border-left-color: var(--la-border-strong);
-    }
-    .bs-popover-start > .popover-arrow::after,
-    .bs-popover-auto[data-popper-placement^="left"] > .popover-arrow::after {
-        border-left-color: var(--la-surface-elevated);
-    }
-
-    .bs-popover-end > .popover-arrow::before,
-    .bs-popover-auto[data-popper-placement^="right"] > .popover-arrow::before {
-        border-right-color: var(--la-border-strong);
-    }
-    .bs-popover-end > .popover-arrow::after,
-    .bs-popover-auto[data-popper-placement^="right"] > .popover-arrow::after {
-        border-right-color: var(--la-surface-elevated);
     }
 
     /* Tabs & Navs (styled via --la-* tokens in _ui-kit.scss) */
@@ -581,23 +540,15 @@
 
     /* Pagination */
     .pagination {
-        .page-link {
-            background-color: var(--card-bg);
-            border-color: var(--border-color);
-            color: var(--text-color);
-
-            &:hover {
-                background-color: rgba(255, 255, 255, 0.08);
-                border-color: var(--border-color);
-                color: #ffffff;
-            }
-        }
-
-        .page-item.disabled .page-link {
-            background-color: rgba(255, 255, 255, 0.02);
-            border-color: var(--border-color);
-            color: #475569;
-        }
+        --bs-pagination-bg: var(--card-bg);
+        --bs-pagination-border-color: var(--border-color);
+        --bs-pagination-color: var(--text-color);
+        --bs-pagination-hover-bg: rgba(255, 255, 255, 0.08);
+        --bs-pagination-hover-border-color: var(--border-color);
+        --bs-pagination-hover-color: #ffffff;
+        --bs-pagination-disabled-bg: rgba(255, 255, 255, 0.02);
+        --bs-pagination-disabled-border-color: var(--border-color);
+        --bs-pagination-disabled-color: #475569;
 
         .page-item.active .page-link {
             background-color: var(--primary-color) !important;
@@ -630,49 +581,7 @@
         }
     }
 
-    /* Alerts */
-    .alert-light {
-        background-color: var(--la-surface-subtle);
-        border-color: var(--la-border-strong);
-        color: var(--la-text-secondary);
-    }
-
-    .alert-secondary {
-        background-color: var(--la-surface-subtle);
-        border-color: var(--la-border-strong);
-        color: var(--la-text-secondary);
-    }
-
-    .alert-primary {
-        background-color: var(--la-primary-soft-bg);
-        border-color: var(--la-primary-soft-border);
-        color: var(--la-primary-soft-text);
-    }
-
-    .alert-info {
-        background-color: var(--la-info-soft-bg);
-        border-color: var(--la-info-soft-border);
-        color: var(--la-info-soft-text);
-    }
-
-    .alert-success {
-        background-color: var(--la-success-soft-bg);
-        border-color: var(--la-success-soft-border);
-        color: var(--la-success-soft-text);
-    }
-
-    .alert-warning {
-        background-color: var(--la-warning-soft-bg);
-        border-color: var(--la-warning-soft-border);
-        color: var(--la-warning-soft-text);
-    }
-
-    .alert-danger {
-        background-color: var(--la-danger-soft-bg);
-        border-color: var(--la-danger-soft-border);
-        color: var(--la-danger-soft-text);
-    }
-
+    /* Alerts (colors driven natively by Bootstrap 5.3 --bs-*-text-emphasis/bg-subtle/border-subtle) */
     .alert .alert-link {
         color: inherit;
         text-decoration: underline;

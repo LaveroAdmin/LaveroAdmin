@@ -5,8 +5,8 @@
     padding: 14px;
     margin-bottom: 12px;
     width: 100%;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background: var(--la-surface-subtle, #f8fafc);
+    border: 1px solid var(--la-border, #e2e8f0);
     border-radius: 12px;
 }
 
@@ -19,23 +19,23 @@ body .file-upload-preview-div .card {
     flex-direction: column;
     width: 176px;
     margin: 0;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
+    background: var(--la-surface, #ffffff);
+    border: 1px solid var(--la-border, #e2e8f0);
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    box-shadow: var(--la-shadow-sm, 0 2px 6px rgba(15, 23, 42, 0.04));
     transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
 body .file-upload-preview-div .card:hover {
     transform: translateY(-2px);
-    border-color: #cbd5e1;
-    box-shadow: 0 10px 22px -8px rgba(15, 23, 42, 0.14);
+    border-color: var(--la-border-strong, #cbd5e1);
+    box-shadow: var(--la-shadow-md, 0 10px 22px -8px rgba(15, 23, 42, 0.14));
 }
 
-.file-upload-preview-div .files.new .card {
-    background: #f7fee7;
-    border-color: #a3e635;
+body .file-upload-preview-div .files.new .card {
+    background: var(--la-primary-soft-bg, #f7fee7);
+    border-color: var(--la-primary-border, #a3e635);
 }
 
 .file-upload-preview-div .card-image {
@@ -47,8 +47,8 @@ body .file-upload-preview-div .card:hover {
     justify-content: center;
     margin: 0;
     padding: 10px 10px 6px;
-    background: #f8fafc;
-    border-bottom: 1px solid #f1f5f9;
+    background: var(--la-surface-subtle, #f8fafc);
+    border-bottom: 1px solid var(--la-border, #f1f5f9);
 }
 
 .file-upload-preview-div .card-image img {
@@ -58,7 +58,7 @@ body .file-upload-preview-div .card:hover {
     max-height: 112px;
     object-fit: cover;
     border-radius: 8px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--la-border, #e2e8f0);
     cursor: zoom-in;
     background-position: 0px 0px, 10px 10px;
     background-size: 16px 16px;
@@ -71,15 +71,15 @@ body .file-upload-preview-div .card:hover {
     width: 68px;
     height: 68px;
     margin: 22px 0;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--la-border, #e2e8f0);
     border-radius: 12px;
     font-size: 2.1rem;
-    color: #475569;
+    color: var(--la-text-secondary, #475569);
     display: flex;
     justify-content: center;
     align-items: center;
-    background: #ffffff;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    background: var(--la-surface-elevated, #ffffff);
+    box-shadow: var(--la-shadow-xs, 0 2px 6px rgba(15, 23, 42, 0.05));
 }
 
 .file-upload-preview-div .card-image span.label {
@@ -88,7 +88,7 @@ body .file-upload-preview-div .card:hover {
     padding: 8px 4px 2px;
     font-size: 0.78rem;
     font-weight: 500;
-    color: #334155;
+    color: var(--la-text, #334155);
     width: 100%;
     height: auto;
     line-height: 1.25;
@@ -104,7 +104,7 @@ body .file-upload-preview-div .card:hover {
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    background: #ffffff;
+    background: var(--la-surface, #ffffff);
 }
 
 .file-upload-preview-div .card-body .btn {
@@ -115,29 +115,29 @@ body .file-upload-preview-div .card:hover {
     align-items: center;
     justify-content: center;
     border-radius: 6px;
-    border: 1px solid #e2e8f0;
-    background: #f8fafc;
-    color: #475569;
+    border: 1px solid var(--la-border, #e2e8f0);
+    background: var(--la-surface-subtle, #f8fafc);
+    color: var(--la-text-secondary, #475569);
     font-size: 0.85rem;
     transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
 }
 
 .file-upload-preview-div .card-body .btn.icon-trash:hover {
-    background: #fee2e2;
-    border-color: #fca5a5;
-    color: #dc2626;
+    background: var(--la-danger-soft-bg, #fee2e2);
+    border-color: var(--la-danger-soft-border, #fca5a5);
+    color: var(--la-danger-soft-text, #dc2626);
 }
 
 .file-upload-preview-div .card-body .btn.icon-download:hover {
-    background: #bef264;
-    border-color: #a3e635;
-    color: #0f172a;
+    background: var(--la-primary, #bef264);
+    border-color: var(--la-primary-border, #a3e635);
+    color: var(--la-primary-ink, #0f172a);
 }
 
 .file-upload-preview-div .card-body .btn.handle:hover {
-    background: #e2e8f0;
-    border-color: #cbd5e1;
-    color: #0f172a;
+    background: var(--la-surface-hover, #e2e8f0);
+    border-color: var(--la-border-strong, #cbd5e1);
+    color: var(--la-text-strong, #0f172a);
 }
 
 body .file-upload-preview-div .in-active {
@@ -171,6 +171,21 @@ body .file-upload-preview-div .handle:active {
 
 .lavero-image-preview-modal {
     z-index: 2065 !important;
+}
+
+[data-bs-theme="dark"] .file-upload-preview-div {
+    background: var(--la-input-bg, #0b0f17);
+    border-color: var(--la-input-border, #2a364d);
+}
+
+[data-bs-theme="dark"] .file-upload-preview-div .card-image img {
+    background-image:
+        linear-gradient(45deg, #172033 25%, transparent 25%, transparent 75%, #172033 75%, #172033 100%),
+        linear-gradient(45deg, #172033 25%, #0f172a 25%, #0f172a 75%, #172033 75%, #172033 100%);
+}
+
+[data-bs-theme="dark"] .file-upload-preview-div .card-body .btn {
+    border-color: var(--la-border-strong, #334155);
 }
 
 @media (max-width: 575.98px) {

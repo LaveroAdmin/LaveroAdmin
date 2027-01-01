@@ -26,7 +26,7 @@
         -webkit-box-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
         box-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
         padding: 10px 0;
-        background: #fff;
+        background: var(--la-surface);
     }
 
     > .item:before,
@@ -57,15 +57,7 @@
 
     .product-description {
         display: block;
-        color: #999;
-        overflow: hidden;
-        white-space: nowrap;
-        text-overflow: ellipsis;
-    }
-
-    .product-description {
-        display: block;
-        color: #999;
+        color: var(--la-text-muted);
         overflow: hidden;
         white-space: nowrap;
         text-overflow: ellipsis;
@@ -77,7 +69,7 @@
         -webkit-box-shadow: none;
         box-shadow: none;
         border-radius: 0;
-        border-bottom: 1px solid #f4f4f4;
+        border-bottom: 1px solid var(--la-border);
     }
     > .item:last-of-type {
         border-bottom-width: 0;

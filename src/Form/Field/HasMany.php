@@ -511,42 +511,50 @@ class HasMany extends Field
          * {count} is increment number of current sub form count.
          */
         $script = <<<JS
-var index = 0;
-document.querySelector('#has-many-{$this->column} .add').addEventListener("click", function () {
-    index++;
+(function () {
+    var index = 0;
+    var addBtn = document.querySelector('#has-many-{$this->column} .add');
+    if (addBtn) {
+        addBtn.addEventListener("click", function () {
+            index++;
 
-    var tpl = document.querySelector('template.{$this->column}-tpl').innerHTML;
-    tpl = tpl.replace(/{$defaultKey}/g, index);
-    var clone = htmlToElement(tpl);
-    addRemoveHasManyListener{$this->column}(clone.querySelector('.remove'));
-    document.querySelector('.has-many-{$this->column}-forms').appendChild(clone);
+            var tpl = document.querySelector('template.{$this->column}-tpl').innerHTML;
+            tpl = tpl.replace(/{$defaultKey}/g, index);
+            var clone = htmlToElement(tpl);
+            addRemoveHasManyListener{$this->column}(clone.querySelector('.remove'));
+            document.querySelector('.has-many-{$this->column}-forms').appendChild(clone);
 
-    if (typeof(addHasManyTab{$this->column}) == 'function'){
-        addHasManyTab{$this->column}(index);
+            if (typeof(addHasManyTab{$this->column}) == 'function'){
+                addHasManyTab{$this->column}(index);
+            }
+
+            {$templateScript}
+            return false;
+
+        });
     }
 
-    {$templateScript}
-    return false;
-
-});
-
-document.querySelectorAll('#has-many-{$this->column} .remove').forEach(remove => {
-    addRemoveHasManyListener{$this->column}(remove);
-});
-
-function addRemoveHasManyListener{$this->column}(remove){
-    remove.addEventListener("click", function () {
-        let form = this.closest('.has-many-{$this->column}-form');
-        if (typeof(removeHasManyTab{$this->column}) == 'function'){
-            removeHasManyTab{$this->column}();
-        }
-        form.querySelectorAll('input').forEach(input => input.removeAttribute('required'));
-        hide(this.closest('.has-many-{$this->column}-form'));
-        this.closest('.has-many-{$this->column}-form').querySelector('.$removeClass').value = 1;
-
-        return false;
+    document.querySelectorAll('#has-many-{$this->column} .remove').forEach(remove => {
+        addRemoveHasManyListener{$this->column}(remove);
     });
-}
+
+    function addRemoveHasManyListener{$this->column}(remove){
+        if (!remove) {
+            return;
+        }
+        remove.addEventListener("click", function () {
+            let form = this.closest('.has-many-{$this->column}-form');
+            if (typeof(removeHasManyTab{$this->column}) == 'function'){
+                removeHasManyTab{$this->column}();
+            }
+            form.querySelectorAll('input').forEach(input => input.removeAttribute('required'));
+            hide(this.closest('.has-many-{$this->column}-form'));
+            this.closest('.has-many-{$this->column}-form').querySelector('.$removeClass').value = 1;
+
+            return false;
+        });
+    }
+})();
 
 JS;
 

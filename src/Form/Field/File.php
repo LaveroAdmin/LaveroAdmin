@@ -6,6 +6,7 @@ use Illuminate\Support\Arr;
 use LaveroAdmin\Admin\Form\Field;
 use LaveroAdmin\Admin\Form\Field\Traits\HasMediaPicker;
 use LaveroAdmin\Admin\Form\Field\Traits\UploadField;
+use LaveroAdmin\Admin\Form\NestedForm;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class File extends Field
@@ -225,8 +226,33 @@ class File extends Field
         $this->attribute('id', $id);
         $this->options['storageUrl'] = $this->storageUrl();
         $json_options                = json_encode($this->options);
-        $this->script                = <<<JS
-        var FileUpload_{$id} = new FileUpload(document.querySelector('#{$id}'),{$json_options});
+        $jsonId                      = json_encode($id);
+
+        if (str_contains($id, NestedForm::DEFAULT_KEY_NAME)) {
+            $defaultKey   = NestedForm::DEFAULT_KEY_NAME;
+            $this->script = <<<JS
+            (function () {
+                var fieldId = {$jsonId}.replace(/{$defaultKey}/g, index);
+                var fieldEl = document.getElementById(fieldId);
+                if (fieldEl) {
+                    window['FileUpload_' + fieldId] = new FileUpload(fieldEl, {$json_options});
+                }
+            })();
+            JS;
+
+            return;
+        }
+
+        $varName      = preg_replace('/[^a-zA-Z0-9_]/', '_', $id);
+        $this->script = <<<JS
+        var FileUpload_{$varName} = null;
+        (function () {
+            var fieldEl = document.getElementById({$jsonId});
+            if (fieldEl) {
+                FileUpload_{$varName} = new FileUpload(fieldEl, {$json_options});
+                window['FileUpload_' + {$jsonId}] = FileUpload_{$varName};
+            }
+        })();
         JS;
     }
 

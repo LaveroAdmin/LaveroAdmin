@@ -1,7 +1,13 @@
 $min-contrast-ratio: 4.5 !default;
 $body-color: #1e293b;
+$body-secondary-color: #64748b;
+$body-secondary-bg: #f1f5f9;
+$body-tertiary-color: #94a3b8;
+$body-tertiary-bg: #f8fafc;
+$body-emphasis-color: #0f172a;
 $light-elements: #cbd5e1;
-$border-color: rgba(0, 0, 0, 0.07);
+$border-color: #e2e8f0;
+$border-color-translucent: rgba(15, 23, 42, 0.1);
 
 $yellow-neon: #bef264;
 $blue: #3a96ff;
@@ -25,21 +31,23 @@ $form-check-input-checked-bg-color: $primary;
 $form-check-input-checked-border-color: #a3e635;
 $form-switch-checked-color: #0f172a;
 
+$input-focus-border-color: #a3e635;
+$input-focus-box-shadow: 0 0 0 0.2rem rgba(190, 242, 100, 0.35);
+$focus-ring-color: rgba(190, 242, 100, 0.42);
+
 $light: #f1f5f9;
 $extra-light: #f8fafc;
 $font-size-root: 0.875rem; /* = 14px also nice for making inputs a little smaller */
 $popover-max-width: 360px;
-$dropdown-link-color: $body-color;
 
-$pagination-border-color: $border-color;
 $pagination-active-bg: $primary;
 $pagination-active-color: #0f172a;
 $pagination-active-border-color: #a3e635;
 
-$card-border-color: $border-color;
+$card-border-color: var(--bs-border-color);
+$card-cap-bg: transparent;
 $card-border-radius: 10px;
 $card-inner-border-radius: 9px;
-$accordion-border-color: $border-color;
 
 $btn-border-radius: 6px;
 $btn-border-radius-sm: 6px;
@@ -47,3 +55,60 @@ $btn-border-radius-lg: 8px;
 $input-border-radius: 6px;
 $input-border-radius-sm: 6px;
 $input-border-radius-lg: 8px;
+
+/*-------------------------------------------------------*/
+/* Bootstrap 5.3 Native Dark Mode Variables              */
+/*-------------------------------------------------------*/
+
+$body-color-dark: #e2e8f0;
+$body-bg-dark: #111724;
+$body-secondary-color-dark: #94a3b8;
+$body-secondary-bg-dark: #172033;
+$body-tertiary-color-dark: #64748b;
+$body-tertiary-bg-dark: #1e293b;
+$body-emphasis-color-dark: #f8fafc;
+$border-color-dark: #1e293b;
+$border-color-translucent-dark: rgba(148, 163, 184, 0.18);
+$headings-color-dark: #f8fafc;
+$link-color-dark: #7dd3fc;
+$link-hover-color-dark: #bae6fd;
+$code-color-dark: #f472b6;
+$mark-color-dark: #f8fafc;
+$mark-bg-dark: rgba(245, 158, 11, 0.28);
+
+$primary-text-emphasis-dark: #bef264;
+$secondary-text-emphasis-dark: #cbd5e1;
+$success-text-emphasis-dark: #6ee7b7;
+$info-text-emphasis-dark: #7dd3fc;
+$warning-text-emphasis-dark: #fcd34d;
+$danger-text-emphasis-dark: #fca5a5;
+$light-text-emphasis-dark: #f8fafc;
+$dark-text-emphasis-dark: #cbd5e1;
+
+$primary-bg-subtle-dark: rgba(190, 242, 100, 0.14);
+$secondary-bg-subtle-dark: #172033;
+$success-bg-subtle-dark: rgba(16, 185, 129, 0.14);
+$info-bg-subtle-dark: rgba(14, 165, 233, 0.14);
+$warning-bg-subtle-dark: rgba(245, 158, 11, 0.14);
+$danger-bg-subtle-dark: rgba(239, 68, 68, 0.14);
+$light-bg-subtle-dark: #172033;
+$dark-bg-subtle-dark: #0b0f17;
+
+$primary-border-subtle-dark: rgba(190, 242, 100, 0.30);
+$secondary-border-subtle-dark: #334155;
+$success-border-subtle-dark: rgba(16, 185, 129, 0.30);
+$info-border-subtle-dark: rgba(14, 165, 233, 0.30);
+$warning-border-subtle-dark: rgba(245, 158, 11, 0.30);
+$danger-border-subtle-dark: rgba(239, 68, 68, 0.30);
+$light-border-subtle-dark: #334155;
+$dark-border-subtle-dark: #1e293b;
+
+$form-select-indicator-color-dark: #94a3b8;
+$form-switch-color-dark: #94a3b8;
+$form-valid-color-dark: #6ee7b7;
+$form-valid-border-color-dark: #10b981;
+$form-invalid-color-dark: #fca5a5;
+$form-invalid-border-color-dark: #ef4444;
+
+$accordion-icon-color-dark: #94a3b8;
+$accordion-icon-active-color-dark: #bef264;

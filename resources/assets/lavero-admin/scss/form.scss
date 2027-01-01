@@ -8,7 +8,14 @@
     min-width: 2.5rem;
     padding-left: 0rem;
     padding-right: 0rem;
-    background-color: #f7f7f7;
+    background-color: var(--la-surface-subtle);
+}
+
+hr.form-border {
+    background: none;
+    border: 0;
+    border-top: 1px solid var(--la-border);
+    opacity: 1;
 }
 
 /*-------------------------------------------------------*/
@@ -94,8 +101,9 @@
 
 .form-control,
 .form-select {
-    border-color: #cbd5e1;
-    color: #1e293b;
+    border-color: var(--la-input-border);
+    color: var(--la-text);
+    background-color: var(--la-input-bg);
     border-radius: 6px;
     transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
 
@@ -107,9 +115,9 @@
 }
 
 .input-group-text {
-    border-color: #cbd5e1;
-    background-color: #f8fafc;
-    color: #64748b;
+    border-color: var(--la-input-border);
+    background-color: var(--la-surface-subtle);
+    color: var(--la-text-muted);
     border-radius: 6px;
 }
 
@@ -245,7 +253,7 @@ body .choices {
 
     .help-block {
         font-size: 0.9rem;
-        color: #72777b;
+        color: var(--la-text-muted);
     }
 
     input[type="number"] {
@@ -286,22 +294,23 @@ body .choices {
     }
 
     .form-control::placeholder { /* Chrome, Firefox, Opera, Safari 10.1+ */
-        color: #b5b5b5;
+        color: var(--la-text-subtle);
         opacity: 1; /* Firefox */
     }
 
     .form-control:-ms-input-placeholder { /* Internet Explorer 10-11 */
-        color: #b5b5b5;
+        color: var(--la-text-subtle);
     }
 
     .form-control::-ms-input-placeholder { /* Microsoft Edge */
-        color: #b5b5b5;
+        color: var(--la-text-subtle);
     }
 
     hr,
     .form-border{
-        background:none;
-        border-bottom: 1px solid $card-border-color;
+        background: none;
+        border: 0;
+        border-top: 1px solid var(--la-border);
         opacity: 1;
     }
     .form-range{
@@ -312,9 +321,9 @@ body .choices {
         margin-left:1px;
 
         .btn {
-            color: #4d4d4d;
-            background-color:  #FFF;
-            border-color:  $input-border-color;
+            color: var(--la-text-secondary);
+            background-color: var(--la-surface);
+            border-color: var(--la-input-border);
         }
 
         .btn-check:checked + .btn-outline-primary{
@@ -326,7 +335,7 @@ body .choices {
 
     .fieldset{
         height: 20px;
-        border-bottom: 1px solid #eee;
+        border-bottom: 1px solid var(--la-border);
         text-align: left;
         margin-top: 5px;
         margin-bottom: 20px;
@@ -335,7 +344,7 @@ body .choices {
 
 
     .fieldset-link{
-        background-color: #ffffff;
+        background-color: var(--la-surface);
         font-size: 16px;
         padding: 0 10px;
         &.collapsed .icon-angle-up:before{
@@ -483,7 +492,7 @@ body .choices {
             li,li.active{
                 border-left:0;
                 border-right:0;
-                border-bottom:1px solid #ececec !important;
+                border-bottom:1px solid var(--la-border) !important;
                 cursor: pointer;
             }
             .list-group-item + .list-group-item.active{

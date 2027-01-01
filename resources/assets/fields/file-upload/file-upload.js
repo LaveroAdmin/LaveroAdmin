@@ -45,6 +45,15 @@ window.FileUpload = class FileUpload {
 
         this.input = element;
 
+        if (!this.input) {
+            return this;
+        }
+
+        if (this.input.dataset.fileUploadInitialized === '1') {
+            return this;
+        }
+        this.input.dataset.fileUploadInitialized = '1';
+
         if (this.input && this.input.id) {
             let label = document.querySelector('label[for="' + this.input.id + '"]');
             if (label) {
@@ -54,7 +63,7 @@ window.FileUpload = class FileUpload {
                 });
             }
         }
-        this.fieldName = this.input.getAttribute("name").replace("[]","");
+        this.fieldName = (this.input.getAttribute("name") || this.input.id || "").replace("[]", "");
         this.multiple = element.multiple;
         this.hasCard = false;
         this.index = 0;
@@ -222,7 +231,8 @@ window.FileUpload = class FileUpload {
             str = '';
         }
 
-        let id = this.fieldName+'-'+this.index;
+        let safeIdPrefix = String(this.fieldName || 'file').replace(/[^a-zA-Z0-9_-]/g, '_');
+        let id = safeIdPrefix + '-' + this.index;
         let safeTitle = String(fileInfo.name || str || 'Preview').replace(/[&<>"']/g, function (m) {
             return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
         });
@@ -250,7 +260,7 @@ window.FileUpload = class FileUpload {
                             <div class="modal-body p-3 text-center" style="background: #020617;">
                                 <img id="model-img-`+id+`" src="`+safeUrl+`" alt="`+safeTitle+`" style="max-width: 100%; max-height: 75vh; width: auto; height: auto; object-fit: contain; border-radius: 8px;">
                             </div>
-                            <div class="modal-footer py-2 px-3 bg-white border-top justify-content-between">
+                            <div class="modal-footer py-2 px-3 border-top justify-content-between">
                                 <a href="`+safeUrl+`" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">
                                     <i class="icon-external-link-alt me-1"></i> Open
                                 </a>
