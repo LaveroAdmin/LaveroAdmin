@@ -445,6 +445,13 @@
     color: var(--la-danger-soft-text);
 }
 
+.la-kpi-icon--neutral,
+.la-kpi-icon--secondary {
+    background: var(--la-surface-subtle);
+    border-color: var(--la-border-strong);
+    color: var(--la-text-secondary);
+}
+
 /* Metric Delta Chip (.la-delta) */
 .la-delta {
     display: inline-flex;
@@ -620,7 +627,7 @@
     }
 }
 
-[data-bs-theme="dark"] .la-row-btn:hover {
+[data-bs-theme="dark"] .la-row-btn:not(.la-row-btn--edit):not(.la-row-btn--delete):hover {
     background: #1e293b;
     border-color: #475569;
     color: #ffffff;

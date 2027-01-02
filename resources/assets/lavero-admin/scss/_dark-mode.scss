@@ -143,6 +143,14 @@
         color: #f1f5f9 !important;
     }
 
+    .text-black {
+        color: var(--la-text-strong) !important;
+    }
+
+    .text-black-50 {
+        color: var(--la-text-muted) !important;
+    }
+
     .text-primary {
         color: var(--la-primary) !important;
     }
@@ -157,9 +165,9 @@
         }
     }
 
-    main a:not([class]):not([data-bs-toggle="popover"]),
-    main .table td a:not(.btn):not(.badge):not(.la-row-btn):not(.dropdown-item):not(.text-muted):not(.text-danger):not(.text-success):not(.text-warning):not(.text-info):not([data-bs-toggle="popover"]),
-    .modal a:not([class]),
+    main a:where(:not([class]):not([data-bs-toggle="popover"])),
+    main .table td:not(.column-__actions__) a:where(:not(.btn):not(.badge):not(.la-row-btn):not(.dropdown-item):not(.text-muted):not(.text-danger):not(.text-success):not(.text-warning):not(.text-info):not([data-bs-toggle="popover"])),
+    .modal a:where(:not([class])),
     .help-block a {
         color: #7dd3fc;
 
@@ -311,6 +319,18 @@
                 background-color: #334155;
                 border-color: #475569;
                 color: #ffffff;
+            }
+
+            &[href*="/edit"]:hover {
+                background-color: var(--la-primary);
+                border-color: var(--la-primary-active);
+                color: var(--la-primary-ink);
+            }
+
+            &.grid-row-delete:hover {
+                background-color: var(--la-danger-soft-bg);
+                border-color: var(--la-danger-soft-border);
+                color: var(--la-danger-soft-text);
             }
         }
     }

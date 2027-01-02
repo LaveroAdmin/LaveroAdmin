@@ -1,6 +1,6 @@
 <style>
     .ext-icon {
-        color: rgba(0,0,0,0.5);
+        color: var(--la-text-muted, rgba(0, 0, 0, 0.5));
         margin-left: 10px;
     }
     .installed {
