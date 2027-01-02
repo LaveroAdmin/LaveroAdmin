@@ -356,9 +356,18 @@ body .table.allow-wrap tr td {
     background-color: #f8fafc !important;
 }
 
+.grid-table tbody tr.selected:hover > td {
+    background-color: rgba(190, 242, 100, 0.28);
+}
+
 .grid-table tbody tr.selected td.column-__actions__,
 .grid-table tbody tr.table-active td.column-__actions__ {
-    background-color: var(--bs-table-selected-bg, #f0fdf4) !important;
+    background-color: #f1fcdd !important;
+}
+
+.grid-table tbody tr.selected:hover td.column-__actions__,
+.grid-table tbody tr.table-active:hover td.column-__actions__ {
+    background-color: #e9f9ce !important;
 }
 
 .grid-table td.column-__actions__ .__actions__div,

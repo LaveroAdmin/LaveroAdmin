@@ -257,6 +257,8 @@
         --bs-table-hover-bg: rgba(190, 242, 100, 0.07);
         --bs-table-active-color: #ffffff;
         --bs-table-active-bg: rgba(190, 242, 100, 0.12);
+        --bs-table-selected-color: #ffffff;
+        --bs-table-selected-bg: rgba(190, 242, 100, 0.14);
 
         tbody, td, tfoot, th, thead, tr {
             border-color: var(--table-border-color);
@@ -310,6 +312,20 @@
             background-color: #161e2e !important;
         }
 
+        tbody tr.selected:hover > td {
+            background-color: rgba(190, 242, 100, 0.18);
+        }
+
+        tbody tr.selected td.column-__actions__,
+        tbody tr.table-active td.column-__actions__ {
+            background-color: #29362d !important;
+        }
+
+        tbody tr.selected:hover td.column-__actions__,
+        tbody tr.table-active:hover td.column-__actions__ {
+            background-color: #304132 !important;
+        }
+
         td.column-__actions__ .__actions__div a {
             background-color: #1e293b;
             border-color: #334155;
@@ -332,6 +348,18 @@
                 border-color: var(--la-danger-soft-border);
                 color: var(--la-danger-soft-text);
             }
+        }
+    }
+
+    .table-responsive .grid-table {
+        tbody tr.selected td.column-__actions__,
+        tbody tr.table-active td.column-__actions__ {
+            background-color: #29362d !important;
+        }
+
+        tbody tr.selected:hover td.column-__actions__,
+        tbody tr.table-active:hover td.column-__actions__ {
+            background-color: #304132 !important;
         }
     }
 
