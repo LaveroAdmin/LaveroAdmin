@@ -65,26 +65,26 @@
         font-weight: 600;
     }
 
-    .page-item.active .page-link {
-        background-color: #bef264 !important;
-        border-color: #a3e635 !important;
-        color: #0f172a !important;
-        font-weight: 600;
+    .pagination {
+        --bs-pagination-color: var(--la-text-secondary);
+        --bs-pagination-bg: var(--la-surface);
+        --bs-pagination-border-color: var(--la-border);
+        --bs-pagination-hover-color: var(--la-text-strong);
+        --bs-pagination-hover-bg: var(--la-surface-subtle);
+        --bs-pagination-hover-border-color: var(--la-border-strong);
+        --bs-pagination-focus-color: var(--la-text-strong);
+        --bs-pagination-focus-bg: var(--la-surface-subtle);
+        --bs-pagination-focus-box-shadow: 0 0 0 0.2rem var(--la-focus-ring);
+        --bs-pagination-active-color: var(--la-primary-ink);
+        --bs-pagination-active-bg: var(--la-primary);
+        --bs-pagination-active-border-color: var(--la-primary-border);
+        --bs-pagination-disabled-color: var(--la-text-subtle);
+        --bs-pagination-disabled-bg: var(--la-surface-subtle);
+        --bs-pagination-disabled-border-color: var(--la-border);
     }
 
-    .page-link {
-        color: #475569;
-        border-color: #e2e8f0;
-
-        &:hover {
-            color: #0f172a;
-            background-color: #f8fafc;
-            border-color: #cbd5e1;
-        }
-
-        &:focus {
-            box-shadow: 0 0 0 0.2rem rgba(190, 242, 100, 0.4);
-        }
+    .page-item.active .page-link {
+        font-weight: 600;
     }
 
     .form-control:focus,

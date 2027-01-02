@@ -611,20 +611,22 @@
 
     /* Pagination */
     .pagination {
-        --bs-pagination-bg: var(--card-bg);
-        --bs-pagination-border-color: var(--border-color);
-        --bs-pagination-color: var(--text-color);
-        --bs-pagination-hover-bg: rgba(255, 255, 255, 0.08);
-        --bs-pagination-hover-border-color: var(--border-color);
-        --bs-pagination-hover-color: #ffffff;
+        --bs-pagination-bg: var(--la-surface);
+        --bs-pagination-border-color: var(--la-border);
+        --bs-pagination-color: var(--la-text-secondary);
+        --bs-pagination-hover-bg: var(--la-surface-hover);
+        --bs-pagination-hover-border-color: var(--la-border-strong);
+        --bs-pagination-hover-color: var(--la-text-strong);
+        --bs-pagination-focus-bg: var(--la-surface-hover);
+        --bs-pagination-focus-color: var(--la-text-strong);
         --bs-pagination-disabled-bg: rgba(255, 255, 255, 0.02);
-        --bs-pagination-disabled-border-color: var(--border-color);
-        --bs-pagination-disabled-color: #475569;
+        --bs-pagination-disabled-border-color: var(--la-border);
+        --bs-pagination-disabled-color: var(--la-text-subtle);
 
         .page-item.active .page-link {
-            background-color: var(--primary-color) !important;
-            border-color: #a3e635 !important;
-            color: #0f172a !important;
+            background-color: var(--la-primary) !important;
+            border-color: var(--la-primary-border) !important;
+            color: var(--la-primary-ink) !important;
         }
     }
 
