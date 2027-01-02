@@ -771,39 +771,250 @@
 
     /* Flatpickr dark styling */
     .flatpickr-calendar {
-        background: #111724 !important;
-        border: 1px solid #1e293b !important;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5) !important;
+        background: var(--la-surface) !important;
+        border: 1px solid var(--la-border-strong) !important;
+        box-shadow: var(--la-shadow-lg) !important;
+        color: var(--la-text) !important;
 
-        .flatpickr-day {
-            color: #e2e8f0 !important;
+        &.arrowTop:before {
+            border-bottom-color: var(--la-border-strong) !important;
+        }
+        &.arrowTop:after {
+            border-bottom-color: #0d121c !important;
+        }
+        &.arrowBottom:before {
+            border-top-color: var(--la-border-strong) !important;
+        }
+        &.arrowBottom:after {
+            border-top-color: var(--la-surface) !important;
+        }
 
-            &:hover {
+        .flatpickr-months {
+            background: #0d121c !important;
+            border-bottom: 1px solid var(--la-border) !important;
+            border-top-left-radius: 7px;
+            border-top-right-radius: 7px;
+
+            .flatpickr-month {
+                color: var(--la-text-strong) !important;
+                fill: var(--la-text-strong) !important;
+            }
+
+            .flatpickr-prev-month,
+            .flatpickr-next-month {
+                color: var(--la-text-secondary) !important;
+                fill: var(--la-text-secondary) !important;
+
+                &:hover,
+                &:hover svg {
+                    color: var(--la-primary) !important;
+                    fill: var(--la-primary) !important;
+                }
+            }
+        }
+
+        .flatpickr-current-month {
+            color: var(--la-text-strong) !important;
+
+            span.cur-month:hover,
+            .flatpickr-monthDropdown-months:hover,
+            .numInputWrapper:hover {
                 background: rgba(255, 255, 255, 0.08) !important;
             }
 
-            &.selected, &.startRange, &.endRange {
-                background: var(--primary-color) !important;
-                color: #12161f !important;
-                font-weight: 600;
+            .flatpickr-monthDropdown-months {
+                background-color: #0d121c !important;
+                color: var(--la-text-strong) !important;
+
+                .flatpickr-monthDropdown-month {
+                    background-color: var(--la-surface) !important;
+                    color: var(--la-text) !important;
+                }
             }
 
-            &.today {
-                border-color: var(--primary-color) !important;
+            input.cur-year {
+                color: var(--la-text-strong) !important;
             }
 
-            &.prevMonthDay, &.nextMonthDay {
-                color: #475569 !important;
+            .numInputWrapper {
+                span {
+                    border-color: var(--la-border-strong) !important;
+                    background: var(--la-surface-subtle) !important;
+
+                    &:hover {
+                        background: var(--la-surface-hover) !important;
+                    }
+
+                    &.arrowUp:after {
+                        border-bottom-color: var(--la-text-secondary) !important;
+                    }
+
+                    &.arrowDown:after {
+                        border-top-color: var(--la-text-secondary) !important;
+                    }
+                }
             }
         }
 
-        .flatpickr-months, .flatpickr-weekdays {
+        .flatpickr-weekdays,
+        .flatpickr-weekwrapper .flatpickr-weekday,
+        .flatpickr-weekwrapper .flatpickr-weeks {
             background: #0d121c !important;
-            color: #94a3b8 !important;
         }
 
         span.flatpickr-weekday {
-            color: #94a3b8 !important;
+            color: var(--la-text-muted) !important;
+        }
+
+        .flatpickr-weekwrapper {
+            .flatpickr-weeks {
+                border-right: 1px solid var(--la-border) !important;
+                box-shadow: none !important;
+            }
+
+            span.flatpickr-day,
+            span.flatpickr-day:hover,
+            span.flatpickr-day:first-child {
+                color: var(--la-text-subtle) !important;
+                background: transparent !important;
+                border-color: var(--la-border) !important;
+            }
+        }
+
+        .hasWeeks .dayContainer,
+        .hasTime .dayContainer {
+            border-color: var(--la-border) !important;
+        }
+
+        .dayContainer + .dayContainer {
+            box-shadow: -1px 0 0 var(--la-border) !important;
+        }
+
+        span.flatpickr-day,
+        span.flatpickr-day.prevMonthDay,
+        span.flatpickr-day.nextMonthDay {
+            border-color: var(--la-border) !important;
+            border-right-color: transparent !important;
+
+            &:nth-child(n + 8) {
+                border-top-color: transparent !important;
+            }
+
+            &:nth-child(7n - 6) {
+                border-left: 0 !important;
+            }
+
+            &:nth-child(n + 36) {
+                border-bottom: 0 !important;
+            }
+        }
+
+        .flatpickr-day {
+            color: var(--la-text) !important;
+
+            &:hover,
+            &:focus,
+            &.prevMonthDay:hover,
+            &.nextMonthDay:hover {
+                background: var(--la-surface-hover) !important;
+                border-color: var(--la-border-strong) !important;
+                color: var(--la-text-strong) !important;
+            }
+
+            &.inRange,
+            &.prevMonthDay.inRange,
+            &.nextMonthDay.inRange {
+                background: var(--la-primary-soft-bg) !important;
+                border-color: var(--la-primary-soft-border) !important;
+                color: var(--la-text-strong) !important;
+                box-shadow: -5px 0 0 var(--la-primary-soft-bg), 5px 0 0 var(--la-primary-soft-bg) !important;
+            }
+
+            &.today:not(.selected) {
+                border-color: var(--la-primary) !important;
+            }
+
+            &.today:not(.selected):hover,
+            &.today:not(.selected):focus {
+                background: var(--la-primary-soft-bg) !important;
+                border-color: var(--la-primary) !important;
+                color: var(--la-primary) !important;
+            }
+
+            &.selected,
+            &.startRange,
+            &.endRange,
+            &.selected:hover,
+            &.startRange:hover,
+            &.endRange:hover,
+            &.selected:focus {
+                background: var(--la-primary) !important;
+                border-color: var(--la-primary) !important;
+                color: var(--la-primary-ink) !important;
+                font-weight: 600;
+            }
+
+            &.prevMonthDay,
+            &.nextMonthDay {
+                color: var(--la-text-subtle) !important;
+            }
+
+            &.flatpickr-disabled,
+            &.flatpickr-disabled:hover,
+            &.notAllowed {
+                color: rgba(148, 163, 184, 0.3) !important;
+                background: transparent !important;
+            }
+        }
+
+        &.hasTime .flatpickr-time {
+            border-top: 1px solid var(--la-border) !important;
+            background: #0d121c !important;
+            border-bottom-left-radius: 7px;
+            border-bottom-right-radius: 7px;
+        }
+
+        .flatpickr-time {
+            input {
+                color: var(--la-text-strong) !important;
+                background: transparent !important;
+            }
+
+            .flatpickr-time-separator,
+            .flatpickr-am-pm {
+                color: var(--la-text-secondary) !important;
+            }
+
+            input:hover,
+            .flatpickr-am-pm:hover,
+            input:focus,
+            .flatpickr-am-pm:focus {
+                background: var(--la-surface-hover) !important;
+                color: #ffffff !important;
+            }
+
+            .numInputWrapper {
+                &:hover {
+                    background: var(--la-surface-hover) !important;
+                }
+
+                span {
+                    border-color: var(--la-border-strong) !important;
+                    background: var(--la-surface-subtle) !important;
+
+                    &:hover {
+                        background: var(--la-surface-hover) !important;
+                    }
+
+                    &.arrowUp:after {
+                        border-bottom-color: var(--la-text-strong) !important;
+                    }
+
+                    &.arrowDown:after {
+                        border-top-color: var(--la-text-strong) !important;
+                    }
+                }
+            }
         }
     }
 }
