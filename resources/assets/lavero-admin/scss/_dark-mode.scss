@@ -4,6 +4,9 @@
 
 [data-bs-theme="dark"] {
     /* Base elements (canvas uses --la-bg; Bootstrap --bs-body-bg stays surface #111724) */
+    --menu-bg: var(--la-surface);
+    --menu-darker-bg: var(--la-bg);
+    --bprogress-color: #ef4444;
     color-scheme: dark;
     color: var(--la-text);
     background-color: var(--la-bg);
@@ -44,6 +47,16 @@
             }
         }
 
+        .navbar-brand {
+            background: var(--navbar-bg) !important;
+            border-bottom: none;
+            border-right: 1px solid var(--navbar-border);
+
+            &:hover {
+                background: var(--la-surface-subtle) !important;
+            }
+        }
+
         @media (max-width: 767.98px) {
             border-bottom: 1px solid var(--navbar-border) !important;
 
@@ -60,6 +73,9 @@
             }
 
             .navbar-brand {
+                background: transparent !important;
+                border-right: none !important;
+
                 span {
                     color: var(--text-color) !important;
 
@@ -83,6 +99,13 @@
                 }
             }
         }
+    }
+
+    /* Sidebar */
+    aside#sidebar,
+    aside#sidebar.bg-semi-dark {
+        background: var(--la-surface) !important;
+        border-right: 1px solid var(--la-border);
     }
 
     /* Cards, Boxes and Panels */

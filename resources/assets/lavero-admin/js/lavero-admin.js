@@ -431,10 +431,28 @@ var preventPopState;
 admin.ajax = {
     _initialized: false,
     _lastExtractedTitle: null,
+    _activeRequests: 0,
     currenTarget: false,
     defaults: {
         headers: { 'X-PJAX': true, 'X-PJAX-CONTAINER': '#pjax-container', 'X-Requested-With': 'XMLHttpRequest', Accept: 'text/html, application/json, text/plain, */*' },
         method: 'get',
+    },
+
+    _startProgress: function () {
+        this._activeRequests++;
+        if (this._activeRequests === 1 && window.BProgress) {
+            if (!BProgress.isStarted() && BProgress.isRendered()) {
+                BProgress.remove();
+            }
+            BProgress.start();
+        }
+    },
+
+    _doneProgress: function () {
+        this._activeRequests = Math.max(0, this._activeRequests - 1);
+        if (this._activeRequests === 0 && window.BProgress) {
+            BProgress.done();
+        }
     },
 
     init: function () {
@@ -498,7 +516,9 @@ admin.ajax = {
             false
         );
 
-        BProgress.configure({ parent: '#main' });
+        if (window.BProgress) {
+            BProgress.configure({ parent: 'body' });
+        }
     },
 
     // use navigate when you want history working
@@ -542,7 +562,7 @@ admin.ajax = {
             obj = {};
         }
 
-        BProgress.start();
+        this._startProgress();
 
         obj.url = url;
         let axios_obj = merge_default(this.defaults, obj);
@@ -552,11 +572,11 @@ admin.ajax = {
             .then(function (response) {
                 if (typeof result_function === 'function') {
                     result_function(response);
-                    BProgress.done();
+                    admin.ajax._doneProgress();
                     return null;
                 }
                 return Promise.resolve(admin.ajax.done(response)).then(function () {
-                    BProgress.done();
+                    admin.ajax._doneProgress();
                     if (isPageNavigation) {
                         admin.pages.init();
                         admin.ajax._dispatchPjaxEvents(response);
@@ -565,7 +585,7 @@ admin.ajax = {
             })
             .catch(function (error) {
                 admin.ajax.error(error);
-                BProgress.done();
+                admin.ajax._doneProgress();
             });
     },
 
