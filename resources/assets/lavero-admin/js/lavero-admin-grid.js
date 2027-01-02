@@ -8,6 +8,15 @@
 
         init : function(){
 
+            // Strip sentinel `_columns_=__default__` from address bar after reset.
+            try {
+                let currentUrl = new URL(window.location.href);
+                if (currentUrl.searchParams.get('_columns_') === '__default__') {
+                    currentUrl.searchParams.delete('_columns_');
+                    window.history.replaceState(null, '', currentUrl.toString());
+                }
+            } catch (e) {}
+
             let trs = document.querySelectorAll(".select-table tr");
             trs.forEach(tr => {
                 tr.addEventListener('click', function(event) {
@@ -127,7 +136,9 @@
             submit : function(){
 
                 let selected = [];
-                let defaults = new String(document.getElementById("grid-column-selector").dataset.defaults).split(",");
+                let elem = document.getElementById("grid-column-selector");
+                if (!elem) return;
+                let defaults = elem.dataset.defaults ? String(elem.dataset.defaults).split(",").filter(Boolean) : [];
                 document.querySelectorAll('.column-selector:checked').forEach(cb => {
                     selected.push(cb.value);
                 });
@@ -136,8 +147,10 @@
                 }
 
                 let url = new URL(location);
-                if (selected.sort().toString() == defaults.sort().toString()) {
-                    url.searchParams.delete('_columns_');
+                let sortedSelected = selected.slice().sort().toString();
+                let sortedDefaults = defaults.slice().sort().toString();
+                if (sortedSelected === sortedDefaults) {
+                    url.searchParams.set('_columns_', '__default__');
                 } else {
                     url.searchParams.set('_columns_', selected.join());
                 }

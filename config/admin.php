@@ -241,6 +241,9 @@ return [
         // Tracked admin sessions table and model.
         'sessions_table' => 'admin_sessions',
         'sessions_model' => LaveroAdmin\Admin\Auth\Database\AdminSession::class,
+
+        // Per-user UI preferences table (e.g. grid per-page and visible columns).
+        'user_preferences_table' => 'admin_user_preferences',
     ],
 
     /*
@@ -489,6 +492,19 @@ return [
     |--------------------------------------------------------------------------
     */
     'grid_action_class' => \LaveroAdmin\Admin\Grid\Displayers\Actions\Actions::class,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Grid preferences
+    |--------------------------------------------------------------------------
+    |
+    | Persist each admin user's chosen rows-per-page and visible columns per
+    | grid screen. Uses `admin_user_preferences` when migrated, otherwise falls
+    | back automatically to cache/session.
+    */
+    'grid' => [
+        'remember_preferences' => env('ADMIN_GRID_REMEMBER_PREFERENCES', true),
+    ],
 
     /*
     |--------------------------------------------------------------------------

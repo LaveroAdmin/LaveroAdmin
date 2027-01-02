@@ -38,10 +38,14 @@ class PerPageSelector extends AbstractTool
     {
         $this->perPageName = $this->grid->model()->getPerPageName();
 
-        $this->perPage = (int) \request()->input(
-            $this->perPageName,
-            $this->grid->perPage
-        );
+        $requested = \request()->input($this->perPageName);
+        if ($requested !== null && $requested !== '' && (int) $requested > 0) {
+            $this->perPage = (int) $requested;
+            return;
+        }
+
+        $saved = $this->grid->getRememberedPerPage();
+        $this->perPage = $saved !== null ? $saved : (int) $this->grid->perPage;
     }
 
     /**

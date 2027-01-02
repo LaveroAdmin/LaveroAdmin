@@ -364,8 +364,11 @@ aside#sidebar {
         min-height: 0;
         overflow-y: auto;
         overflow-x: hidden;
-        scrollbar-width: thin;
-        scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+
+        @supports (-moz-appearance: none) {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+        }
 
         &::-webkit-scrollbar {
             width: 5px;

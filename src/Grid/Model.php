@@ -480,14 +480,27 @@ class Model
      */
     protected function resolvePerPage($paginate)
     {
-        if ($perPage = request($this->perPageName)) {
+        $requested = request($this->perPageName);
+
+        if ($requested !== null && $requested !== '' && (int) $requested > 0) {
+            $perPage = (int) $requested;
+            $this->grid->rememberPerPage($perPage);
+
             if (is_array($paginate)) {
-                $paginate['arguments'][0] = (int) $perPage;
+                $paginate['arguments'][0] = $perPage;
 
                 return $paginate['arguments'];
             }
 
-            $this->perPage = (int) $perPage;
+            $this->perPage = $perPage;
+        } elseif (($savedPerPage = $this->grid->getRememberedPerPage()) !== null) {
+            if (is_array($paginate)) {
+                $paginate['arguments'][0] = $savedPerPage;
+
+                return $paginate['arguments'];
+            }
+
+            $this->perPage = $savedPerPage;
         }
 
         if (isset($paginate['arguments'][0])) {

@@ -162,6 +162,7 @@ class Grid
         'show_column_selector'   => true,
         'show_define_empty_page' => true,
         'show_perpage_selector'  => true,
+        'remember_preferences'   => null,
     ];
 
     /**
@@ -495,6 +496,64 @@ class Grid
     public function disablePerPageSelector(bool $disable = true)
     {
         return $this->option('show_perpage_selector', !$disable);
+    }
+
+    /**
+     * Disable or enable remembering per-user grid preferences (per-page and visible columns).
+     *
+     * @param bool $disable Whether to disable preference persistence for this grid.
+     *
+     * @return $this
+     */
+    public function disableRememberPreferences(bool $disable = true)
+    {
+        return $this->option('remember_preferences', !$disable);
+    }
+
+    /**
+     * Determine whether per-user grid preferences should be remembered for this grid.
+     *
+     * @return bool
+     */
+    public function shouldRememberPreferences(): bool
+    {
+        $option = $this->options['remember_preferences'] ?? null;
+
+        if ($option !== null) {
+            return (bool) $option;
+        }
+
+        return Grid\Preferences\GridPreferenceStore::isEnabled();
+    }
+
+    /**
+     * Persist the current user's chosen rows-per-page value for this grid.
+     *
+     * @param int $perPage Number of rows per page.
+     *
+     * @return void
+     */
+    public function rememberPerPage(int $perPage): void
+    {
+        if (!$this->shouldRememberPreferences() || !$this->option('show_perpage_selector')) {
+            return;
+        }
+
+        Grid\Preferences\GridPreferenceStore::setPerPage($this, $perPage);
+    }
+
+    /**
+     * Retrieve the current user's remembered rows-per-page value for this grid.
+     *
+     * @return int|null
+     */
+    public function getRememberedPerPage(): ?int
+    {
+        if (!$this->shouldRememberPreferences() || !$this->option('show_perpage_selector')) {
+            return null;
+        }
+
+        return Grid\Preferences\GridPreferenceStore::getPerPage($this);
     }
 
     /**

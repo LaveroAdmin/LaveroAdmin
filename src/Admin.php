@@ -25,7 +25,7 @@ class Admin
      *
      * @var string
      */
-    public const VERSION = '1.15.3';
+    public const VERSION = '1.16.0';
 
     /**
      * The navbar object.
@@ -563,6 +563,10 @@ class Admin
 
         if (class_exists(Auth\Session\AdminSessionTracker::class)) {
             Auth\Session\AdminSessionTracker::resetState();
+        }
+
+        if (class_exists(Grid\Preferences\GridPreferenceStore::class)) {
+            Grid\Preferences\GridPreferenceStore::resetState();
         }
 
         if (function_exists('app') && app()->resolved(self::class)) {

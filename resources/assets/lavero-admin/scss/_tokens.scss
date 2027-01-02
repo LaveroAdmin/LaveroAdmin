@@ -108,6 +108,13 @@
     /* Typography */
     --la-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
+    /* Scrollbars */
+    --la-scrollbar-size: 7px;
+    --la-scrollbar-track: transparent;
+    --la-scrollbar-thumb: rgba(100, 116, 139, 0.28);
+    --la-scrollbar-thumb-hover: rgba(71, 85, 105, 0.48);
+    --la-scrollbar-thumb-active: rgba(51, 65, 85, 0.65);
+
     /* Legacy variable aliases (backward compatibility for existing views/extensions) */
     --primary-color: var(--la-primary);
     --primary-hover: var(--la-primary-hover);
@@ -197,6 +204,12 @@
     --la-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.28);
     --la-shadow-md: 0 8px 20px rgba(0, 0, 0, 0.38);
     --la-shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.55);
+
+    /* Scrollbars (Dark) */
+    --la-scrollbar-track: transparent;
+    --la-scrollbar-thumb: rgba(148, 163, 184, 0.24);
+    --la-scrollbar-thumb-hover: rgba(148, 163, 184, 0.42);
+    --la-scrollbar-thumb-active: rgba(190, 242, 100, 0.55);
 
     /* Legacy variable aliases (Dark) */
     --main-bg: var(--la-bg);

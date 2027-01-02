@@ -11,6 +11,13 @@ class ColumnSelector extends AbstractTool
     const SELECT_COLUMN_NAME = '_columns_';
 
     /**
+     * Sentinel query value sent when the user resets visible columns to defaults.
+     *
+     * @var string
+     */
+    public const RESET_VALUE = '__default__';
+
+    /**
      * @var array
      */
     protected static $ignored = [
